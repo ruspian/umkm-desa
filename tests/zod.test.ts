@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   createOrderSchema,
+  tokoLimitSchema,
+  webConfigSchema,
   loginSchema,
   productSchema,
   registerSchema,
@@ -109,5 +111,49 @@ describe("resetPasswordSchema", () => {
       resetPasswordSchema.safeParse({ token: "abc", password: VALID_PASSWORD, confirmPassword: VALID_PASSWORD })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("webConfigSchema paket toko", () => {
+  const base = {
+    siteName: "Pasar Desa",
+    slogan: "Produk asli dari desa",
+    contactWa: "081234567890",
+    isMaintenance: false,
+    isOpenRegistration: true,
+    isOpenSellerRegistration: true,
+    trialDays: 30,
+    defaultProductLimit: 10,
+  };
+
+  it("menerima pengaturan valid dan menormalkan WA", () => {
+    const result = webConfigSchema.parse(base);
+    expect(result.contactWa).toBe("6281234567890");
+  });
+
+  it("batas produk boleh kosong (tanpa batas)", () => {
+    expect(webConfigSchema.safeParse({ ...base, defaultProductLimit: null }).success).toBe(true);
+  });
+
+  it.each([
+    ["masa percobaan negatif", { trialDays: -1 }],
+    ["masa percobaan terlalu lama", { trialDays: 366 }],
+    ["masa percobaan desimal", { trialDays: 1.5 }],
+    ["batas produk nol", { defaultProductLimit: 0 }],
+  ])("menolak %s", (_label, override) => {
+    expect(webConfigSchema.safeParse({ ...base, ...override }).success).toBe(false);
+  });
+});
+
+describe("tokoLimitSchema", () => {
+  it("menerima angka positif atau null", () => {
+    expect(tokoLimitSchema.safeParse(25).success).toBe(true);
+    expect(tokoLimitSchema.safeParse(null).success).toBe(true);
+  });
+
+  it("menolak nol, negatif, dan desimal", () => {
+    expect(tokoLimitSchema.safeParse(0).success).toBe(false);
+    expect(tokoLimitSchema.safeParse(-3).success).toBe(false);
+    expect(tokoLimitSchema.safeParse(2.5).success).toBe(false);
   });
 });

@@ -19,3 +19,7 @@ export const buildWaLink = (phone: string, message?: string): string => {
   const base = `https://wa.me/${normalizeWa(phone)}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 };
+
+// Link bagikan ke WhatsApp tanpa nomor tujuan (pengguna memilih kontaknya sendiri)
+export const buildWaShareLink = (message: string): string =>
+  `https://wa.me/?text=${encodeURIComponent(message)}`;

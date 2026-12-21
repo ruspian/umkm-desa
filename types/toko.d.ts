@@ -13,6 +13,9 @@ export type TokoType = {
   isVerified?: boolean;
   createdAt?: Date;
   slug?: string;
+  activeUntil?: Date | null;
+  productLimit?: number | null;
+  _count?: { products: number };
 };
 
 export type TokoProps = {
@@ -26,6 +29,7 @@ export type TokoAdminProps = {
   totalPages: number;
   totalCount: number;
   totalProduct: number;
+  defaultProductLimit?: number | null;
 };
 
 export type KurasiTokoProps = {

@@ -2,6 +2,7 @@ import DetailProductClient from "@/components/DetailProductClient";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
+import { isTokoActive } from "@/lib/toko-status";
 
 const DetailProduct = async ({
   params,
@@ -23,6 +24,7 @@ const DetailProduct = async ({
           logo: true,
           namaToko: true,
           isVerified: true,
+          activeUntil: true,
           alamat: true,
           noWhatsapp: true,
           slug: true,
@@ -41,13 +43,14 @@ const DetailProduct = async ({
   const canPreview =
     user?.role === "ADMIN" || product.toko.userId === user?.id;
 
-  if (!canPreview && (product.status !== "Approved" || !product.toko.isVerified)) {
+  if (!canPreview && (product.status !== "Approved" || !isTokoActive(product.toko))) {
     return notFound();
   }
 
   // userId pemilik tidak perlu dikirim ke browser
   const publicToko = { ...product.toko };
   delete (publicToko as { userId?: string }).userId;
+  delete (publicToko as { activeUntil?: Date | null }).activeUntil;
 
   return (
     <DetailProductClient

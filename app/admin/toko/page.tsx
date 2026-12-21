@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import TokoAdminClient from "@/components/TokoAdminClient";
 import { safeUserSelect } from "@/lib/prisma-select";
+import { getWebConfig } from "@/lib/config";
 
 export default async function ManageTokoPage({
   searchParams,
@@ -38,7 +39,10 @@ export default async function ManageTokoPage({
   const [toko, totalCount, totalProduct] = await prisma.$transaction([
     prisma.toko.findMany({
       where: whereCondition,
-      include: { user: { select: safeUserSelect } },
+      include: {
+        user: { select: safeUserSelect },
+        _count: { select: { products: true } },
+      },
       take: limit,
       skip: (page - 1) * limit,
       orderBy: { createdAt: "desc" },
@@ -57,6 +61,7 @@ export default async function ManageTokoPage({
   ]);
 
   const totalPages = Math.ceil(totalCount / limit);
+  const { defaultProductLimit } = await getWebConfig();
 
   return (
     <TokoAdminClient
@@ -65,6 +70,7 @@ export default async function ManageTokoPage({
       totalPages={totalPages}
       currentPage={page}
       totalProduct={totalProduct}
+      defaultProductLimit={defaultProductLimit}
     />
   );
 }
