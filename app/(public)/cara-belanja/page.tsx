@@ -35,16 +35,16 @@ export default async function CaraBelanjaPage() {
       icon: <CheckCircle size={32} />,
       title: "Konfirmasi & Bayar",
       desc: "Selesaikan detail pengiriman dan pembayaran langsung dengan penjual di WhatsApp. Aman dan kekeluargaan!",
-      color: "bg-orange-500",
+      color: "bg-brand-500",
     },
   ];
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-16">
       <div className="text-center mb-20 space-y-4">
-        <h1 className="text-5xl font-black italic tracking-tighter">
+        <h1 className="text-5xl font-bold italic tracking-tighter">
           Gampang Banget <br />
-          <span className="text-orange-600">Cara Belanjanya!</span>
+          <span className="text-brand-600">Cara Belanjanya!</span>
         </h1>
         <p className="text-gray-500 font-medium max-w-lg mx-auto">
           Ikuti 4 langkah mudah berikut untuk mendapatkan produk UMKM terbaik
@@ -56,9 +56,9 @@ export default async function CaraBelanjaPage() {
         {steps.map((step, index) => (
           <div
             key={index}
-            className="relative p-10 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-[3rem] shadow-sm hover:shadow-2xl hover:shadow-orange-200/20 transition-all group overflow-hidden"
+            className="relative p-10 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-brand-200/20 transition-all group overflow-hidden"
           >
-            <span className="absolute -top-4 -right-4 text-[120px] font-black text-gray-50 dark:text-gray-800/30 group-hover:text-orange-500/10 transition-colors z-0">
+            <span className="absolute -top-4 -right-4 text-[120px] font-bold text-gray-50 dark:text-gray-800/30 group-hover:text-brand-500/10 transition-colors z-0">
               {index + 1}
             </span>
 
@@ -69,7 +69,7 @@ export default async function CaraBelanjaPage() {
                 {step.icon}
               </div>
               <div className="space-y-2">
-                <h3 className="text-2xl font-black tracking-tight">
+                <h3 className="text-2xl font-bold tracking-tight">
                   {step.title}
                 </h3>
                 <p className="text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
@@ -81,17 +81,17 @@ export default async function CaraBelanjaPage() {
         ))}
       </div>
 
-      <div className="mt-24 p-12 bg-gray-900 dark:bg-orange-600 rounded-[4rem] text-center space-y-8 relative overflow-hidden">
+      <div className="mt-24 p-12 bg-gray-900 dark:bg-brand-600 rounded-3xl text-center space-y-8 relative overflow-hidden">
         <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
 
         <div className="relative z-10">
-          <h2 className="text-3xl md:text-4xl font-black text-white italic tracking-tight">
+          <h2 className="text-3xl md:text-4xl font-bold text-white italic tracking-tight">
             Sudah Paham Caranya? <br /> Yuk, Mulai Belanja Sekarang!
           </h2>
           <div className="flex flex-col md:flex-row gap-4 justify-center mt-10">
             <Link
               href="/"
-              className="px-10 py-5 bg-white text-gray-900 rounded-2xl font-black hover:bg-orange-100 transition-all flex items-center justify-center gap-2"
+              className="px-10 py-5 bg-white text-gray-900 rounded-2xl font-bold hover:bg-brand-100 transition-all flex items-center justify-center gap-2"
             >
               Lihat Semua Produk <ArrowRight size={20} />
             </Link>
@@ -101,7 +101,7 @@ export default async function CaraBelanjaPage() {
                   adminWa,
                   `Halo Admin ${siteName}, saya ingin bertanya tentang produk.`,
                 )}
-                className="px-10 py-5 bg-transparent border-2 border-white/20 text-white rounded-2xl font-black hover:bg-white/10 transition-all"
+                className="px-10 py-5 bg-transparent border-2 border-white/20 text-white rounded-2xl font-bold hover:bg-white/10 transition-all"
               >
                 Tanya Admin
               </Link>

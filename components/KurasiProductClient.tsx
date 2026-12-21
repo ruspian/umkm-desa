@@ -28,8 +28,8 @@ const KurasiProductClient = ({
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
-            Kurasi <span className="text-orange-600">Produk</span>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Kurasi <span className="text-brand-600">Produk</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Review dan setujui produk UMKM agar tampil di halaman utama.
@@ -37,15 +37,15 @@ const KurasiProductClient = ({
         </div>
 
         <div className="flex items-center gap-3 bg-white dark:bg-gray-900 px-6 py-3 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
-          <Clock className="text-orange-500" size={20} />
-          <span className="font-black text-gray-900 dark:text-white">
+          <Clock className="text-brand-500" size={20} />
+          <span className="font-bold text-gray-900 dark:text-white">
             {pendingProducts.length} Menunggu Antrean
           </span>
         </div>
       </div>
 
       {pendingProducts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-gray-900 rounded-[3rem] border-2 border-dashed border-gray-100 dark:border-gray-800">
+        <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-gray-900 rounded-3xl border-2 border-dashed border-gray-100 dark:border-gray-800">
           <ShoppingBag size={64} className="text-gray-200 mb-4" />
           <p className="text-gray-400 font-bold italic">
             Semua produk sudah dikurasi. Belum ada produk baru.
@@ -56,7 +56,7 @@ const KurasiProductClient = ({
           {pendingProducts.map((product) => (
             <div
               key={product.id}
-              className="group bg-white dark:bg-gray-900 rounded-[2.5rem] overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col"
+              className="group bg-white dark:bg-gray-900 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col"
             >
               <div className="relative h-64 w-full bg-gray-100 overflow-hidden">
                 <Image
@@ -66,7 +66,7 @@ const KurasiProductClient = ({
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                 />
                 <div className="absolute top-4 left-4">
-                  <span className="px-4 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm">
+                  <span className="px-4 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-sm">
                     {product.category}
                   </span>
                 </div>
@@ -75,16 +75,16 @@ const KurasiProductClient = ({
               <div className="p-8 flex-1 space-y-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="text-xl font-black text-gray-900 dark:text-white leading-tight">
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white leading-tight">
                       {product.name}
                     </h3>
-                    <p className="text-orange-600 font-black text-lg mt-1">
+                    <p className="text-brand-600 font-bold text-lg mt-1">
                       Rp {product.price.toLocaleString("id-ID")}
                     </p>
                   </div>
                   <Link
                     href={`/admin/kurasi-products/${product.slug}`}
-                    className="p-3 bg-gray-50 dark:bg-gray-800 rounded-2xl text-gray-400 hover:text-orange-600 transition-colors"
+                    className="p-3 bg-gray-50 dark:bg-gray-800 rounded-2xl text-gray-400 hover:text-brand-600 transition-colors"
                   >
                     <Eye size={20} />
                   </Link>
@@ -112,13 +112,13 @@ const KurasiProductClient = ({
               <div className="p-6 pt-0 grid grid-cols-2 gap-4">
                 <button
                   onClick={() => handleVerify(product.id, "Rejected")}
-                  className="flex items-center justify-center gap-2 py-4 bg-gray-50 dark:bg-gray-800 text-red-500 rounded-2xl font-black text-sm hover:bg-red-50 transition-all active:scale-95"
+                  className="flex items-center justify-center gap-2 py-4 bg-gray-50 dark:bg-gray-800 text-red-500 rounded-2xl font-bold text-sm hover:bg-red-50 transition-all active:scale-95"
                 >
                   <XCircle size={18} /> Tolak
                 </button>
                 <button
                   onClick={() => handleVerify(product.id, "Approved")}
-                  className="flex items-center justify-center gap-2 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-black text-sm hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-lg active:scale-95"
+                  className="flex items-center justify-center gap-2 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-lg active:scale-95"
                 >
                   <CheckCircle size={18} /> Setujui
                 </button>

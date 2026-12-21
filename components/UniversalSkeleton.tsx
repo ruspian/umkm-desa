@@ -14,9 +14,9 @@ export const UniversalSkeleton = ({ count = 8 }: { count?: number }) => {
         {Array.from({ length: count }).map((_, i) => (
           <div
             key={i}
-            className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-[2.5rem] p-5 space-y-4"
+            className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl p-5 space-y-4"
           >
-            <Skeleton className="aspect-square w-full rounded-[2rem]" />
+            <Skeleton className="aspect-square w-full rounded-3xl" />
             <div className="space-y-3">
               <Skeleton className="h-4 w-20" />
               <Skeleton className="h-5 w-full" />

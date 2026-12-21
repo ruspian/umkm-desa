@@ -96,9 +96,9 @@ export default async function PenjualDashboard() {
     {
       label: "Produk Diskon",
       value: discountProducts.toString(),
-      icon: <Percent className="text-orange-600" />,
+      icon: <Percent className="text-brand-600" />,
       change: `${discountProducts} Produk Berpromo`,
-      color: "bg-orange-50",
+      color: "bg-brand-50",
     },
     {
       label: "Stok Menipis",

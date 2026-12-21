@@ -3,11 +3,41 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Palet merek. Satu-satunya tempat warna utama didefinisikan: ubah di sini
+   untuk mengganti tampilan seluruh situs.
+   brand  = hijau daun (warna utama, tombol, tautan)
+   kunyit = kuning kunyit (aksen, sorotan)
+   cabai  = merah cabai (khusus diskon dan peringatan) */
+@theme {
+  --color-brand-50: #eef7f1;
+  --color-brand-100: #d6ebdd;
+  --color-brand-200: #aed7bd;
+  --color-brand-300: #7dba96;
+  --color-brand-400: #4b9a72;
+  --color-brand-500: #2f7f58;
+  --color-brand-600: #236a49;
+  --color-brand-700: #1d553b;
+  --color-brand-800: #184530;
+  --color-brand-900: #143626;
+  --color-brand-950: #0b2218;
+
+  --color-kunyit-100: #fdf0c7;
+  --color-kunyit-300: #f8d77a;
+  --color-kunyit-400: #f5c443;
+  --color-kunyit-500: #f2b01e;
+  --color-kunyit-600: #d99509;
+  --color-kunyit-700: #b07408;
+
+  --color-cabai-100: #fbdedb;
+  --color-cabai-500: #d6342c;
+  --color-cabai-600: #b9281f;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -50,72 +80,72 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.75rem;
+  --background: #f5f8f3;
+  --foreground: #12231a;
+  --card: #ffffff;
+  --card-foreground: #12231a;
+  --popover: #ffffff;
+  --popover-foreground: #12231a;
+  --primary: #236a49;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf1e8;
+  --secondary-foreground: #184530;
+  --muted: #eaf1e8;
+  --muted-foreground: #5d6f64;
+  --accent: #e3efe6;
+  --accent-foreground: #184530;
+  --destructive: #d6342c;
+  --border: #dbe5d9;
+  --input: #dbe5d9;
+  --ring: #4b9a72;
+  --chart-1: #236a49;
+  --chart-2: #f2b01e;
+  --chart-3: #d6342c;
+  --chart-4: #4b9a72;
+  --chart-5: #b07408;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #12231a;
+  --sidebar-primary: #236a49;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e3efe6;
+  --sidebar-accent-foreground: #184530;
+  --sidebar-border: #dbe5d9;
+  --sidebar-ring: #4b9a72;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0c1510;
+  --foreground: #eaf1ea;
+  --card: #131f18;
+  --card-foreground: #eaf1ea;
+  --popover: #131f18;
+  --popover-foreground: #eaf1ea;
+  --primary: #4b9a72;
+  --primary-foreground: #08150e;
+  --secondary: #1b2a21;
+  --secondary-foreground: #eaf1ea;
+  --muted: #1b2a21;
+  --muted-foreground: #98ab9f;
+  --accent: #1b2a21;
+  --accent-foreground: #eaf1ea;
+  --destructive: #ef6a62;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: #4b9a72;
+  --chart-1: #4b9a72;
+  --chart-2: #f5c443;
+  --chart-3: #ef6a62;
+  --chart-4: #7dba96;
+  --chart-5: #f8d77a;
+  --sidebar: #131f18;
+  --sidebar-foreground: #eaf1ea;
+  --sidebar-primary: #4b9a72;
+  --sidebar-primary-foreground: #08150e;
+  --sidebar-accent: #1b2a21;
+  --sidebar-accent-foreground: #eaf1ea;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #4b9a72;
 }
 
 @layer base {
@@ -125,4 +155,33 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Semua judul memakai huruf display, di halaman mana pun */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Hero: sembunyikan elemen sebelum animasi masuk berjalan. Aturan cadangan di
+   bawah memunculkannya lagi setelah 4 detik kalau JavaScript gagal. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-anim [data-anim] {
+    opacity: 0;
+    animation: hero-failsafe 0s 4s forwards;
+  }
+}
+@keyframes hero-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

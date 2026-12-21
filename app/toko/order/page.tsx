@@ -40,11 +40,11 @@ export default async function TokoOrderPage() {
   return (
     <main className="max-w-5xl mx-auto px-4 py-10">
       <div className="flex items-center gap-4 mb-10">
-        <div className="p-4 bg-orange-100 text-orange-600 rounded-[1.5rem]">
+        <div className="p-4 bg-brand-100 text-brand-600 rounded-2xl">
           <Package2 size={32} />
         </div>
         <div>
-          <h1 className="text-3xl font-black tracking-tighter">
+          <h1 className="text-3xl font-bold tracking-tighter">
             Manajemen Pesanan
           </h1>
           <p className="text-gray-500 font-medium">

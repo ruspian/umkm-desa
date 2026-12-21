@@ -12,34 +12,37 @@ const KategoriFilter = () => {
 
   const handleFilter = (name: KategoriType) => {
     if (name === "Semua") {
-      router.push("/");
+      router.push("/#produk");
     } else {
-      router.push(`?kategori=${name}`);
+      router.push(`/?kategori=${name}#produk`);
     }
   };
 
   return (
-    <div className="grid grid-cols-3 md:flex items-center  gap-3 overflow-x-auto py-6 no-scrollbar">
+    <div
+      role="tablist"
+      aria-label="Kategori produk"
+      className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+    >
       {KategoriIcon.map((category) => {
-        const IconComponent = category.icon; // ambil iconnya
-        const isActive = activeCategory === category.name; // kategori yang aktif
+        const Icon = category.icon;
+        const isActive = activeCategory === category.name;
+
         return (
           <button
             key={category.name}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => handleFilter(category.name)}
-            className={`mx-1 px-4 py-2 rounded-full whitespace-nowrap text-xs md:text-sm  font-medium transition-all flex gap-2 items-center justify-center hover:scale-105 duration-100 cursor-pointer
-            ${
+            className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
               isActive
-                ? "bg-orange-500 text-white shadow-md"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                ? "border-brand-700 bg-brand-700 text-white"
+                : "border-border bg-card text-foreground hover:border-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950"
             }`}
           >
-            <IconComponent
-              size={18}
-              strokeWidth={isActive ? 2.5 : 2}
-              className="hidden md:block"
-            />
-            <span>{category.name}</span>
+            <Icon size={16} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
+            {category.name}
           </button>
         );
       })}

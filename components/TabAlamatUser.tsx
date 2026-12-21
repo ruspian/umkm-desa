@@ -35,12 +35,12 @@ const TabAlamatUser = ({ data }: { data: SettingAlamatUser }) => {
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       <form onSubmit={handleSubmit}>
-        <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <h3 className="text-2xl font-black mb-10">Profil Pribadi</h3>
+        <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <h3 className="text-2xl font-bold mb-10">Profil Pribadi</h3>
           <div className="flex flex-col md:flex-row gap-10 items-start">
             <div className="flex-1 grid grid-cols-1  gap-6 w-full">
               <div className="space-y-2">
-                <label className="text-xs font-black text-gray-400 uppercase tracking-widest">
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">
                   Alamat Lengkap
                 </label>
                 <textarea
@@ -51,7 +51,7 @@ const TabAlamatUser = ({ data }: { data: SettingAlamatUser }) => {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-black text-gray-400 uppercase tracking-widest">
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">
                   No WhatsApp
                 </label>
                 <input
@@ -67,7 +67,7 @@ const TabAlamatUser = ({ data }: { data: SettingAlamatUser }) => {
 
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-[1.5rem] font-black text-sm hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-xl active:scale-95"
+                className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-xl active:scale-95"
               >
                 <Save size={18} /> Simpan Perubahan
               </button>

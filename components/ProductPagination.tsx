@@ -37,9 +37,9 @@ export default function ProductPagination({
           <button
             key={i}
             onClick={() => handleChangePage(i + 1)}
-            className={`w-10 h-10 rounded-xl font-black text-sm transition-all ${
+            className={`w-10 h-10 rounded-xl font-bold text-sm transition-all ${
               currentPage === i + 1
-                ? "bg-orange-600 text-white shadow-lg shadow-orange-600/30"
+                ? "bg-brand-600 text-white shadow-lg shadow-brand-600/30"
                 : "hover:bg-gray-100 dark:hover:bg-gray-800"
             }`}
           >

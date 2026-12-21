@@ -17,7 +17,7 @@ export default function ProfilDropdown({ user }: NavbarProps) {
   return (
     <div className="flex items-center justify-center min-h-100 p-4">
       <Dropdown>
-        <DropdownTrigger className="cursor-pointer hover:bg-orange-500 rounded-lg p-2">
+        <DropdownTrigger className="cursor-pointer hover:bg-brand-500 rounded-lg p-2">
           <User className="h-4 w-4 md:h-5 md:w-5" />
         </DropdownTrigger>
         <DropdownContent align="end" className="w-56">

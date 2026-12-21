@@ -60,14 +60,14 @@ const TabKeamananUser = () => {
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
-        <h3 className="text-2xl font-black mb-8 flex items-center gap-3">
-          <Lock className="text-orange-600" /> Kata Sandi
+      <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+        <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
+          <Lock className="text-brand-600" /> Kata Sandi
         </h3>
         <form onSubmit={handleSubmit}>
           <div className="max-w-4xl space-y-6">
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
                 Password Lama
               </label>
               <input
@@ -78,11 +78,11 @@ const TabKeamananUser = () => {
                   handleChangeInput("oldPassword", e.target.value)
                 }
                 placeholder="••••••••"
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
                 Password Baru
               </label>
               <input
@@ -93,12 +93,12 @@ const TabKeamananUser = () => {
                   handleChangeInput("newPassword", e.target.value)
                 }
                 placeholder="••••••••"
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
                 Konfirmasi Password Baru
               </label>
               <input
@@ -109,13 +109,13 @@ const TabKeamananUser = () => {
                   handleChangeInput("confirmPassword", e.target.value)
                 }
                 placeholder="••••••••"
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
 
             <button
               type="submit"
-              className="px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-black text-sm active:scale-95 transition-all"
+              className="px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm active:scale-95 transition-all"
             >
               Update Password
             </button>

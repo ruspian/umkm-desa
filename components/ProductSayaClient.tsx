@@ -96,8 +96,8 @@ export default function ProductSayaClient({
     <div className="p-4 md:p-10 space-y-10 max-w-400 mx-auto animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h1 className="text-4xl font-black tracking-tight">
-            Produk <span className="text-orange-600">Saya</span>
+          <h1 className="text-4xl font-bold tracking-tight">
+            Produk <span className="text-brand-600">Saya</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Kelola stok dan pantau status verifikasi produk kamu.
@@ -106,7 +106,7 @@ export default function ProductSayaClient({
         <Link href="/toko/produk-saya/tambah">
           <button
             disabled={!verified}
-            className="flex items-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-[1.5rem] font-black shadow-xl hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold shadow-xl hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus size={20} />
             Tambah Produk
@@ -114,10 +114,10 @@ export default function ProductSayaClient({
         </Link>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4 p-4 rounded-[2rem] border border-gray-200 dark:border-gray-200 shadow-sm">
+      <div className="flex flex-col md:flex-row gap-4 p-4 rounded-3xl border border-gray-200 dark:border-gray-200 shadow-sm">
         <div className="relative flex-1 group">
           <Search
-            className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors"
+            className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors"
             size={20}
           />
           <input
@@ -125,13 +125,13 @@ export default function ProductSayaClient({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari produk kamu..."
-            className="w-full pl-14 pr-6 py-3 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+            className="w-full pl-14 pr-6 py-3 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
           />
         </div>
         <select
           value={searchParams.get("status") || "semua"}
           onChange={(e) => handleFilterChange(e.target.value)}
-          className="px-6 py-3 border-none rounded-2xl font-black outline-none cursor-pointer"
+          className="px-6 py-3 border-none rounded-2xl font-bold outline-none cursor-pointer"
         >
           <option value="semua">Semua Status</option>
           <option value="Approved">Disetujui</option>
@@ -145,7 +145,7 @@ export default function ProductSayaClient({
           products.map((product) => (
             <div
               key={product.id}
-              className="group p-6 rounded-[2.5rem] border border-gray-100 dark:border-orange-500 hover:shadow-2xl hover:shadow-gray-200/50 dark:hover:shadow-none transition-all flex flex-col md:flex-row items-center gap-6"
+              className="group p-6 rounded-3xl border border-gray-100 dark:border-brand-500 hover:shadow-2xl hover:shadow-gray-200/50 dark:hover:shadow-none transition-all flex flex-col md:flex-row items-center gap-6"
             >
               <div className="w-full md:w-32 h-32 rounded-3xl overflow-hidden bg-gray-100 shrink-0 border-4 border-gray-50 dark:border-gray-800">
                 <Image
@@ -158,9 +158,9 @@ export default function ProductSayaClient({
               </div>
 
               <div className="flex-1 space-y-1 text-center md:text-left">
-                <h3 className="text-xl font-black ">{product.nama}</h3>
+                <h3 className="text-xl font-bold ">{product.nama}</h3>
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm font-bold">
-                  <p className="text-orange-600">
+                  <p className="text-brand-600">
                     Rp {product.price.toLocaleString("id-ID")}
                   </p>
                   <div className="w-1.5 h-1.5 rounded-full bg-gray-200" />
@@ -170,17 +170,17 @@ export default function ProductSayaClient({
 
               <div className="shrink-0">
                 {product.status === "Approved" && (
-                  <div className="flex items-center gap-2 px-5 py-2.5 bg-emerald-50 text-emerald-600 rounded-2xl font-black text-xs uppercase tracking-tighter border border-emerald-100">
+                  <div className="flex items-center gap-2 px-5 py-2.5 bg-emerald-50 text-emerald-600 rounded-2xl font-bold text-xs uppercase tracking-tighter border border-emerald-100">
                     <CheckCircle2 size={16} /> Aktif & Terverifikasi
                   </div>
                 )}
                 {product.status === "Pending" && (
-                  <div className="flex items-center gap-2 px-5 py-2.5 bg-orange-50 text-orange-600 rounded-2xl font-black text-xs uppercase tracking-tighter border border-orange-100">
+                  <div className="flex items-center gap-2 px-5 py-2.5 bg-brand-50 text-brand-600 rounded-2xl font-bold text-xs uppercase tracking-tighter border border-brand-100">
                     <Clock size={16} /> Menunggu Kurasi
                   </div>
                 )}
                 {product.status === "Rejected" && (
-                  <div className="flex items-center gap-2 px-5 py-2.5 bg-red-50 text-red-600 rounded-2xl font-black text-xs uppercase tracking-tighter border border-red-100">
+                  <div className="flex items-center gap-2 px-5 py-2.5 bg-red-50 text-red-600 rounded-2xl font-bold text-xs uppercase tracking-tighter border border-red-100">
                     <AlertCircle size={16} /> Perlu Perbaikan
                   </div>
                 )}
@@ -197,7 +197,7 @@ export default function ProductSayaClient({
                 <Link
                   href={`/toko/produk-saya/edit/${product.slug}`}
                   title="Edit Produk"
-                  className={`p-3 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-all`}
+                  className={`p-3 text-gray-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all`}
                 >
                   <Edit3 size={20} />
                 </Link>
@@ -209,7 +209,7 @@ export default function ProductSayaClient({
             </div>
           ))
         ) : (
-          <div className="group p-6 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 hover:shadow-2xl hover:shadow-gray-200/50 dark:hover:shadow-none transition-all flex flex-col md:flex-row items-center gap-6">
+          <div className="group p-6 rounded-3xl border border-gray-100 dark:border-gray-800 hover:shadow-2xl hover:shadow-gray-200/50 dark:hover:shadow-none transition-all flex flex-col md:flex-row items-center gap-6">
             <p className="text-gray-500 font-medium text-center w-full">
               Tidak ada produk ditemukan.
             </p>

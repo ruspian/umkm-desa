@@ -50,7 +50,7 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
           Login?{" "}
           <Link
             href="/login"
-            className="py-2  text-orange-500 hover:underline rounded-md transition-colors duration-300"
+            className="py-2  text-brand-500 hover:underline rounded-md transition-colors duration-300"
           >
             Klik Disini
           </Link>
@@ -103,16 +103,16 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] p-10">
-        <div className="bg-gray-100 p-8 rounded-[3rem] text-gray-400 mb-6">
+        <div className="bg-gray-100 p-8 rounded-3xl text-gray-400 mb-6">
           <ShoppingBag size={64} />
         </div>
-        <h2 className="text-2xl font-black italic">Keranjangmu Kosong</h2>
+        <h2 className="text-2xl font-bold italic">Keranjangmu Kosong</h2>
         <p className="text-gray-500 font-medium mt-2">
           Yuk, cari produk UMKM terbaik di desa!
         </p>
         <Link
           href="/"
-          className="mt-8 px-8 py-4 bg-orange-600 text-white rounded-2xl font-black shadow-lg hover:bg-orange-700 transition-all"
+          className="mt-8 px-8 py-4 bg-brand-600 text-white rounded-2xl font-bold shadow-lg hover:bg-brand-700 transition-all"
         >
           Mulai Belanja
         </Link>
@@ -122,26 +122,26 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-10">
-      <h1 className="text-4xl font-black italic tracking-tighter mb-10">
-        Keranjang <span className="text-orange-600">Belanja</span>
+      <h1 className="text-4xl font-bold italic tracking-tighter mb-10">
+        Keranjang <span className="text-brand-600">Belanja</span>
       </h1>
 
       <div className="space-y-12">
         {Object.entries(groupedItems).map(([tokoId, products]) => (
           <div
             key={tokoId}
-            className="bg-white dark:bg-gray-900 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 p-8 shadow-sm"
+            className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 p-8 shadow-sm"
           >
             <div className="flex items-center justify-between mb-8 border-b border-gray-50 dark:border-gray-800 pb-5">
               <div>
-                <p className="text-[10px] font-black text-orange-600 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-brand-600 uppercase tracking-widest">
                   Penjual
                 </p>
-                <h3 className="text-xl font-black">{products[0].tokoName}</h3>
+                <h3 className="text-xl font-bold">{products[0].tokoName}</h3>
               </div>
               <button
                 onClick={() => handleCheckoutWA(tokoId, products)}
-                className="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-5 py-3 rounded-2xl font-black text-sm transition-all"
+                className="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-5 py-3 rounded-2xl font-bold text-sm transition-all"
               >
                 <MessageCircle size={18} /> Checkout via WA
               </button>
@@ -163,7 +163,7 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
                     <h4 className="font-bold text-gray-900 dark:text-white line-clamp-1">
                       {item.name}
                     </h4>
-                    <p className="text-orange-600 font-black">
+                    <p className="text-brand-600 font-bold">
                       {formatCurrency(item.price)}
                     </p>
 
@@ -171,11 +171,11 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
                       <div className="flex items-center gap-3 bg-gray-50 dark:bg-gray-800 p-1 rounded-xl border border-gray-100 dark:border-gray-700">
                         <button
                           onClick={() => updateQuantity(item.id, "minus")}
-                          className="p-1 hover:text-orange-600"
+                          className="p-1 hover:text-brand-600"
                         >
                           <Minus size={16} />
                         </button>
-                        <span className="font-black text-sm w-4 text-center">
+                        <span className="font-bold text-sm w-4 text-center">
                           {item.quantity}
                         </span>
                         <button
@@ -183,7 +183,7 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
                           className={`p-1 transition-colors ${
                             item.quantity >= item.stock
                               ? "text-gray-300 cursor-not-allowed"
-                              : "hover:text-orange-600"
+                              : "hover:text-brand-600"
                           }`}
                           disabled={item.quantity >= item.stock}
                         >

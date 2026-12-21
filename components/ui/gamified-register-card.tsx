@@ -177,7 +177,7 @@ export default function GamifiedRegisterCard() {
         {!success && (
           <p className="text-center text-sm text-gray-500 dark:text-gray-300 mt-2">
             Sudah Punya akun?{" "}
-            <Link href="/login" className="text-orange-500 hover:underline">
+            <Link href="/login" className="text-brand-500 hover:underline">
               Masuk
             </Link>
           </p>

@@ -14,15 +14,15 @@ export default async function MaintenancePage() {
       <div className="max-w-md w-full text-center space-y-8">
         {/* Ikon Animasi */}
         <div className="relative flex justify-center">
-          <div className="absolute inset-0 bg-orange-200 dark:bg-orange-900/20 blur-3xl rounded-full scale-150 animate-pulse" />
-          <div className="relative bg-orange-600 p-6 rounded-[2.5rem] shadow-2xl">
+          <div className="absolute inset-0 bg-brand-200 dark:bg-brand-900/20 blur-3xl rounded-full scale-150 animate-pulse" />
+          <div className="relative bg-brand-600 p-6 rounded-3xl shadow-2xl">
             <Settings className="text-white w-12 h-12 animate-spin-slow" />
           </div>
         </div>
 
         <div className="space-y-4">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-gray-900 dark:text-white">
-            Web Sedang <span className="text-orange-600">Maintenance!</span>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tighter text-gray-900 dark:text-white">
+            Web Sedang <span className="text-brand-600">Maintenance!</span>
           </h1>
           <p className="text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
             Sabar ya, kami sedang melakukan pemeliharaan sistem.

@@ -18,7 +18,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white transition-all hover:ring-2 ring-orange-500/50 active:scale-90"
+      className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white transition-all hover:ring-2 ring-brand-500/50 active:scale-90"
       aria-label="Toggle theme"
     >
       {/* Ikon Matahari  */}

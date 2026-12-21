@@ -61,35 +61,35 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
   return (
     <form onSubmit={handleSubmit}>
       <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-        <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <h3 className="text-2xl font-black mb-8 flex items-center gap-3">
-            <Globe className="text-orange-600" /> Identitas Platform
+        <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
+            <Globe className="text-brand-600" /> Identitas Platform
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-3">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
                 Nama Platform
               </label>
               <input
                 type="text"
                 value={formData?.name}
                 onChange={(e) => handleChangeInput("name", e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
             <div className="space-y-3">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
                 Slogan
               </label>
               <input
                 type="text"
                 value={formData?.slogan}
                 onChange={(e) => handleChangeInput("slogan", e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
             <div className="md:col-span-2 space-y-3">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
                 WhatsApp Admin
               </label>
               <p className="text-xs text-gray-400 ml-1 -mt-1">
@@ -105,21 +105,21 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
                   type="text"
                   value={formData?.phone}
                   onChange={(e) => handleChangeInput("phone", e.target.value)}
-                  className="w-full pl-16 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                  className="w-full pl-16 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <h3 className="text-2xl font-black mb-8 flex items-center gap-3">
-            <Shield className="text-orange-600" /> Pengaturan Publik
+        <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
+            <Shield className="text-brand-600" /> Pengaturan Publik
           </h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between p-6 rounded-3xl border border-gray-50 dark:border-gray-800">
               <div>
-                <p className="font-black text-gray-900 dark:text-white">
+                <p className="font-bold text-gray-900 dark:text-white">
                   Pendaftaran Akun Baru
                 </p>
                 <p className="text-sm text-gray-400 font-medium">
@@ -128,7 +128,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
               </div>
               <div
                 onClick={() => setIsRegister(!isRegister)}
-                className={`w-14 h-8 rounded-full p-1 transition-all cursor-pointer ${isRegister ? "bg-orange-600" : "bg-gray-200 dark:bg-gray-700"}`}
+                className={`w-14 h-8 rounded-full p-1 transition-all cursor-pointer ${isRegister ? "bg-brand-600" : "bg-gray-200 dark:bg-gray-700"}`}
               >
                 <div
                   className={`w-6 h-6 bg-white rounded-full transition-all ${isRegister ? "translate-x-6" : "translate-x-0"}`}
@@ -138,7 +138,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
 
             <div className="flex items-center justify-between p-6 rounded-3xl border border-gray-50 dark:border-gray-800">
               <div>
-                <p className="font-black text-gray-900 dark:text-white">
+                <p className="font-bold text-gray-900 dark:text-white">
                   Daftar Penjual Mandiri
                 </p>
                 <p className="text-sm text-gray-400 font-medium">
@@ -148,7 +148,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
               </div>
               <div
                 onClick={() => setIsSellerRegister(!isSellerRegister)}
-                className={`w-14 h-8 rounded-full p-1 transition-all cursor-pointer shrink-0 ${isSellerRegister ? "bg-orange-600" : "bg-gray-200 dark:bg-gray-700"}`}
+                className={`w-14 h-8 rounded-full p-1 transition-all cursor-pointer shrink-0 ${isSellerRegister ? "bg-brand-600" : "bg-gray-200 dark:bg-gray-700"}`}
               >
                 <div
                   className={`w-6 h-6 bg-white rounded-full transition-all ${isSellerRegister ? "translate-x-6" : "translate-x-0"}`}
@@ -158,7 +158,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
 
             <div className="flex items-center justify-between p-6 rounded-3xl border border-gray-50 dark:border-gray-800">
               <div>
-                <p className="font-black text-gray-900 dark:text-white">
+                <p className="font-bold text-gray-900 dark:text-white">
                   Mode Pemeliharaan
                 </p>
                 <p className="text-sm text-gray-400 font-medium">
@@ -167,7 +167,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
               </div>
               <div
                 onClick={() => setIsMaintenance(!isMaintenance)}
-                className={`w-14 h-8 rounded-full p-1 transition-all cursor-pointer ${isMaintenance ? "bg-orange-600" : "bg-gray-200 dark:bg-gray-700"}`}
+                className={`w-14 h-8 rounded-full p-1 transition-all cursor-pointer ${isMaintenance ? "bg-brand-600" : "bg-gray-200 dark:bg-gray-700"}`}
               >
                 <div
                   className={`w-6 h-6 bg-white rounded-full transition-all ${isMaintenance ? "translate-x-6" : "translate-x-0"}`}
@@ -176,9 +176,9 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             </div>
           </div>
         </div>
-        <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
-          <h3 className="text-2xl font-black mb-2 flex items-center gap-3">
-            <Store className="text-orange-600" /> Paket Toko
+        <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <h3 className="text-2xl font-bold mb-2 flex items-center gap-3">
+            <Store className="text-brand-600" /> Paket Toko
           </h3>
           <p className="text-sm text-gray-400 font-medium mb-8">
             Berlaku untuk toko yang diverifikasi setelah ini. Masa aktif dan
@@ -188,7 +188,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             <div className="space-y-3">
               <label
                 htmlFor="trialDays"
-                className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1"
+                className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1"
               >
                 Masa percobaan (hari)
               </label>
@@ -200,7 +200,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
                 inputMode="numeric"
                 value={trialDays}
                 onChange={(e) => setTrialDays(e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
               <p className="text-xs text-gray-400 ml-1">
                 Isi 0 agar toko tanpa batas waktu. Kalau diisi, toko aktif
@@ -211,7 +211,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             <div className="space-y-3">
               <label
                 htmlFor="productLimit"
-                className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1"
+                className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1"
               >
                 Batas produk per toko
               </label>
@@ -223,7 +223,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
                 placeholder="Kosong = tanpa batas"
                 value={productLimit}
                 onChange={(e) => setProductLimit(e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
               <p className="text-xs text-gray-400 ml-1">
                 Batas bawaan untuk paket gratis. Toko tertentu bisa diberi
@@ -235,7 +235,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
 
         <button
           type="submit"
-          className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-[1.5rem] font-black text-sm hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-xl active:scale-95"
+          className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-xl active:scale-95"
         >
           <Save size={18} /> Simpan Perubahan
         </button>
