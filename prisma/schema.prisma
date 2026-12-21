@@ -63,6 +63,12 @@ model Toko {
   alamat      String?  @db.Text
   noWhatsapp  String?
   isVerified  Boolean  @default(false)
+
+  // Masa aktif toko. null = tanpa batas waktu. Toko yang lewat dari tanggal ini
+  // tidak tampil ke publik sampai diperpanjang admin.
+  activeUntil  DateTime?
+  // Batas jumlah produk khusus toko ini. null = ikut batas bawaan di WebConfig.
+  productLimit Int?
   
   // Relasi ke User
   userId      String   @unique
@@ -152,6 +158,12 @@ model WebConfig {
   contactWa          String?
   isOpenRegistration Boolean  @default(true)
   isMaintenance      Boolean  @default(false)
+  // Izinkan user biasa mendaftar jadi penjual sendiri (tetap perlu verifikasi admin)
+  isOpenSellerRegistration Boolean @default(true)
+  // Masa percobaan (hari) untuk toko yang baru diverifikasi. 0 = tanpa batas waktu.
+  trialDays          Int      @default(0)
+  // Batas produk bawaan per toko. null = tanpa batas.
+  defaultProductLimit Int?
   updatedAt          DateTime @updatedAt
 }
 

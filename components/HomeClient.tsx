@@ -17,7 +17,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import ProductPagination from "./ProductPagination";
 import { NavbarUser } from "@/types/navbar";
+import { useState } from "react";
 import { toast } from "sonner";
+import { BecomeSeller } from "@/lib/action";
 import { useSite } from "@/providers/siteProvider";
 import { buildWaLink } from "@/lib/wa";
 import { hargaAkhir } from "@/lib/discount";
@@ -37,7 +39,8 @@ const HomeClient = ({
   currentPage,
   user,
 }: HomeTypeProps) => {
-  const { siteName, adminWa } = useSite();
+  const { siteName, adminWa, isOpenSellerRegistration } = useSite();
+  const [isBecomingSeller, setIsBecomingSeller] = useState(false);
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("search");
   const currentCategory = searchParams.get("kategori") || "semua";
@@ -50,6 +53,27 @@ const HomeClient = ({
   const handleDaftarPenjual = () => {
     if (!user) {
       router.push("/login");
+    } else if (user.role === "USER" && isOpenSellerRegistration) {
+      // daftar mandiri: jadi penjual, lalu isi profil toko (menunggu verifikasi admin)
+      if (isBecomingSeller) return;
+      setIsBecomingSeller(true);
+
+      BecomeSeller()
+        .then((res) => {
+          if (!res.success) {
+            toast.error(res.message);
+            setIsBecomingSeller(false);
+            return;
+          }
+
+          toast.success(res.message);
+          // muat ulang penuh agar sesi membaca role baru
+          window.location.href = "/toko/profile";
+        })
+        .catch(() => {
+          toast.error("Gagal mendaftar. Coba lagi.");
+          setIsBecomingSeller(false);
+        });
     } else if (user.role === "USER") {
       if (!adminWa) {
         toast.error("Kontak admin belum diatur. Coba lagi nanti.");
@@ -143,7 +167,8 @@ const HomeClient = ({
               <div className="pt-4 flex flex-wrap gap-4">
                 <button
                   onClick={handleDaftarPenjual}
-                  className="px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-black transition-all flex items-center gap-2 group"
+                  disabled={isBecomingSeller}
+                  className="px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-black transition-all flex items-center gap-2 group disabled:opacity-60"
                 >
                   Daftar Sebagai Penjual{" "}
                   <ArrowRight className="group-hover:translate-x-2 transition-transform" />

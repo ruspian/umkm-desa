@@ -5,6 +5,47 @@ import { prisma } from "@/lib/prisma";
 import { MapPin, Package } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import ShareToko from "@/components/ShareToko";
+import { getSiteSettings } from "@/lib/site-settings";
+import { isTokoActive } from "@/lib/toko-status";
+
+// Judul dan gambar pratinjau saat link toko dibagikan (WhatsApp, dll)
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> => {
+  const { slug } = await params;
+
+  const toko = await prisma.toko.findUnique({
+    where: { slug },
+    select: {
+      namaToko: true,
+      deskripsi: true,
+      logo: true,
+      isVerified: true,
+      activeUntil: true,
+    },
+  });
+
+  if (!toko || !isTokoActive(toko)) return { title: "Toko tidak ditemukan" };
+
+  const { siteName } = await getSiteSettings();
+  const title = `${toko.namaToko} | ${siteName}`;
+  const description =
+    toko.deskripsi?.slice(0, 160) || `Belanja produk ${toko.namaToko}.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: toko.logo ? [toko.logo] : [],
+    },
+  };
+};
 
 export default async function TokoProfilePage({
   params,
@@ -55,7 +96,7 @@ export default async function TokoProfilePage({
   const canPreview =
     session?.user.role === "ADMIN" || sellerInfo.userId === session?.user.id;
 
-  if (!sellerInfo.isVerified && !canPreview) {
+  if (!isTokoActive(sellerInfo) && !canPreview) {
     return notFound();
   }
 
@@ -117,6 +158,11 @@ export default async function TokoProfilePage({
             <p className="max-w-2xl text-gray-500 dark:text-gray-400 font-medium italic">
               &quot;{seller.bio}&quot;
             </p>
+            <ShareToko
+              slug={sellerInfo.slug}
+              name={seller.name}
+              className="justify-center md:justify-start"
+            />
           </div>
         </div>
       </section>

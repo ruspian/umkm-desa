@@ -184,7 +184,31 @@ export const webConfigSchema = z.object({
   contactWa: waField,
   isMaintenance: z.boolean(),
   isOpenRegistration: z.boolean(),
+  isOpenSellerRegistration: z.boolean(),
+  trialDays: z
+    .number("Masa percobaan harus berupa angka")
+    .int("Masa percobaan harus bilangan bulat")
+    .min(0, "Masa percobaan tidak boleh negatif")
+    .max(365, "Masa percobaan maksimal 365 hari"),
+  // null = tanpa batas
+  defaultProductLimit: z
+    .number("Batas produk harus berupa angka")
+    .int("Batas produk harus bilangan bulat")
+    .min(1, "Batas produk minimal 1")
+    .max(100000, "Batas produk terlalu besar")
+    .nullable(),
 });
+
+// atur batas produk satu toko. null = ikut batas bawaan
+export const tokoLimitSchema = z
+  .number("Batas produk harus berupa angka")
+  .int("Batas produk harus bilangan bulat")
+  .min(1, "Batas produk minimal 1")
+  .max(100000, "Batas produk terlalu besar")
+  .nullable();
+
+// pilihan perpanjangan masa aktif toko (hari)
+export const EXTEND_DAY_OPTIONS = [30, 90, 180, 365] as const;
 
 // reset password lewat link dari admin
 export const resetPasswordSchema = z

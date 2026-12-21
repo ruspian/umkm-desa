@@ -12,13 +12,14 @@ import { toast } from "sonner";
 import { DeleteToko } from "@/lib/action";
 import Link from "next/link";
 import { useSite } from "@/providers/siteProvider";
+import TokoPlanControls from "@/components/TokoPlanControls";
 
 const TokoAdminClient = ({
   toko,
   totalCount,
   currentPage,
   totalPages,
-  totalProduct,
+  defaultProductLimit = null,
 }: TokoAdminProps) => {
   const { siteName } = useSite();
   const [search, setSearch] = useState("");
@@ -104,7 +105,7 @@ const TokoAdminClient = ({
                   Whatsapp
                 </th>
                 <th className="px-8 py-6 text-sm font-black uppercase tracking-widest text-gray-400">
-                  Produk
+                  Masa aktif &amp; kuota
                 </th>
 
                 <th className="px-8 py-6 text-sm font-black uppercase tracking-widest text-gray-400 text-right">
@@ -156,9 +157,13 @@ const TokoAdminClient = ({
                       </p>
                     </td>
                     <td className="px-8 py-6">
-                      <p className="text-sm font-bold text-gray-500 dark:text-gray-400">
-                        {totalProduct} Produk
-                      </p>
+                      <TokoPlanControls
+                        tokoId={item.id as string}
+                        activeUntil={item.activeUntil ?? null}
+                        productLimit={item.productLimit ?? null}
+                        productCount={item._count?.products ?? 0}
+                        defaultLimit={defaultProductLimit}
+                      />
                     </td>
                     <td className="px-8 py-6 text-right">
                       <div className="flex items-center gap-2 justify-end">

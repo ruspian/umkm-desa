@@ -4,6 +4,10 @@ import { redirect } from "next/navigation";
 import PenjualDashboardClient from "@/components/PenjualDashboardClient";
 import { Package, Percent, AlertTriangle } from "lucide-react";
 import { formatDateDisplay } from "@/lib/formatDate";
+import TokoStatusCard from "@/components/TokoStatusCard";
+import { getWebConfig } from "@/lib/config";
+import { getSiteSettings } from "@/lib/site-settings";
+import { effectiveProductLimit } from "@/lib/toko-status";
 
 const TIPS_JUALAN = [
   "Produk dengan foto berlatar terang terbukti mendapatkan klik 2x lebih banyak.",
@@ -34,7 +38,14 @@ export default async function PenjualDashboard() {
   //  Ambil tokoId
   const userToko = await prisma.toko.findUnique({
     where: { userId: session.user.id },
-    select: { id: true },
+    select: {
+      id: true,
+      slug: true,
+      namaToko: true,
+      isVerified: true,
+      activeUntil: true,
+      productLimit: true,
+    },
   });
 
   if (!userToko) {
@@ -98,12 +109,32 @@ export default async function PenjualDashboard() {
     },
   ];
 
+  const [{ defaultProductLimit }, { siteName, adminWa }] = await Promise.all([
+    getWebConfig(),
+    getSiteSettings(),
+  ]);
+
   return (
-    <PenjualDashboardClient
-      stats={stats}
-      lowStockList={lowStockList}
-      tip={randomTip}
-      lastUpdate={lastUpdate}
-    />
+    <div className="space-y-8">
+      <TokoStatusCard
+        slug={userToko.slug}
+        name={userToko.namaToko}
+        isVerified={userToko.isVerified}
+        activeUntil={userToko.activeUntil}
+        productCount={totalProducts}
+        productLimit={effectiveProductLimit(
+          userToko.productLimit,
+          defaultProductLimit,
+        )}
+        siteName={siteName}
+        adminWa={adminWa}
+      />
+      <PenjualDashboardClient
+        stats={stats}
+        lowStockList={lowStockList}
+        tip={randomTip}
+        lastUpdate={lastUpdate}
+      />
+    </div>
   );
 }

@@ -14,5 +14,8 @@ export const getWebConfig = async () => {
     contactWa: config?.contactWa ?? null,
     isOpenRegistration: config?.isOpenRegistration ?? true,
     isMaintenance: config?.isMaintenance ?? false,
+    isOpenSellerRegistration: config?.isOpenSellerRegistration ?? true,
+    trialDays: config?.trialDays ?? 0,
+    defaultProductLimit: config?.defaultProductLimit ?? null,
   };
 };
