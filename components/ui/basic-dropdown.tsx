@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
 
 import { useEffect, type RefObject } from "react";
 
@@ -230,7 +230,7 @@ export function DropdownContent({
   };
 
   // Create animation variants based on placement, side, and align
-  const dropdownVariants = React.useMemo(() => {
+  const dropdownVariants = React.useMemo((): Variants => {
     // Determine the y direction based on placement
     const yOffset = actualPlacement === "top" ? 5 : -5;
 
@@ -290,7 +290,7 @@ export function DropdownContent({
       {open && (
         <motion.div
           ref={contentRef}
-          variants={dropdownVariants as any}
+          variants={dropdownVariants}
           initial="hidden"
           animate="visible"
           exit="exit"

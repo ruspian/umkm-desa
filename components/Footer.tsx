@@ -10,6 +10,7 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
+import { SiteLogo } from "@/components/SiteLogo";
 
 const Footer = () => {
   const menuItems = [
@@ -42,7 +43,7 @@ const Footer = () => {
                 <span className="font-black text-xl">A</span>
               </div>
               <span className="text-2xl font-black tracking-tighter text-white">
-                Asli<span className="text-orange-500">Sini</span>
+                <SiteLogo accentClass="text-orange-500" />
               </span>
             </Link>
             <p className="text-gray-400 text-sm font-medium leading-relaxed">

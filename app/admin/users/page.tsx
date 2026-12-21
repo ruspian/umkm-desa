@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import UsersAdminClient from "@/components/UsersAdminClient";
 import { Prisma, Role } from "@prisma/client";
+import { safeUserSelect } from "@/lib/prisma-select";
 
 export default async function ManageUsersPage({
   searchParams,
@@ -41,6 +42,7 @@ export default async function ManageUsersPage({
   const [users, totalCount] = await Promise.all([
     prisma.user.findMany({
       where: whereCondition,
+      select: safeUserSelect,
       orderBy: { createdAt: "desc" },
       take: limit,
       skip: (page - 1) * limit,

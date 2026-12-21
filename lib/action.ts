@@ -2,10 +2,11 @@
 
 import { prisma } from "./prisma";
 import bcrypt from "bcryptjs";
-import { Category, Prisma, Role, StatusProduct } from "@prisma/client";
+import { createHash, randomBytes } from "crypto";
+import { headers } from "next/headers";
+import { Prisma, Role, StatusProduct } from "@prisma/client";
 import { Register } from "@/types/register";
-import { v2 as cloudinary } from "cloudinary";
-import { CloudinaryDelete, CloudinaryUpload } from "@/types/cloudinary";
+import { CloudinaryDelete } from "@/types/cloudinary";
 import { ProductType } from "@/types/product";
 import { auth, signIn } from "./auth";
 import slugify from "slugify";
@@ -14,14 +15,49 @@ import { TokoType } from "@/types/toko";
 import { SettingAlamatUser, UserFormInput, Users } from "@/types/user";
 import { ProfilAdminType, SecurityType, UmumType } from "@/types/web.config";
 import { OrderItem } from "@/types/order";
-import { loginSchema, productSchema, registerSchema, tokoSchema } from "./zod";
+import {
+  addressSchema,
+  createOrderSchema,
+  createUserSchema,
+  editProductSchema,
+  loginSchema,
+  productSchema,
+  profileSchema,
+  registerSchema,
+  resetPasswordSchema,
+  securitySchema,
+  STATUS_PRODUCT_VALUES,
+  storedOrderItemsSchema,
+  tokoSchema,
+  webConfigSchema,
+} from "./zod";
 import { AuthError } from "next-auth";
+import { getWebConfig, WEB_CONFIG_ID } from "./config";
+import { hargaAkhir } from "./discount";
+import { normalizeWa } from "./wa";
+import {
+  destroyByPublicId,
+  destroyByUrlQuietly,
+  extractPublicId,
+  sanitizeFolder,
+  signUploadParams,
+  UPLOAD_FOLDER_ROOT,
+} from "./cloudinary-server";
+import { isRateLimited, recordAttempt } from "./rate-limit";
 
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+// ---------------------------------------------------------------------------
+// Catatan: semua fungsi yang di-export dari file ini menjadi endpoint publik
+// (bisa dipanggil siapa saja yang tahu id action-nya). Karena itu SETIAP
+// fungsi harus mengecek sesi dan hak aksesnya sendiri.
+// ---------------------------------------------------------------------------
+
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const UPLOAD_WINDOW_MS = 10 * 60 * 1000;
+const REGISTER_WINDOW_MS = 60 * 60 * 1000;
+
+class ActionError extends Error {}
+
+const SERVER_ERROR = "Kesalahan pada server!";
 
 // fungsi cek verifikasi toko
 const checkTokoVerified = async (userId: string) => {
@@ -31,6 +67,79 @@ const checkTokoVerified = async (userId: string) => {
   });
   return toko?.isVerified ? toko.id : null;
 };
+
+// slug unik: nama + 6 karakter acak (16 juta kemungkinan, bukan 1000)
+const makeSlug = (name: string) => {
+  const base = slugify(name, { lower: true, strict: true }) || "item";
+  return `${base}-${randomBytes(3).toString("hex")}`;
+};
+
+// password sementara tanpa karakter yang mirip (0/O, 1/l/I)
+const TEMP_PASSWORD_ALPHABET =
+  "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+const generateTempPassword = (length = 10) =>
+  Array.from(
+    randomBytes(length),
+    (byte) => TEMP_PASSWORD_ALPHABET[byte % TEMP_PASSWORD_ALPHABET.length],
+  ).join("");
+
+const getClientIp = async () => {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+};
+
+// Gambar boleh dihapus kalau tidak dipakai siapa pun, atau dipakai milik
+// sendiri. Admin boleh menghapus apa saja.
+const canManageAsset = async (
+  publicId: string,
+  userId: string,
+  role: Role,
+) => {
+  if (role === "ADMIN") return true;
+
+  const needle = `/${publicId}.`;
+
+  const [product, toko, user] = await Promise.all([
+    prisma.product.findFirst({
+      where: { images: { contains: needle } },
+      select: { toko: { select: { userId: true } } },
+    }),
+    prisma.toko.findFirst({
+      where: { logo: { contains: needle } },
+      select: { userId: true },
+    }),
+    prisma.user.findFirst({
+      where: { image: { contains: needle } },
+      select: { id: true },
+    }),
+  ]);
+
+  const owners = [product?.toko.userId, toko?.userId, user?.id].filter(
+    (id): id is string => !!id,
+  );
+
+  return owners.length === 0 || owners.includes(userId);
+};
+
+// hapus gambar hanya kalau belum dipakai data mana pun (upload yang batal)
+const deleteImageIfUnreferenced = async (url: string) => {
+  const publicId = extractPublicId(url);
+  if (!publicId) return;
+
+  const needle = `/${publicId}.`;
+  const [product, toko, user] = await Promise.all([
+    prisma.product.findFirst({ where: { images: { contains: needle } } }),
+    prisma.toko.findFirst({ where: { logo: { contains: needle } } }),
+    prisma.user.findFirst({ where: { image: { contains: needle } } }),
+  ]);
+
+  if (!product && !toko && !user) await destroyByUrlQuietly(url);
+};
+
+// ---------------------------------------------------------------------------
+// Akun
+// ---------------------------------------------------------------------------
 
 // fungsi register akun
 export const RegisterAction = async (data: Register) => {
@@ -42,13 +151,28 @@ export const RegisterAction = async (data: Register) => {
       message: validatedFields.error.issues[0].message,
     };
   }
+
+  const config = await getWebConfig();
+  if (!config.isOpenRegistration) {
+    return {
+      success: false,
+      message: "Pendaftaran akun baru sedang ditutup.",
+    };
+  }
+
+  const ipKey = `register:${await getClientIp()}`;
+  if (await isRateLimited(ipKey, 5)) {
+    return {
+      success: false,
+      message: "Terlalu banyak pendaftaran, coba lagi nanti.",
+    };
+  }
+
   const { username, email, password } = validatedFields.data;
 
   try {
     const existingUser = await prisma.user.findUnique({
-      where: {
-        email: email,
-      },
+      where: { email },
     });
 
     if (existingUser) {
@@ -60,19 +184,20 @@ export const RegisterAction = async (data: Register) => {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    const newUser = await prisma.user.create({
+    await prisma.user.create({
       data: {
         name: username,
-        email: email,
+        email,
         password: hashedPassword,
         role: Role.USER,
       },
     });
 
+    await recordAttempt(ipKey, REGISTER_WINDOW_MS);
+
     return {
       message: "Registrasi berhasil!",
       success: true,
-      data: newUser,
     };
   } catch (error) {
     console.log("gagal registrasi user:", error);
@@ -87,7 +212,7 @@ export const RegisterAction = async (data: Register) => {
     }
 
     return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
@@ -107,6 +232,20 @@ export const LoginAction = async (data: unknown) => {
 
   const { email, password } = validatedFields.data;
 
+  // batasi percobaan login per email dan per IP
+  const emailKey = `login:email:${email}`;
+  const ipKey = `login:ip:${await getClientIp()}`;
+
+  if (
+    (await isRateLimited(emailKey, 5)) ||
+    (await isRateLimited(ipKey, 20))
+  ) {
+    return {
+      success: false,
+      message: "Terlalu banyak percobaan login. Coba lagi 15 menit lagi.",
+    };
+  }
+
   try {
     // Login Auth.js
     await signIn("credentials", {
@@ -115,14 +254,16 @@ export const LoginAction = async (data: unknown) => {
       redirectTo: "/", // arahkan kembali ke halaman utama
     });
 
-    revalidatePath("/", "layout");
-
     return { success: true, message: "Login Berhasil!" };
   } catch (error) {
     // Handle Error dari Auth.js
     if (error instanceof AuthError) {
       switch (error.type) {
         case "CredentialsSignin":
+          await Promise.all([
+            recordAttempt(emailKey, LOGIN_WINDOW_MS),
+            recordAttempt(ipKey, LOGIN_WINDOW_MS),
+          ]);
           return {
             success: false,
             message: "Email atau Password salah!",
@@ -132,43 +273,607 @@ export const LoginAction = async (data: unknown) => {
       }
     }
 
-    // lempar error ke client
+    // redirect sukses dari signIn dilempar ke framework
     throw error;
   }
 };
 
-// fungsi upload gambar ke cloudinary
-export const uploadImage = async (data: CloudinaryUpload) => {
+// fungsi ganti role user
+export const ChangeUserRole = async (userId: string, role: Role) => {
   try {
-    const { folder } = data;
+    const session = await auth();
 
-    // buat timestamp
-    const timestamp = Math.round(new Date().getTime() / 1000);
+    if (!session?.user || session.user.role !== "ADMIN") {
+      return {
+        message: "Akses ditolak, Silahkan Login!",
+        success: false,
+      };
+    }
 
-    // buat tanda tangan pakai signature cloudinary
-    // Buat Signature pakai SDK Cloudinary
-    const signature = cloudinary.utils.api_sign_request(
-      {
-        timestamp: timestamp,
-        folder: folder || "umkm",
+    if (!role || !Object.values(Role).includes(role)) {
+      return {
+        message: "Pilih role terlebih dahulu!",
+        success: false,
+      };
+    }
+
+    // jangan ubah role admin yang sedang login
+    if (session.user.id === userId) {
+      return {
+        message: "Anda tidak dapat mengubah role anda sendiri!",
+        success: false,
+      };
+    }
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { role },
+    });
+
+    revalidatePath("/admin/users");
+
+    return {
+      message: "Role berhasil diubah!",
+      success: true,
+    };
+  } catch (error) {
+    console.log("gagal ganti role user:", error);
+    return {
+      message: SERVER_ERROR,
+      success: false,
+    };
+  }
+};
+
+// fungsi buat user baru (admin). Password acak dibuat server dan hanya
+// ditampilkan sekali ke admin supaya bisa diberikan ke pemilik akun.
+export const CreateNewUser = async (data: UserFormInput) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user || session.user.role !== "ADMIN") {
+      return {
+        message: "Akses ditolak, Silahkan Login!",
+        success: false,
+      };
+    }
+
+    const validated = createUserSchema.safeParse(data);
+
+    if (!validated.success) {
+      return {
+        message: validated.error.issues[0].message,
+        success: false,
+      };
+    }
+
+    const { name, email, role } = validated.data;
+
+    const existingUser = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (existingUser) {
+      return {
+        message: "Email sudah terpakai, gunakan email lain!",
+        success: false,
+      };
+    }
+
+    const tempPassword = generateTempPassword();
+    const hashedPassword = await bcrypt.hash(tempPassword, 12);
+
+    const newUser = await prisma.user.create({
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        role,
       },
-      process.env.CLOUDINARY_API_SECRET as string,
-    );
+      select: { id: true, name: true, email: true, role: true },
+    });
+
+    revalidatePath("/admin/users");
+
+    return {
+      message: "User berhasil dibuat!",
+      success: true,
+      data: newUser,
+      tempPassword,
+    };
+  } catch (error) {
+    console.log("gagal menambahkan pengguna:", error);
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        return {
+          message: "Email sudah terpakai, gunakan email lain!",
+          success: false,
+        };
+      }
+    }
+
+    return {
+      message: SERVER_ERROR,
+      success: false,
+    };
+  }
+};
+
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // link berlaku 1 jam
+const RESET_WINDOW_MS = 15 * 60 * 1000;
+
+const hashResetToken = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+
+// alamat situs dari request, supaya link benar di setiap instance/domain
+const getOrigin = async () => {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "https";
+
+  return host ? `${proto}://${host}` : (process.env.AUTH_URL ?? "");
+};
+
+// Admin membuat link reset password sekali pakai untuk user yang lupa password.
+// Admin tidak pernah tahu password baru; user sendiri yang memilihnya.
+export const CreatePasswordResetLink = async (userId: string) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user || session.user.role !== "ADMIN") {
+      return {
+        message: "Akses ditolak, Silahkan Login!",
+        success: false,
+      };
+    }
+
+    if (!userId) {
+      return { message: "Pilih user terlebih dahulu!", success: false };
+    }
+
+    if (session.user.id === userId) {
+      return {
+        message: "Ubah password anda sendiri lewat menu pengaturan.",
+        success: false,
+      };
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, whatsapp: true },
+    });
+
+    if (!user) {
+      return { message: "User tidak ditemukan!", success: false };
+    }
+
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+
+    // hanya satu link aktif per user; link lama otomatis tidak berlaku
+    await prisma.$transaction([
+      prisma.passwordResetToken.deleteMany({ where: { userId: user.id } }),
+      prisma.passwordResetToken.create({
+        data: { userId: user.id, tokenHash: hashResetToken(token), expiresAt },
+      }),
+    ]);
+
+    return {
+      message: "Link reset password dibuat.",
+      success: true,
+      url: `${await getOrigin()}/reset-password?token=${token}`,
+      expiresAt: expiresAt.toISOString(),
+      whatsapp: normalizeWa(user.whatsapp),
+      name: user.name ?? "pengguna",
+    };
+  } catch (error) {
+    console.log("gagal membuat link reset password:", error);
+
+    return {
+      message: SERVER_ERROR,
+      success: false,
+    };
+  }
+};
+
+// Dipakai halaman /reset-password: apakah link masih bisa dipakai?
+export const isResetTokenUsable = async (token: string) => {
+  if (!token || token.length > 128) return false;
+
+  const row = await prisma.passwordResetToken.findUnique({
+    where: { tokenHash: hashResetToken(token) },
+    select: { usedAt: true, expiresAt: true },
+  });
+
+  return !!row && !row.usedAt && row.expiresAt > new Date();
+};
+
+// User memilih password baru lewat link dari admin
+export const ResetPasswordWithToken = async (data: {
+  token: string;
+  password: string;
+  confirmPassword: string;
+}) => {
+  const INVALID = "Link reset tidak valid atau sudah kedaluwarsa.";
+
+  try {
+    const ipKey = `reset:ip:${await getClientIp()}`;
+    if (await isRateLimited(ipKey, 10)) {
+      return {
+        success: false,
+        message: "Terlalu banyak percobaan. Coba lagi 15 menit lagi.",
+      };
+    }
+
+    const validated = resetPasswordSchema.safeParse(data);
+
+    if (!validated.success) {
+      return {
+        success: false,
+        message: validated.error.issues[0].message,
+      };
+    }
+
+    const { token, password } = validated.data;
+    const tokenHash = hashResetToken(token);
+
+    const row = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: { id: true, userId: true },
+    });
+
+    if (!row) {
+      await recordAttempt(ipKey, RESET_WINDOW_MS);
+      return { success: false, message: INVALID };
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    await prisma.$transaction(async (tx) => {
+      // tandai terpakai secara atomik: hanya satu request yang bisa menang
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: { id: row.id, usedAt: null, expiresAt: { gt: new Date() } },
+        data: { usedAt: new Date() },
+      });
+
+      if (claimed.count !== 1) throw new ActionError(INVALID);
+
+      await tx.user.update({
+        where: { id: row.userId },
+        data: { password: passwordHash },
+      });
+
+      // buang sisa token user ini
+      await tx.passwordResetToken.deleteMany({
+        where: { userId: row.userId },
+      });
+    });
 
     return {
       success: true,
-      data: {
-        timestamp,
-        signature,
-        apiKey: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY,
-        cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+      message: "Password berhasil diubah. Silakan login dengan password baru.",
+    };
+  } catch (error) {
+    if (error instanceof ActionError) {
+      return { success: false, message: error.message };
+    }
+
+    console.log("gagal reset password:", error);
+    return { success: false, message: SERVER_ERROR };
+  }
+};
+
+// fungsi hapus user
+export const DeleteUser = async (id: string) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user || session.user.role !== "ADMIN") {
+      return {
+        message: "Akses ditolak, Silahkan Login!",
+        success: false,
+      };
+    }
+
+    if (!id) {
+      return {
+        message: "Pilih user terlebih dahulu!",
+        success: false,
+      };
+    }
+
+    if (session.user.id === id) {
+      return {
+        message: "Anda tidak dapat menghapus diri sendiri!",
+        success: false,
+      };
+    }
+
+    // kumpulkan gambar sebelum datanya hilang
+    const target = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        image: true,
+        toko: {
+          select: {
+            logo: true,
+            products: { select: { images: true } },
+          },
+        },
       },
+    });
+
+    if (!target) {
+      return { message: "User tidak ditemukan!", success: false };
+    }
+
+    await prisma.user.delete({ where: { id } });
+
+    // bersih-bersih gambar setelah data terhapus (gagal pun tidak masalah)
+    const urls = [
+      target.image,
+      target.toko?.logo,
+      ...(target.toko?.products.map((p) => p.images) ?? []),
+    ];
+    await Promise.all(urls.map((url) => destroyByUrlQuietly(url)));
+
+    revalidatePath("/admin/users");
+
+    return {
+      message: "User berhasil dihapus!",
+      success: true,
+    };
+  } catch (error) {
+    console.log("gagal menghapus user:", error);
+    return {
+      message: SERVER_ERROR,
+      success: false,
+    };
+  }
+};
+
+// fungsi ubah detail user setting
+export const SaveGeneralSettingUser = async (data: Users) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        message: "Akses ditolak, Silahkan Login!",
+        success: false,
+      };
+    }
+
+    if (session.user.id !== data.id) {
+      return {
+        message: "Anda tidak memiliki izin untuk mengubah data ini!",
+        success: false,
+      };
+    }
+
+    const validated = profileSchema.safeParse(data);
+
+    if (!validated.success) {
+      return {
+        message: validated.error.issues[0].message,
+        success: false,
+      };
+    }
+
+    const { name, email, image } = validated.data;
+    const id = session.user.id;
+
+    const existingEmail = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    // jika email sudah dipakai user lain maka tolak
+    if (existingEmail && existingEmail.id !== id) {
+      return {
+        message: "Email sudah terdaftar!",
+        success: false,
+      };
+    }
+
+    const before = await prisma.user.findUnique({
+      where: { id },
+      select: { image: true },
+    });
+
+    const saveUser = await prisma.user.update({
+      where: { id },
+      data: { name, email, image: image || null },
+      select: { id: true, name: true, email: true, image: true },
+    });
+
+    if (before?.image && before.image !== saveUser.image) {
+      await destroyByUrlQuietly(before.image);
+    }
+
+    revalidatePath("/setting");
+    revalidatePath("/admin/users");
+
+    return {
+      message: "Berhasil menyimpan data!",
+      success: true,
+      data: saveUser,
+    };
+  } catch (error) {
+    console.log("GAGAL UPDATE DATA USER: ", error);
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        return {
+          message: "Email sudah terdaftar!",
+          success: false,
+        };
+      }
+    }
+
+    return {
+      message: SERVER_ERROR,
+      success: false,
+    };
+  }
+};
+
+// fungsi tambahkan alamat user dan no hp
+export const SaveAddressSettingUser = async (data: SettingAlamatUser) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        message: "Akses ditolak, Silahkan Login!",
+        success: false,
+      };
+    }
+
+    if (session.user.id !== data.id) {
+      return {
+        message: "Anda tidak memiliki izin untuk mengubah data ini!",
+        success: false,
+      };
+    }
+
+    const validated = addressSchema.safeParse(data);
+
+    if (!validated.success) {
+      return {
+        message: validated.error.issues[0].message,
+        success: false,
+      };
+    }
+
+    const { alamat, whatsapp } = validated.data;
+
+    const saveAddress = await prisma.user.update({
+      where: { id: session.user.id },
+      data: {
+        alamat: alamat || null,
+        whatsapp: whatsapp || null,
+      },
+      select: { id: true, alamat: true, whatsapp: true },
+    });
+
+    revalidatePath("/setting");
+    return {
+      message: "Berhasil menyimpan data!",
+      success: true,
+      data: saveAddress,
+    };
+  } catch (error) {
+    console.log("GAGAL MEMPERBARUI DATA USER: ", error);
+
+    return {
+      message: SERVER_ERROR,
+      success: false,
+    };
+  }
+};
+
+// fungsi ganti password (semua user yang sedang login)
+export const UpdateSecurityConfig = async (data: SecurityType) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return {
+        message: "Akses ditolak, anda tidak memiliki izin!",
+        success: false,
+      };
+    }
+
+    const validated = securitySchema.safeParse(data);
+
+    if (!validated.success) {
+      return {
+        message: validated.error.issues[0].message,
+        success: false,
+      };
+    }
+
+    const { oldPassword, newPassword } = validated.data;
+
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { password: true },
+    });
+
+    if (!user?.password) {
+      return {
+        message: "Akun ini tidak memakai password.",
+        success: false,
+      };
+    }
+
+    const isPasswordValid = await bcrypt.compare(oldPassword, user.password);
+
+    if (!isPasswordValid) {
+      return {
+        message: "Password lama salah!",
+        success: false,
+      };
+    }
+
+    await prisma.user.update({
+      where: { id: session.user.id },
+      data: { password: await bcrypt.hash(newPassword, 12) },
+    });
+
+    revalidatePath("/admin/konfigurasi");
+
+    return {
+      message: "Password berhasil diubah!",
+      success: true,
+    };
+  } catch (error) {
+    console.log("gagal update security:", error);
+
+    return {
+      message: SERVER_ERROR,
+      success: false,
+    };
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Gambar (Cloudinary)
+// ---------------------------------------------------------------------------
+
+// fungsi minta tanda tangan upload ke cloudinary (hanya untuk user yang login)
+export const uploadImage = async (data?: { folder?: string }) => {
+  const session = await auth();
+
+  if (!session?.user) {
+    return {
+      success: false,
+      message: "Silahkan login untuk mengunggah foto!",
+    };
+  }
+
+  // batasi jumlah upload per user
+  const key = `upload:${session.user.id}`;
+  if (await isRateLimited(key, 20)) {
+    return {
+      success: false,
+      message: "Terlalu banyak upload, coba lagi beberapa menit lagi.",
+    };
+  }
+
+  try {
+    await recordAttempt(key, UPLOAD_WINDOW_MS);
+
+    return {
+      success: true,
+      data: signUploadParams(sanitizeFolder(data?.folder)),
     };
   } catch (error) {
     console.log("Gagal upload foto ke cloudinary:", error);
 
     return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
@@ -176,8 +881,18 @@ export const uploadImage = async (data: CloudinaryUpload) => {
 
 // fungsi hapus gambar dari cloudinary
 export const DeleteImage = async (data: CloudinaryDelete) => {
+  const session = await auth();
+
+  if (!session?.user) {
+    return {
+      message: "Silahkan login terlebih dahulu!",
+      success: false,
+    };
+  }
+
   try {
-    const { publicId, resourceType } = data;
+    const publicId =
+      data.publicId ?? (data.url ? extractPublicId(data.url) : null);
 
     if (!publicId) {
       return {
@@ -186,11 +901,30 @@ export const DeleteImage = async (data: CloudinaryDelete) => {
       };
     }
 
-    const result = await cloudinary.uploader.destroy(publicId, {
-      resource_type: resourceType || "image",
-    });
+    // hanya gambar milik aplikasi ini yang boleh dihapus
+    if (!publicId.startsWith(`${UPLOAD_FOLDER_ROOT}/`)) {
+      return {
+        message: "Gambar tidak dapat dihapus.",
+        success: false,
+      };
+    }
 
-    if (result.result !== "ok" && result.result !== "not found") {
+    const allowed = await canManageAsset(
+      publicId,
+      session.user.id,
+      session.user.role,
+    );
+
+    if (!allowed) {
+      return {
+        message: "Akses ditolak, gambar bukan milik Anda!",
+        success: false,
+      };
+    }
+
+    const deleted = await destroyByPublicId(publicId);
+
+    if (!deleted) {
       throw new Error("Gagal menghapus di Cloudinary");
     }
 
@@ -201,18 +935,21 @@ export const DeleteImage = async (data: CloudinaryDelete) => {
   } catch (error) {
     console.log("Gagal menghapus foto di cloudinary:", error);
     return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
 };
 
+// ---------------------------------------------------------------------------
+// Produk
+// ---------------------------------------------------------------------------
+
 // fungsi tambah produk
 export const AddProduct = async (data: ProductType) => {
   const session = await auth();
-  const userId = session?.user.id;
 
-  if (!session?.user || session?.user.role !== "PENJUAL") {
+  if (!session?.user || session.user.role !== "PENJUAL") {
     return {
       message: "Akses ditolak, Silahkan Login!",
       success: false,
@@ -232,14 +969,12 @@ export const AddProduct = async (data: ProductType) => {
     const { nama, description, images, stock, discount, price, category } =
       validateFields.data;
 
-    const tokoId = await checkTokoVerified(userId as string);
+    const tokoId = await checkTokoVerified(session.user.id);
 
-    //  jika belum terverifikasi, tidak dapat menambahkan produk
+    // jika belum terverifikasi, tidak dapat menambahkan produk
     if (!tokoId) {
-      // hapus gambar yang sudah diupload
-      if (images) {
-        await DeleteImage({ url: images, resourceType: "image" });
-      }
+      // hapus gambar yang baru diupload (kalau belum dipakai data lain)
+      await deleteImageIfUnreferenced(images);
 
       return {
         message: "Toko belum terverifikasi, Hubungi Admin!",
@@ -247,35 +982,24 @@ export const AddProduct = async (data: ProductType) => {
       };
     }
 
-    if (category === "Semua") {
-      return {
-        message: "Kategori belum dipilih!",
-        success: false,
-      };
-    }
-
-    // cek apakah toko sudah terverifikasi
-
-    const generateSlug = slugify(nama, { lower: true });
-    const slug = generateSlug + "-" + Math.floor(Math.random() * 1000);
-
     const newProduct = await prisma.product.create({
       data: {
         name: nama,
-        description: description as string,
-        slug,
+        description,
+        slug: makeSlug(nama),
         images,
         stock,
         discount,
         price,
-        category: category as Category,
-        tokoId: tokoId as string,
+        category: category as Prisma.ProductCreateInput["category"],
+        tokoId,
         status: "Pending",
       },
     });
 
     revalidatePath("/toko/produk-saya");
     revalidatePath("/admin/products");
+    revalidatePath("/admin/kurasi-products");
     revalidatePath("/");
 
     return {
@@ -286,7 +1010,7 @@ export const AddProduct = async (data: ProductType) => {
   } catch (error) {
     console.log("gagal menambahkan product: ", error);
     return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
@@ -295,9 +1019,8 @@ export const AddProduct = async (data: ProductType) => {
 // fungsi edit produk
 export const EditProduct = async (data: ProductType) => {
   const session = await auth();
-  const userId = session?.user.id;
 
-  if (!session?.user || session?.user.role !== "PENJUAL") {
+  if (!session?.user || session.user.role !== "PENJUAL") {
     return {
       message: "Akses ditolak, Silahkan Login!",
       success: false,
@@ -305,11 +1028,20 @@ export const EditProduct = async (data: ProductType) => {
   }
 
   try {
+    const validateFields = editProductSchema.safeParse(data);
+
+    if (!validateFields.success) {
+      return {
+        message: validateFields.error.issues[0].message,
+        success: false,
+      };
+    }
+
     const { id, nama, description, images, stock, discount, price, category } =
-      data;
+      validateFields.data;
 
     // Cek status verifikasi toko
-    const tokoId = await checkTokoVerified(userId as string);
+    const tokoId = await checkTokoVerified(session.user.id);
 
     if (!tokoId) {
       return {
@@ -319,8 +1051,16 @@ export const EditProduct = async (data: ProductType) => {
     }
 
     const product = await prisma.product.findUnique({
-      where: { id: id },
-      select: { images: true, toko: { select: { userId: true } } },
+      where: { id },
+      select: {
+        name: true,
+        description: true,
+        images: true,
+        price: true,
+        category: true,
+        status: true,
+        toko: { select: { userId: true } },
+      },
     });
 
     if (!product) {
@@ -331,60 +1071,54 @@ export const EditProduct = async (data: ProductType) => {
     }
 
     // pastikan produk milik user yang sedang login
-    if (product?.toko.userId !== session.user.id) {
+    if (product.toko.userId !== session.user.id) {
       return {
         message: "Akses ditolak, Produk bukan milik Anda!",
         success: false,
       };
     }
 
-    if (!nama || !images || !price || !stock) {
-      return {
-        message: "Data belum lengkap!",
-        success: false,
-      };
-    }
+    // Kalau isi yang dinilai kurator berubah, produk harus dikurasi ulang.
+    // Perubahan stok dan diskon tidak perlu kurasi ulang.
+    const needsReview =
+      product.name !== nama ||
+      product.description !== description ||
+      product.images !== images ||
+      product.category !== category ||
+      product.price !== price;
 
-    if (category === "Semua") {
-      return {
-        message: "Kategori belum dipilih!",
-        success: false,
-      };
-    }
-
-    // Jika ada foto baru dikirim DAN foto baru itu beda dengan foto lama
-    if (images && images !== product.images) {
-      try {
-        // Hapus foto yang LAMA dari Cloudinary
-        await DeleteImage({ url: product.images, resourceType: "image" });
-      } catch (cloudinaryErr) {
-        console.log(
-          "Gagal hapus foto lama, lanjut update data...",
-          cloudinaryErr,
-        );
-        //  biarkan lanjut agar data teks tetap terupdate meskipun hapus foto gagal
-      }
-    }
+    const nextStatus: StatusProduct =
+      needsReview && product.status !== "Pending" ? "Pending" : product.status;
 
     const updatedProduct = await prisma.product.update({
-      where: { id: id as string },
+      where: { id },
       data: {
         name: nama,
         description,
-        images: images,
-        stock: Number(stock),
-        discount: Number(discount),
-        price: Number(price),
-        category: category as Category,
+        images,
+        stock,
+        discount,
+        price,
+        category: category as Prisma.ProductUpdateInput["category"],
+        status: nextStatus,
       },
     });
 
+    // hapus foto lama dari Cloudinary setelah data baru tersimpan
+    if (images !== product.images) {
+      await destroyByUrlQuietly(product.images);
+    }
+
     revalidatePath("/toko/produk-saya");
     revalidatePath("/admin/products");
+    revalidatePath("/admin/kurasi-products");
     revalidatePath("/");
 
     return {
-      message: "Produk berhasil diperbarui!",
+      message:
+        nextStatus !== product.status
+          ? "Produk diperbarui dan menunggu kurasi ulang dari admin."
+          : "Produk berhasil diperbarui!",
       success: true,
       data: updatedProduct,
     };
@@ -392,7 +1126,7 @@ export const EditProduct = async (data: ProductType) => {
     console.log("gagal edit product:", error);
 
     return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
@@ -405,7 +1139,7 @@ export const DeleteProduct = async (id: string) => {
 
   if (
     !session?.user ||
-    (session?.user.role !== "PENJUAL" && session.user.role !== "ADMIN")
+    (userRole !== "PENJUAL" && userRole !== "ADMIN")
   ) {
     return {
       message: "Akses ditolak, Anda tidak memiliki izin!",
@@ -414,10 +1148,10 @@ export const DeleteProduct = async (id: string) => {
   }
 
   try {
-    let tokoId = null;
+    const isAdmin = userRole === "ADMIN";
 
-    if (userRole === "PENJUAL") {
-      tokoId = await checkTokoVerified(session.user.id);
+    if (!isAdmin) {
+      const tokoId = await checkTokoVerified(session.user.id);
 
       if (!tokoId) {
         return {
@@ -432,23 +1166,27 @@ export const DeleteProduct = async (id: string) => {
       select: { images: true, toko: { select: { userId: true } } },
     });
 
-    // pastikan produk itu milik user yang sedang login
-    if (product?.toko.userId !== session.user.id) {
+    if (!product) {
+      return {
+        message: "Produk tidak ditemukan!",
+        success: false,
+      };
+    }
+
+    // penjual hanya boleh menghapus produknya sendiri, admin boleh semua
+    if (!isAdmin && product.toko.userId !== session.user.id) {
       return {
         message: "Akses ditolak, Produk bukan milik Anda!",
         success: false,
       };
     }
 
-    // hapus gambar dari cloudinary
-    if (product.images) {
-      await DeleteImage({ url: product.images, resourceType: "image" });
-    }
-
-    // hapus produk dari database
+    // hapus produk dari database, lalu gambarnya
     await prisma.product.delete({
       where: { id },
     });
+
+    await destroyByUrlQuietly(product.images);
 
     revalidatePath("/toko/produk-saya");
     revalidatePath("/admin/products");
@@ -462,16 +1200,59 @@ export const DeleteProduct = async (id: string) => {
     console.log("gagal menghapus product:", error);
 
     return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
 };
 
+// fungsi verifikasi produk
+export const VerifyProduct = async (id: string, data: string) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user || session.user.role !== "ADMIN") {
+      return {
+        message: "Akses ditolak, hanya Admin yang bisa verifikasi!",
+        success: false,
+      };
+    }
+
+    if (!(STATUS_PRODUCT_VALUES as readonly string[]).includes(data)) {
+      return { message: "Status produk tidak valid!", success: false };
+    }
+
+    // Update status produk
+    const updatedProduct = await prisma.product.update({
+      where: { id },
+      data: { status: data as StatusProduct },
+    });
+
+    revalidatePath("/admin/kurasi-products");
+    revalidatePath("/");
+
+    return {
+      success: true,
+      message:
+        updatedProduct.status === "Approved"
+          ? "Produk berhasil disetujui!"
+          : "Produk telah ditolak!",
+    };
+  } catch (error) {
+    console.error("Gagal update verify:", error);
+    return { success: false, message: SERVER_ERROR };
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Toko
+// ---------------------------------------------------------------------------
+
 // fungsi buat profil toko
 export const CreateToko = async (data: TokoType) => {
   const session = await auth();
-  if (!session?.user || session?.user.role !== "PENJUAL") {
+
+  if (!session?.user || session.user.role !== "PENJUAL") {
     return {
       message: "Akses ditolak, Anda tidak memiliki izin!",
       success: false,
@@ -491,26 +1272,13 @@ export const CreateToko = async (data: TokoType) => {
     const { namaToko, deskripsi, logo, alamat, noWhatsapp } =
       validateFields.data;
 
-    //  Cek apakah user SUDAH punya toko sebelumnya
+    // Cek apakah user SUDAH punya toko sebelumnya
     const existingToko = await prisma.toko.findUnique({
       where: { userId: session.user.id },
+      select: { logo: true },
     });
 
-    //  Jika SUDAH ADA toko dan dia ganti LOGO, hapus yang lama dari Cloudinary
-    if (existingToko && logo && logo !== existingToko.logo) {
-      if (existingToko.logo) {
-        await DeleteImage({
-          url: existingToko.logo,
-          resourceType: "image",
-        }).catch(() => console.log("Gagal hapus logo lama"));
-      }
-    }
-
-    // Generate Slug hanya untuk toko baru
-    const generateSlug = slugify(namaToko, { lower: true });
-    const slug = `${generateSlug}-${Math.floor(Math.random() * 1000)}`;
-
-    // Upsert
+    // Upsert. Slug hanya dibuat untuk toko baru.
     const toko = await prisma.toko.upsert({
       where: { userId: session.user.id },
       update: {
@@ -526,11 +1294,16 @@ export const CreateToko = async (data: TokoType) => {
         logo,
         alamat,
         noWhatsapp,
-        slug,
+        slug: makeSlug(namaToko),
         userId: session.user.id,
         isVerified: false,
       },
     });
+
+    // Jika logo diganti, hapus logo lama setelah data baru tersimpan
+    if (existingToko?.logo && existingToko.logo !== logo) {
+      await destroyByUrlQuietly(existingToko.logo);
+    }
 
     revalidatePath("/toko/profile");
     revalidatePath("/admin/toko");
@@ -553,171 +1326,7 @@ export const CreateToko = async (data: TokoType) => {
     }
 
     return {
-      message: "Kesalahan pada server!",
-      success: false,
-    };
-  }
-};
-
-// fungs ganti role user
-export const ChangeUserRole = async (userId: string, role: Role) => {
-  try {
-    const session = await auth();
-
-    if (!session?.user || session?.user.role !== "ADMIN") {
-      return {
-        message: "Akses ditolak, Silahkan Login!",
-        success: false,
-      };
-    }
-
-    if (!role) {
-      return {
-        message: "Pilih role terlebih dahulu!",
-        success: false,
-      };
-    }
-
-    // jangan ubah role admin yang sedang login
-    if (session.user.id === userId) {
-      return {
-        message: "Anda tidak dapat mengubah role anda sendiri!",
-        success: false,
-      };
-    }
-
-    await prisma.user.update({
-      where: { id: userId },
-      data: { role: role as Role },
-    });
-
-    revalidatePath("/admin/users");
-
-    return {
-      message: "Role berhasil diubah!",
-      success: true,
-    };
-  } catch (error) {
-    console.log("gagal ganti role user:", error);
-    return {
-      message: "Kesalahan pada server!",
-      success: false,
-    };
-  }
-};
-
-// fungsi buat user baru admin
-export const CreateNewUser = async (data: UserFormInput) => {
-  try {
-    const session = await auth();
-
-    if (!session?.user || session?.user.role !== "ADMIN") {
-      return {
-        message: "Akses ditolak, Silahkan Login!",
-        success: false,
-      };
-    }
-
-    const { name, email, role } = data;
-
-    if (!name || !email || !role) {
-      return {
-        message: "Data belum lengkap!",
-        success: false,
-      };
-    }
-
-    const existingUser = await prisma.user.findUnique({
-      where: {
-        email: email as string,
-      },
-    });
-
-    if (existingUser) {
-      return {
-        message: "Email sudah terpakai, gunakan email lain!",
-        success: false,
-      };
-    }
-
-    const hashedPassword = await bcrypt.hash("123456", 12);
-
-    const newUser = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-        role: role,
-      },
-    });
-
-    revalidatePath("/admin/users");
-
-    return {
-      message: "User berhasil dibuat!",
-      success: true,
-      data: newUser,
-    };
-  } catch (error) {
-    console.log("gagal menambahkan pengguna:", error);
-
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return {
-          message: "Email sudah terpakai, gunakan email lain!",
-          success: false,
-        };
-      }
-    }
-
-    return {
-      message: "Kesalahan pada server!",
-      success: false,
-    };
-  }
-};
-
-// fungsi hapus user
-export const DeleteUser = async (id: string) => {
-  try {
-    const session = await auth();
-
-    if (!session?.user || session?.user.role !== "ADMIN") {
-      return {
-        message: "Akses ditolak, Silahkan Login!",
-        success: false,
-      };
-    }
-
-    if (!id) {
-      return {
-        message: "Pilih user terlebih dahulu!",
-        success: false,
-      };
-    }
-
-    if (session.user.id === id) {
-      return {
-        message: "Anda tidak dapat menghapus diri sendiri!",
-        success: false,
-      };
-    }
-
-    const deletedUser = await prisma.user.delete({
-      where: { id: id },
-    });
-
-    revalidatePath("/admin/users");
-
-    return {
-      message: "User berhasil dihapus!",
-      success: true,
-      data: deletedUser,
-    };
-  } catch (error) {
-    console.log("gagal menghapus user:", error);
-    return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
@@ -733,36 +1342,34 @@ export const DeleteToko = async (id: string) => {
     }
 
     // Ambil data produk & gambar sebelum dihapus
-    const toko = (await prisma.toko.findUnique({
+    const toko = await prisma.toko.findUnique({
       where: { id },
-      include: {
+      select: {
+        logo: true,
+        userId: true,
         products: { select: { images: true } },
-        user: { select: { id: true } },
       },
-    })) as Prisma.TokoGetPayload<{
-      include: { products: true; user: true };
-    }> | null;
+    });
 
     if (!toko) return { message: "Toko tidak ditemukan!", success: false };
 
-    // Hapus semua gambar produk toko tersebut dari Cloudinary
-    const imagePaths = toko.products
-      .map((p) => p.images)
-      .filter((img): img is string => !!img);
+    // Hapus toko (produk dan pesanan ikut terhapus lewat cascade) dan
+    // kembalikan role pemiliknya, dalam satu transaksi.
+    await prisma.$transaction([
+      prisma.toko.delete({ where: { id } }),
+      prisma.user.updateMany({
+        where: { id: toko.userId, role: "PENJUAL" },
+        data: { role: "USER" },
+      }),
+    ]);
 
-    for (const path of imagePaths) {
-      await DeleteImage({ url: path, resourceType: "image" });
-    }
-
-    await prisma.toko.delete({ where: { id } });
-
-    // Kembalikan Role ke USER
-    await prisma.user.update({
-      where: { id: toko.user.id },
-      data: { role: "USER" },
-    });
+    // Gambar dihapus setelah database berhasil, supaya tidak ada produk
+    // yang tinggal nama tanpa foto kalau transaksi gagal.
+    const urls = [toko.logo, ...toko.products.map((p) => p.images)];
+    await Promise.all(urls.map((url) => destroyByUrlQuietly(url)));
 
     revalidatePath("/admin/toko");
+    revalidatePath("/");
 
     return {
       message: "Toko dan seluruh datanya berhasil dihapus!",
@@ -770,7 +1377,7 @@ export const DeleteToko = async (id: string) => {
     };
   } catch (error) {
     console.error("Gagal hapus toko:", error);
-    return { message: "Kesalahan pada server!", success: false };
+    return { message: SERVER_ERROR, success: false };
   }
 };
 
@@ -798,6 +1405,8 @@ export const VerifyToko = async (id: string) => {
     });
 
     revalidatePath("/admin/toko");
+    revalidatePath("/admin/kurasi-toko");
+    revalidatePath("/");
 
     return {
       success: true,
@@ -807,44 +1416,15 @@ export const VerifyToko = async (id: string) => {
     };
   } catch (error) {
     console.error("Gagal update verify:", error);
-    return { success: false, message: "Kesalahan pada server!" };
+    return { success: false, message: SERVER_ERROR };
   }
 };
 
-// fungsi verifikasi produk
-export const VerifyProduct = async (id: string, data: string) => {
-  try {
-    const session = await auth();
+// ---------------------------------------------------------------------------
+// Konfigurasi web (admin)
+// ---------------------------------------------------------------------------
 
-    if (!session?.user || session.user.role !== "ADMIN") {
-      return {
-        message: "Akses ditolak, hanya Admin yang bisa verifikasi!",
-        success: false,
-      };
-    }
-
-    // Update status produk
-    const updatedProduct = await prisma.product.update({
-      where: { id },
-      data: { status: data as StatusProduct },
-    });
-
-    revalidatePath("/admin/kurasi-products");
-
-    return {
-      success: true,
-      message:
-        updatedProduct.status === "Approved"
-          ? "Produk berhasil disetujui!"
-          : "Produk telah ditolak!",
-    };
-  } catch (error) {
-    console.error("Gagal update verify:", error);
-    return { success: false, message: "Kesalahan pada server!" };
-  }
-};
-
-// fungsi buat konfigurasi web
+// fungsi simpan konfigurasi web
 export const SaveGeneralConfig = async (data: UmumType) => {
   try {
     const session = await auth();
@@ -856,36 +1436,22 @@ export const SaveGeneralConfig = async (data: UmumType) => {
       };
     }
 
-    const { siteName, slogan, contactWa, isMaintenance, isOpenRegistration } =
-      data;
+    const validated = webConfigSchema.safeParse(data);
 
-    if (!siteName || !slogan || !contactWa) {
+    if (!validated.success) {
       return {
-        message: "Semua field harus diisi!",
+        message: validated.error.issues[0].message,
         success: false,
       };
     }
 
     const saveConfig = await prisma.webConfig.upsert({
-      where: { id: "site_configuration_id" },
-      update: {
-        siteName,
-        slogan,
-        contactWa,
-        isMaintenance,
-        isOpenRegistration,
-      },
-      create: {
-        id: "site_configuration_id",
-        siteName,
-        slogan,
-        contactWa,
-        isMaintenance,
-        isOpenRegistration,
-      },
+      where: { id: WEB_CONFIG_ID },
+      update: validated.data,
+      create: { id: WEB_CONFIG_ID, ...validated.data },
     });
 
-    revalidatePath("/admin/konfigurasi");
+    revalidatePath("/", "layout");
 
     return {
       message: "Konfigurasi web berhasil disimpan!",
@@ -896,7 +1462,7 @@ export const SaveGeneralConfig = async (data: UmumType) => {
     console.log("gagal membuat konfigurasi web:", error);
 
     return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
@@ -914,19 +1480,20 @@ export const SaveProfilAdminConfig = async (data: ProfilAdminType) => {
       };
     }
 
-    const { id, name, email, image } = data;
+    const validated = profileSchema.safeParse(data);
 
-    if (!id || !name || !email || !image) {
+    if (!validated.success) {
       return {
-        message: "Semua field harus diisi!",
+        message: validated.error.issues[0].message,
         success: false,
       };
     }
 
+    const { name, email, image } = validated.data;
+    const id = session.user.id;
+
     const existingEmail = await prisma.user.findUnique({
-      where: {
-        email: email as string,
-      },
+      where: { email },
     });
 
     if (existingEmail && existingEmail.id !== id) {
@@ -936,14 +1503,20 @@ export const SaveProfilAdminConfig = async (data: ProfilAdminType) => {
       };
     }
 
+    const before = await prisma.user.findUnique({
+      where: { id },
+      select: { image: true },
+    });
+
     const saveProfil = await prisma.user.update({
       where: { id },
-      data: {
-        name,
-        email,
-        image,
-      },
+      data: { name, email, image: image || null },
+      select: { id: true, name: true, email: true, image: true },
     });
+
+    if (before?.image && before.image !== saveProfil.image) {
+      await destroyByUrlQuietly(before.image);
+    }
 
     revalidatePath("/admin/konfigurasi");
     revalidatePath("/admin/users");
@@ -966,142 +1539,21 @@ export const SaveProfilAdminConfig = async (data: ProfilAdminType) => {
     }
 
     return {
-      message: "Kesalahan pada server!",
+      message: SERVER_ERROR,
       success: false,
     };
   }
 };
 
-// fungsi ganti password admin
-export const UpdateSecurityConfig = async (data: SecurityType) => {
-  try {
-    const session = await auth();
+// ---------------------------------------------------------------------------
+// Pesanan
+// ---------------------------------------------------------------------------
 
-    if (!session?.user) {
-      return {
-        message: "Akses ditolak, anda tidak memiliki izin!",
-        success: false,
-      };
-    }
-
-    const { oldPassword, newPassword, confirmPassword } = data;
-
-    if (!oldPassword || !newPassword || !confirmPassword) {
-      return {
-        message: "Semua field harus diisi!",
-        success: false,
-      };
-    }
-
-    if (newPassword !== confirmPassword) {
-      return {
-        message: "Password baru dan konfirmasi password harus sama!",
-        success: false,
-      };
-    }
-
-    const user = await prisma.user.findUnique({
-      where: {
-        id: session.user.id,
-      },
-      select: { password: true },
-    });
-
-    const isPasswordValid = await bcrypt.compare(
-      oldPassword,
-      user?.password as string,
-    );
-
-    if (!isPasswordValid) {
-      return {
-        message: "Password lama salah!",
-        success: false,
-      };
-    }
-
-    const hashedPassword = await bcrypt.hash(newPassword, 12);
-
-    const saveSecurity = await prisma.user.update({
-      where: { id: session.user.id },
-      data: {
-        password: hashedPassword,
-      },
-    });
-
-    revalidatePath("/admin/konfigurasi");
-
-    return {
-      message: "Password berhasil diubah!",
-      success: true,
-      data: saveSecurity,
-    };
-  } catch (error) {
-    console.log("gagal update security:", error);
-
-    return {
-      messsage: "Kesalahan pada server!",
-      success: false,
-    };
-  }
-};
-
-// fungsi konfirmasi orderan
-export const confirmOrder = async (orderId: string) => {
-  try {
-    const session = await auth();
-
-    if (!session?.user || session.user.role !== "PENJUAL") {
-      return { error: "Akses ditolak, anda tidak memiliki izin!" };
-    }
-
-    // Ambil Toko milik User
-    const toko = await prisma.toko.findUnique({
-      where: { userId: session.user.id },
-      select: { id: true },
-    });
-    if (!toko) return { error: "Toko tidak ditemukan" };
-
-    // Ambil Order spesifik berdasarkan orderId DAN pastikan milik toko ini
-    const order = await prisma.order.findFirst({
-      where: {
-        id: orderId, // Cari ID pesanan yang diklik
-        tokoId: toko.id, // Pastikan pesanan ini memang milik tokonya si penjual
-        status: "PENDING",
-      },
-    });
-
-    if (!order) return { error: "Pesanan tidak ditemukan atau sudah diproses" };
-
-    const items = order.items as unknown as OrderItem[];
-
-    //  Jalankan Transaksi
-    await prisma.$transaction([
-      prisma.order.update({
-        where: { id: orderId },
-        data: { status: "COMPLETED" },
-      }),
-      // Map setiap item untuk dikurangi stoknya
-      ...items.map((item) =>
-        prisma.product.update({
-          where: { id: item.id },
-          data: { stock: { decrement: item.quantity } },
-        }),
-      ),
-    ]);
-
-    revalidatePath("/dashboard/pesanan");
-    return { success: true };
-  } catch (error) {
-    console.error("LOG_ERROR_CONFIRM:", error);
-    return { error: "Gagal konfirmasi pesanan" };
-  }
-};
-
-// fungsi buat orderan
+// fungsi buat orderan. Client hanya mengirim id produk dan jumlah; nama,
+// harga, stok, dan total dihitung ulang dari database.
 export const createOrder = async (data: {
   tokoId: string;
-  items: OrderItem[];
-  totalPrice: number;
+  items: { id: string; quantity: number }[];
 }) => {
   const session = await auth();
 
@@ -1112,140 +1564,225 @@ export const createOrder = async (data: {
     };
   }
 
+  const validated = createOrderSchema.safeParse(data);
+
+  if (!validated.success) {
+    return {
+      message: validated.error.issues[0].message,
+      success: false,
+    };
+  }
+
+  const { tokoId, items } = validated.data;
+
   try {
+    // gabungkan jika ada id produk yang dobel
+    const quantityById = new Map<string, number>();
+    for (const item of items) {
+      quantityById.set(item.id, (quantityById.get(item.id) ?? 0) + item.quantity);
+    }
+
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: [...quantityById.keys()] },
+        tokoId,
+        status: "Approved",
+        toko: { isVerified: true },
+      },
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        discount: true,
+        stock: true,
+        toko: { select: { namaToko: true, noWhatsapp: true } },
+      },
+    });
+
+    if (products.length !== quantityById.size) {
+      throw new ActionError(
+        "Ada produk yang sudah tidak tersedia. Muat ulang keranjang kamu.",
+      );
+    }
+
+    const orderItems: OrderItem[] = products.map((product) => {
+      const quantity = quantityById.get(product.id) as number;
+
+      if (quantity > product.stock) {
+        throw new ActionError(
+          `Stok ${product.name} tinggal ${product.stock}, kurangi jumlahnya.`,
+        );
+      }
+
+      return {
+        id: product.id,
+        name: product.name,
+        quantity,
+        price: hargaAkhir(product.price, product.discount),
+      };
+    });
+
+    const totalPrice = orderItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+
+    if (totalPrice > 2_000_000_000) {
+      throw new ActionError("Total pesanan terlalu besar.");
+    }
+
+    const buyer = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { name: true, whatsapp: true },
+    });
+
     const newOrder = await prisma.order.create({
       data: {
-        tokoId: data.tokoId,
-        items: data.items as unknown as Prisma.InputJsonValue, // Prisma akan otomatis handle Json
-        totalPrice: data.totalPrice,
+        tokoId,
+        buyerId: session.user.id,
+        buyerName: buyer?.name ?? null,
+        buyerWhatsapp: buyer?.whatsapp ?? null,
+        items: orderItems as unknown as Prisma.InputJsonValue,
+        totalPrice,
         status: "PENDING",
       },
     });
 
     revalidatePath("/toko/order");
+
     return {
       message: "Berhasil membuat pesanan",
       success: true,
-      orderId: newOrder.id,
+      data: {
+        orderId: newOrder.id,
+        totalPrice,
+        items: orderItems,
+        tokoName: products[0].toko.namaToko,
+        tokoWhatsapp: products[0].toko.noWhatsapp,
+      },
     };
   } catch (error) {
+    if (error instanceof ActionError) {
+      return { success: false, message: error.message };
+    }
+
     console.error("CREATE_ORDER_ERROR:", error);
     return { success: false, message: "Gagal membuat pesanan" };
   }
 };
 
-// fungsi ubah detail user setting
-export const SaveGeneralSettingUser = async (data: Users) => {
+// fungsi konfirmasi orderan (stok dikurangi secara atomik)
+export const confirmOrder = async (orderId: string) => {
   try {
     const session = await auth();
 
-    if (!session?.user) {
+    if (!session?.user || session.user.role !== "PENJUAL") {
       return {
-        message: "Akses ditolak, Silahkan Login!",
         success: false,
+        message: "Akses ditolak, anda tidak memiliki izin!",
       };
     }
 
-    const { name, email, image, id } = data;
+    const toko = await prisma.toko.findUnique({
+      where: { userId: session.user.id },
+      select: { id: true },
+    });
+    if (!toko) return { success: false, message: "Toko tidak ditemukan" };
 
-    if (session.user.id !== id) {
-      return {
-        message: "Anda tidak memiliki izin untuk mengubah data ini!",
-        success: false,
-      };
-    }
-
-    const existingEmail = await prisma.user.findUnique({
-      where: {
-        email: email as string,
-      },
+    const order = await prisma.order.findFirst({
+      where: { id: orderId, tokoId: toko.id, status: "PENDING" },
     });
 
-    // jika email sudah ada dan bukan email user lain maka tolak
-    if (existingEmail && existingEmail.id !== id) {
+    if (!order) {
       return {
-        message: "Email sudah terdaftar!",
         success: false,
+        message: "Pesanan tidak ditemukan atau sudah diproses",
       };
     }
 
-    const saveUser = await prisma.user.update({
-      where: { id: id as string },
-      data: {
-        name: name,
-        email: email,
-        image: image,
-      },
-    });
+    const parsedItems = storedOrderItemsSchema.safeParse(order.items);
+    if (!parsedItems.success) {
+      return { success: false, message: "Data pesanan tidak valid" };
+    }
 
-    revalidatePath("/setting");
-    revalidatePath("/admin/users");
+    await prisma.$transaction(async (tx) => {
+      // tandai selesai lebih dulu; kalau sudah diproses di tempat lain, batal
+      const marked = await tx.order.updateMany({
+        where: { id: orderId, tokoId: toko.id, status: "PENDING" },
+        data: { status: "COMPLETED" },
+      });
 
-    return {
-      message: "Berhasil menyimpan data!",
-      success: true,
-      data: saveUser,
-    };
-  } catch (error) {
-    console.log("GAGAL UPDATE DATA USER: ", error);
-
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return {
-          message: "Email sudah terdaftar!",
-          success: false,
-        };
+      if (marked.count === 0) {
+        throw new ActionError("Pesanan sudah diproses");
       }
+
+      for (const item of parsedItems.data) {
+        // hanya produk milik toko ini, dan hanya jika stok cukup
+        const updated = await tx.product.updateMany({
+          where: {
+            id: item.id,
+            tokoId: toko.id,
+            stock: { gte: item.quantity },
+          },
+          data: { stock: { decrement: item.quantity } },
+        });
+
+        if (updated.count === 0) {
+          throw new ActionError(
+            `Stok ${item.name} tidak cukup untuk pesanan ini`,
+          );
+        }
+      }
+    });
+
+    revalidatePath("/toko/order");
+    revalidatePath("/toko");
+    revalidatePath("/");
+    return { success: true, message: "Pesanan dikonfirmasi, stok diperbarui!" };
+  } catch (error) {
+    if (error instanceof ActionError) {
+      return { success: false, message: error.message };
     }
 
-    return {
-      message: "Kesalahan pada server!",
-      success: false,
-    };
+    console.error("LOG_ERROR_CONFIRM:", error);
+    return { success: false, message: "Gagal konfirmasi pesanan" };
   }
 };
 
-// fungsi tambahkan alamat user dan no hp
-export const SaveAddressSettingUser = async (data: SettingAlamatUser) => {
+// fungsi batalkan/tolak orderan
+export const cancelOrder = async (orderId: string) => {
   try {
     const session = await auth();
 
-    if (!session?.user) {
+    if (!session?.user || session.user.role !== "PENJUAL") {
       return {
-        message: "Akses ditolak, Silahkan Login!",
         success: false,
+        message: "Akses ditolak, anda tidak memiliki izin!",
       };
     }
 
-    const { alamat, whatsapp, id } = data;
+    const toko = await prisma.toko.findUnique({
+      where: { userId: session.user.id },
+      select: { id: true },
+    });
+    if (!toko) return { success: false, message: "Toko tidak ditemukan" };
 
-    if (session.user.id !== id) {
-      return {
-        message: "Anda tidak memiliki izin untuk mengubah data ini!",
-        success: false,
-      };
-    }
-
-    const saveAddress = await prisma.user.update({
-      where: { id: id },
-      data: {
-        alamat: alamat,
-        whatsapp: whatsapp,
-      },
+    const result = await prisma.order.updateMany({
+      where: { id: orderId, tokoId: toko.id, status: "PENDING" },
+      data: { status: "CANCELLED" },
     });
 
-    revalidatePath("/setting");
-    return {
-      message: "Berhasil menyimpan data!",
-      success: true,
-      data: saveAddress,
-    };
-  } catch (error) {
-    console.log("GAGAL MEMPERBARUI DATA USER: ", error);
+    if (result.count === 0) {
+      return {
+        success: false,
+        message: "Pesanan tidak ditemukan atau sudah diproses",
+      };
+    }
 
-    return {
-      message: "Kesalahan pada server!",
-      success: false,
-    };
+    revalidatePath("/toko/order");
+    return { success: true, message: "Pesanan dibatalkan." };
+  } catch (error) {
+    console.error("CANCEL_ORDER_ERROR:", error);
+    return { success: false, message: "Gagal membatalkan pesanan" };
   }
 };

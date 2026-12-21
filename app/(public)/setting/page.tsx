@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import SettingUserClient from "@/components/SettingUserClient";
+import { safeUserSelect } from "@/lib/prisma-select";
 
 export default async function UserSettingsPage() {
   const session = await auth();
@@ -9,6 +10,7 @@ export default async function UserSettingsPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
+    select: safeUserSelect,
   });
 
   if (!user) {

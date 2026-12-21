@@ -4,6 +4,7 @@ import { Store, MapPin, Phone, Mail, User, Calendar } from "lucide-react";
 import Link from "next/link";
 import VerifyButton from "@/components/VerifyButton";
 import Image from "next/image";
+import { safeUserSelect } from "@/lib/prisma-select";
 
 export default async function DetailKurasiPage({
   params,
@@ -13,7 +14,7 @@ export default async function DetailKurasiPage({
   const { slug } = await params;
   const toko = await prisma.toko.findUnique({
     where: { slug: slug },
-    include: { user: true },
+    include: { user: { select: safeUserSelect } },
   });
 
   if (!toko) notFound();

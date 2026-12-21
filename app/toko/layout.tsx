@@ -1,4 +1,7 @@
 import SidebarToko from "@/components/SidebarToko";
+import { auth } from "@/lib/auth";
+import { getWebConfig } from "@/lib/config";
+import { redirect } from "next/navigation";
 import {
   LayoutDashboard,
   PackagePlus,
@@ -7,11 +10,21 @@ import {
   ShoppingCart,
 } from "lucide-react";
 
-export default function PenjualLayout({
+export default async function PenjualLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await auth();
+  if (!session?.user) redirect("/login");
+
+  const isAdmin = session.user.role === "ADMIN";
+  if (session.user.role !== "PENJUAL" && !isAdmin) redirect("/");
+
+  // saat maintenance, hanya admin yang boleh masuk
+  const { isMaintenance } = await getWebConfig();
+  if (isMaintenance && !isAdmin) redirect("/maintenance");
+
   const menuItems = [
     {
       name: "Statistik Toko",

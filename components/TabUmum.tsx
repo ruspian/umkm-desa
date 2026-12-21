@@ -72,8 +72,12 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             </div>
             <div className="md:col-span-2 space-y-3">
               <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">
-                WhatsApp Bantuan
+                WhatsApp Admin
               </label>
+              <p className="text-xs text-gray-400 ml-1 -mt-1">
+                Dipakai untuk tombol &quot;Hubungi Admin&quot;, pendaftaran
+                penjual, dan permintaan reset password. Bisa diganti kapan saja.
+              </p>
               <div className="relative">
                 <Smartphone
                   className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400"

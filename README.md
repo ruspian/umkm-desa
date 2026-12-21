@@ -20,10 +20,10 @@
 
 ## 🛠️ Stack Teknologi
 
-- **Framework**: [Next.js 15 (App Router)](https://nextjs.org/)
-- **Database**: [PostgreSQL (Neon DB)](https://neon.tech/)
+- **Framework**: [Next.js 16 (App Router)](https://nextjs.org/)
+- **Database**: PostgreSQL (mis. [Neon](https://neon.tech/))
 - **ORM**: [Prisma](https://www.prisma.io/)
-- **Authentication**: [Auth.js (Next-Auth)](https://authjs.dev/)
+- **Authentication**: [Auth.js v5 (next-auth beta)](https://authjs.dev/)
 - **Validation**: [Zod](https://zod.dev/)
 - **Image Storage**: [Cloudinary](https://cloudinary.com/)
 - **Styling**: Tailwind CSS & Lucide React Icons
@@ -31,56 +31,83 @@
 ## 📂 Struktur Folder
 
 ```text
-├── app/               # Next.js App Router (Halaman & Layout)
-├── components/        # Komponen UI (Navbar, Hero, dll)
-├── lib/               # Konfigurasi Library (Prisma, Cloudinary, Auth)
-├── actions/           # Server Actions untuk Logic Database
-├── types/             # Definisi TypeScript Interfaces
-├── prisma/            # Skema Database PostgreSQL
-└── public/            # Aset Statis (Logo, Gambar)
+├── app/               # Next.js App Router (halaman & layout)
+├── components/        # Komponen UI
+├── lib/               # Server Actions (action.ts), auth, zod, helper
+├── tests/             # Unit test (vitest)
+├── types/             # Definisi TypeScript
+├── prisma/            # Skema, migrasi, dan seed
+└── public/            # Aset statis
 ```
 
 ## ⚙️ Instalasi Lokal
 
-1. Clone Repository
+1. Clone dan install
 
-   ```Bash
-
-   git clone [https://github.com/ruspianm/aslisini-umkm.git](https://github.com/ruspianm/aslisini-umkm.git)
-   cd aslisini-umkm
-   ```
-
-2. Install Dependensi
-
-   ```Bash
-
+   ```bash
+   git clone https://github.com/ruspian/umkm-desa.git
+   cd umkm-desa
    npm install
    ```
 
-3. Setting Environment Variables Buat file `.env.local` dan masukkan kredensial berikut:
+2. Salin `.env.example` menjadi `.env` lalu isi. `DATABASE_URL` harus ada di
+   `.env` (bukan hanya `.env.local`) karena Prisma CLI hanya membaca `.env`.
 
-   ```env
-   DATABASE_URL=
-   NEXTAUTH_SECRET=
+   | Variabel | Keterangan |
+   | --- | --- |
+   | `DATABASE_URL` | URL PostgreSQL |
+   | `AUTH_SECRET` | Rahasia sesi. Buat dengan `npx auth secret` |
+   | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Akun Cloudinary |
+   | `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_ADMIN_WA` | Opsional, nilai awal saja. Yang dipakai situs adalah isian di Admin > Konfigurasi > Umum |
+   | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` | Hanya untuk membuat admin pertama |
 
-   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
-   NEXT_PUBLIC_CLOUDINARY_API_KEY=
-   CLOUDINARY_API_SECRET=
+   Nama situs dan WhatsApp admin disimpan di database dan diubah pemilik instance dari
+   panel admin kapan saja, tanpa edit kode atau deploy ulang. Satu kode bisa dipakai
+   banyak desa: setiap desa punya deployment dan database sendiri.
+
+3. Terapkan migrasi database
+
+   ```bash
+   npm run db:migrate
    ```
 
-4. Push Database Schema
+4. Buat admin pertama (password minimal 8 karakter dan memuat angka)
 
-   ```Bash
-
-   npx prisma db push
+   ```bash
+   npm run db:seed
    ```
 
-5. Jalankan Project
+   Aman dijalankan ulang: user yang sudah ada hanya dijadikan ADMIN, passwordnya tidak diubah.
 
-   ```Bash
+5. Jalankan
 
+   ```bash
    npm run dev
    ```
+
+## 🧪 Pengecekan
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+```
+
+## 🚀 Deploy
+
+Set semua env di atas pada hosting, lalu jalankan `npm run db:migrate` pada setiap rilis
+yang menyertakan migrasi baru. Pastikan `AUTH_SECRET` terisi, karena tanpa itu login gagal.
+
+## 🔐 Catatan Keamanan
+
+- Harga, nama produk, dan stok pada pesanan selalu dihitung ulang di server.
+- Rate limit login, registrasi, reset password, dan upload disimpan di database, jadi berlaku
+  di semua instance serverless (Vercel).
+- Password sementara untuk user buatan admin hanya ditampilkan sekali; user disarankan
+  menggantinya lewat halaman pengaturan.
+- Lupa password: user buka `/lupa-password` dan menghubungi admin lewat WhatsApp. Admin
+  menekan tombol kunci di Admin > Pengguna, lalu mengirim link reset (berlaku 1 jam, sekali
+  pakai, hanya hash-nya yang disimpan). Admin tidak pernah tahu password baru user.
 
 ## ⚖️ Lisensi
 

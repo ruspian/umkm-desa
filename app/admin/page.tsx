@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Users, Package, ArrowUpRight, Activity, Store } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { safeUserSelect } from "@/lib/prisma-select";
 
 export default async function AdminDashboard() {
   const session = await auth();
@@ -15,7 +16,7 @@ export default async function AdminDashboard() {
   const [toko, totalUser, totalProduk, totalToko] = await prisma.$transaction([
     prisma.toko.findMany({
       where: { isVerified: false },
-      include: { user: true },
+      include: { user: { select: safeUserSelect } },
       orderBy: { createdAt: "asc" },
     }),
     prisma.user.count(),

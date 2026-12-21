@@ -16,6 +16,7 @@ import {
   X, // Icon tutup
 } from "lucide-react";
 import { signOut } from "next-auth/react";
+import { SiteLogo } from "@/components/SiteLogo";
 
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -83,7 +84,7 @@ const Sidebar = () => {
 
         <div className="p-8">
           <Link href="/" className="text-2xl font-black tracking-tighter">
-            Asli<span className="text-orange-500">Sini</span>
+            <SiteLogo accentClass="text-orange-500" />
           </Link>
           <p className="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mt-1">
             Admin Panel

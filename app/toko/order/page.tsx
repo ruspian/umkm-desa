@@ -3,6 +3,8 @@ import { Package2 } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import OrderList from "@/components/OrderList";
+import { storedOrderItemsSchema } from "@/lib/zod";
+import { OrderRow } from "@/types/order";
 
 export default async function TokoOrderPage() {
   const session = await auth();
@@ -13,12 +15,26 @@ export default async function TokoOrderPage() {
     where: { userId: session.user.id },
   });
 
-  if (!toko) return <div>Toko tidak ditemukan.</div>;
+  if (!toko) redirect("/toko/profile");
 
   // Ambil semua order milik toko in
   const orders = await prisma.order.findMany({
     where: { tokoId: toko.id },
     orderBy: { createdAt: "desc" },
+  });
+
+  const rows: OrderRow[] = orders.map((order) => {
+    const parsed = storedOrderItemsSchema.safeParse(order.items);
+
+    return {
+      id: order.id,
+      status: order.status,
+      totalPrice: order.totalPrice,
+      createdAt: order.createdAt.toISOString(),
+      buyerName: order.buyerName,
+      buyerWhatsapp: order.buyerWhatsapp,
+      items: parsed.success ? parsed.data : [],
+    };
   });
 
   return (
@@ -37,7 +53,7 @@ export default async function TokoOrderPage() {
         </div>
       </div>
 
-      <OrderList initialOrders={JSON.parse(JSON.stringify(orders))} />
+      <OrderList initialOrders={rows} />
     </main>
   );
 }

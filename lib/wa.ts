@@ -1,0 +1,21 @@
+// Normalisasi nomor WhatsApp ke format internasional tanpa tanda "+"
+// (format yang dipakai wa.me). Contoh: "0812-3456-789" -> "628123456789"
+export const normalizeWa = (raw: string | null | undefined): string => {
+  let digits = (raw ?? "").replace(/\D/g, "");
+
+  if (!digits) return "";
+
+  // "620812..." (salah ketik 62 + 0) -> "62812..."
+  if (digits.startsWith("620")) digits = "62" + digits.slice(3);
+
+  if (digits.startsWith("62")) return digits;
+  if (digits.startsWith("0")) return "62" + digits.slice(1);
+  if (digits.startsWith("8")) return "62" + digits;
+
+  return digits;
+};
+
+export const buildWaLink = (phone: string, message?: string): string => {
+  const base = `https://wa.me/${normalizeWa(phone)}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+};

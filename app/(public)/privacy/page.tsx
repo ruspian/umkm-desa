@@ -6,8 +6,11 @@ import {
   Smartphone,
   Share2,
 } from "lucide-react";
+import { getSiteSettings } from "@/lib/site-settings";
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { siteName } = await getSiteSettings();
+
   const privacyPoints = [
     {
       icon: <Database className="text-orange-600" />,
@@ -48,7 +51,7 @@ export default function PrivacyPage() {
           <p className="text-gray-500 font-medium">
             Melindungi data Anda adalah prioritas utama kami di{" "}
             <span className="font-bold text-gray-900 dark:text-white underline decoration-orange-500">
-              AsliSini
+              {siteName}
             </span>
             .
           </p>
@@ -60,7 +63,7 @@ export default function PrivacyPage() {
           Kami menghargai privasi Anda dan berkomitmen untuk melindungi
           informasi pribadi yang Anda bagikan kepada kami. Kebijakan ini
           menjelaskan bagaimana kami mengumpulkan, menggunakan, dan menjaga
-          informasi Anda saat menggunakan platform AsliSini. Dengan menggunakan
+          informasi Anda saat menggunakan platform {siteName}. Dengan menggunakan
           layanan kami, Anda menyetujui praktik data yang dijelaskan dalam
           kebijakan ini.
         </p>

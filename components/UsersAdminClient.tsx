@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDateDisplay } from "@/lib/formatDate";
-import { Search, ShieldCheck, Store, User } from "lucide-react";
+import { KeyRound, Search, ShieldCheck, Store, User } from "lucide-react";
 import Pagination from "./Pagination";
 import { UserProps } from "@/types/user";
 import { useEffect, useState } from "react";
@@ -10,7 +10,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import RoleDropdown from "./RoleDropdown";
 import ModaltambahUser from "./ModalTambahUser";
 import ModalDelete from "./ModalDelete";
-import { DeleteUser } from "@/lib/action";
+import { CreatePasswordResetLink, DeleteUser } from "@/lib/action";
+import { buildWaLink } from "@/lib/wa";
+import { useSite } from "@/providers/siteProvider";
 import { toast } from "sonner";
 
 const UsersAdminClient = ({
@@ -19,6 +21,7 @@ const UsersAdminClient = ({
   currentPage,
   totalPages,
 }: UserProps) => {
+  const { siteName } = useSite();
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
 
@@ -82,6 +85,54 @@ const UsersAdminClient = ({
     );
   };
 
+  const handleResetPassword = async (id: string, name: string) => {
+    if (!id) return;
+
+    if (
+      !window.confirm(
+        `Buat link reset password untuk ${name}? Link lama miliknya tidak berlaku lagi.`,
+      )
+    ) {
+      return;
+    }
+
+    const res = await CreatePasswordResetLink(id);
+
+    if (!res.success || !res.url) {
+      toast.error(res.message);
+      return;
+    }
+
+    const url = res.url;
+    const message = `Halo ${res.name}, ini link untuk membuat password baru di ${siteName} (berlaku 1 jam, sekali pakai): ${url}`;
+
+    const copyLink = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link disalin.");
+      } catch {
+        window.prompt("Salin link ini:", url);
+      }
+    };
+
+    // Link hanya muncul sekali. Kirim lewat WhatsApp kalau user punya nomor.
+    toast.success(`Link reset untuk ${name} siap`, {
+      description: "Berlaku 1 jam dan hanya bisa dipakai sekali.",
+      duration: Infinity,
+      closeButton: true,
+      action: res.whatsapp
+        ? {
+            label: "Kirim via WA",
+            onClick: () =>
+              window.open(buildWaLink(res.whatsapp, message), "_blank"),
+          }
+        : { label: "Salin link", onClick: copyLink },
+      cancel: res.whatsapp
+        ? { label: "Salin link", onClick: copyLink }
+        : undefined,
+    });
+  };
+
   return (
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10">
       {/* Header Section */}
@@ -91,7 +142,7 @@ const UsersAdminClient = ({
             Daftar <span className="text-orange-600">Pengguna</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Daftar semua pengguna yang terdaftar di ekosistem AsliSini.
+            Daftar semua pengguna yang terdaftar di ekosistem {siteName}.
           </p>
         </div>
 
@@ -193,6 +244,21 @@ const UsersAdminClient = ({
                     <td className="px-8 py-6 text-right">
                       <div className="flex items-end justify-end gap-2">
                         <RoleDropdown userId={user.id as string} />
+
+                        <button
+                          type="button"
+                          title="Reset password"
+                          aria-label={`Reset password ${user.name}`}
+                          onClick={() =>
+                            handleResetPassword(
+                              user.id as string,
+                              (user.name as string) || "pengguna",
+                            )
+                          }
+                          className="p-3 rounded-2xl bg-gray-50 dark:bg-gray-800 text-gray-500 hover:text-orange-600 transition-colors"
+                        >
+                          <KeyRound size={18} />
+                        </button>
 
                         <ModalDelete
                           name={user.name as string}

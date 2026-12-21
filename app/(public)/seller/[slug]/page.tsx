@@ -1,4 +1,6 @@
 import ProductListSeller from "@/components/ProductListSeller";
+import { auth } from "@/lib/auth";
+import { hargaAkhir } from "@/lib/discount";
 import { prisma } from "@/lib/prisma";
 import { MapPin, Package } from "lucide-react";
 import Image from "next/image";
@@ -18,10 +20,13 @@ export default async function TokoProfilePage({
 
   const ITEMS_PER_PAGE = 12;
 
+  const session = await auth();
+
   const sellerInfo = await prisma.toko.findUnique({
     where: { slug: slug },
     include: {
       products: {
+        where: { status: "Approved" },
         select: {
           id: true,
           name: true,
@@ -36,13 +41,21 @@ export default async function TokoProfilePage({
       },
       _count: {
         select: {
-          products: true,
+          products: { where: { status: "Approved" } },
         },
       },
     },
   });
 
   if (!sellerInfo) {
+    return notFound();
+  }
+
+  // toko yang belum terverifikasi hanya terlihat oleh pemiliknya dan admin
+  const canPreview =
+    session?.user.role === "ADMIN" || sellerInfo.userId === session?.user.id;
+
+  if (!sellerInfo.isVerified && !canPreview) {
     return notFound();
   }
 
@@ -60,7 +73,7 @@ export default async function TokoProfilePage({
     const price = product.price ?? 0;
     const discount = product.discount ?? 0;
     const hasDiscount = discount > 0;
-    const finalPrice = hasDiscount ? price - (price * discount) / 100 : price;
+    const finalPrice = hargaAkhir(price, discount);
 
     return {
       id: product.id,

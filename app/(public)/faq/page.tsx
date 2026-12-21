@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { HelpCircle, ChevronDown, ShoppingBag, CreditCard } from "lucide-react";
+import { useSite } from "@/providers/siteProvider";
 
 export default function PusatBantuanPage() {
+  const { siteName } = useSite();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const faqs = [
@@ -13,7 +15,7 @@ export default function PusatBantuanPage() {
       questions: [
         {
           q: "Kenapa saya harus checkout via WhatsApp?",
-          a: "AsliSini menggunakan pendekatan personal. Dengan WhatsApp, Anda bisa bernegosiasi langsung dengan penjual terkait detail produk atau ongkos kirim yang paling murah.",
+          a: `${siteName} menggunakan pendekatan personal. Dengan WhatsApp, Anda bisa bernegosiasi langsung dengan penjual terkait detail produk atau ongkos kirim yang paling murah.`,
         },
         {
           q: "Apakah stok barang selalu akurat?",

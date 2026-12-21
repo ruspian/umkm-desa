@@ -12,6 +12,7 @@ import Pagination from "./Pagination";
 import ModalDelete from "./ModalDelete";
 import { toast } from "sonner";
 import { DeleteProduct } from "@/lib/action";
+import { useSite } from "@/providers/siteProvider";
 
 const ProductAdminClient = ({
   products,
@@ -19,6 +20,7 @@ const ProductAdminClient = ({
   currentPage,
   totalPages,
 }: ProductAdminProps) => {
+  const { siteName } = useSite();
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
 
@@ -76,7 +78,7 @@ const ProductAdminClient = ({
             Daftar <span className="text-orange-600">Produk</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Daftar produk yang telah terkonfirmasi di ekosistem AsliSini.
+            Daftar produk yang telah terkonfirmasi di ekosistem {siteName}.
           </p>
         </div>
       </div>

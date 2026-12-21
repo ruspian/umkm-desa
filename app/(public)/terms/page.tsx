@@ -1,13 +1,16 @@
 import { ShieldCheck, Scale, FileText, Lock, HelpCircle } from "lucide-react";
 import Link from "next/link";
+import { getSiteSettings } from "@/lib/site-settings";
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { siteName, adminWa } = await getSiteSettings();
+
   const sections = [
     {
       icon: <FileText className="text-orange-600" />,
       title: "Ketentuan Umum",
       content:
-        "AsliSini adalah platform penghubung antara pelaku UMKM desa dengan pembeli. Dengan menggunakan layanan kami, Anda menyetujui untuk memberikan data yang akurat dan bertanggung jawab atas keamanan akun Anda sendiri.",
+        `${siteName} adalah platform penghubung antara pelaku UMKM desa dengan pembeli. Dengan menggunakan layanan kami, Anda menyetujui untuk memberikan data yang akurat dan bertanggung jawab atas keamanan akun Anda sendiri.`,
     },
     {
       icon: <Scale className="text-orange-600" />,
@@ -25,7 +28,7 @@ export default function TermsPage() {
       icon: <Lock className="text-orange-600" />,
       title: "Privasi Data",
       content:
-        "Data pribadi Anda hanya digunakan untuk keperluan transaksi dan pengembangan layanan AsliSini. Kami tidak akan menjual data Anda kepada pihak ketiga tanpa persetujuan eksplisit dari Anda.",
+        `Data pribadi Anda hanya digunakan untuk keperluan transaksi dan pengembangan layanan ${siteName}. Kami tidak akan menjual data Anda kepada pihak ketiga tanpa persetujuan eksplisit dari Anda.`,
     },
   ];
 
@@ -40,7 +43,7 @@ export default function TermsPage() {
         </h1>
         <p className="text-gray-500 font-medium max-w-xl mx-auto leading-relaxed">
           Terakhir diperbarui: 4 Februari 2026. Mohon baca dengan seksama aturan
-          main di platform AsliSini.
+          main di platform {siteName}.
         </p>
       </div>
 
@@ -75,12 +78,14 @@ export default function TermsPage() {
           Jika ada poin yang kurang jelas, tim dukungan kami siap membantu Anda
           memahami lebih lanjut.
         </p>
-        <Link
-          href="https://wa.me/6282293308893"
-          className="px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-black transition-all active:scale-95"
-        >
-          Hubungi Admin AsliSini
-        </Link>
+        {adminWa && (
+          <Link
+            href={`https://wa.me/${adminWa}`}
+            className="px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-black transition-all active:scale-95"
+          >
+            Hubungi Admin {siteName}
+          </Link>
+        )}
       </div>
     </main>
   );
