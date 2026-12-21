@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDateDisplay } from "@/lib/formatDate";
-import { Search, ShieldCheck, Store, User } from "lucide-react";
+import { KeyRound, Search, ShieldCheck, Store, User } from "lucide-react";
 import Pagination from "./Pagination";
 import { UserProps } from "@/types/user";
 import { useEffect, useState } from "react";
@@ -10,7 +10,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import RoleDropdown from "./RoleDropdown";
 import ModaltambahUser from "./ModalTambahUser";
 import ModalDelete from "./ModalDelete";
-import { DeleteUser } from "@/lib/action";
+import { DeleteUser, ResetUserPassword } from "@/lib/action";
+import { SITE_NAME } from "@/lib/site";
 import { toast } from "sonner";
 
 const UsersAdminClient = ({
@@ -82,6 +83,29 @@ const UsersAdminClient = ({
     );
   };
 
+  const handleResetPassword = async (id: string, name: string) => {
+    if (!id) return;
+
+    if (!window.confirm(`Reset password ${name}? Password lama tidak berlaku lagi.`)) {
+      return;
+    }
+
+    const res = await ResetUserPassword(id);
+
+    if (!res.success) {
+      toast.error(res.message);
+      return;
+    }
+
+    // Password sementara hanya muncul sekali ini saja.
+    toast.success(`Password baru ${name}: ${res.tempPassword}`, {
+      description:
+        "Catat dan berikan ke pemilik akun. Tidak akan ditampilkan lagi.",
+      duration: Infinity,
+      closeButton: true,
+    });
+  };
+
   return (
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10">
       {/* Header Section */}
@@ -91,7 +115,7 @@ const UsersAdminClient = ({
             Daftar <span className="text-orange-600">Pengguna</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Daftar semua pengguna yang terdaftar di ekosistem AsliSini.
+            Daftar semua pengguna yang terdaftar di ekosistem {SITE_NAME}.
           </p>
         </div>
 
@@ -193,6 +217,21 @@ const UsersAdminClient = ({
                     <td className="px-8 py-6 text-right">
                       <div className="flex items-end justify-end gap-2">
                         <RoleDropdown userId={user.id as string} />
+
+                        <button
+                          type="button"
+                          title="Reset password"
+                          aria-label={`Reset password ${user.name}`}
+                          onClick={() =>
+                            handleResetPassword(
+                              user.id as string,
+                              (user.name as string) || "pengguna",
+                            )
+                          }
+                          className="p-3 rounded-2xl bg-gray-50 dark:bg-gray-800 text-gray-500 hover:text-orange-600 transition-colors"
+                        >
+                          <KeyRound size={18} />
+                        </button>
 
                         <ModalDelete
                           name={user.name as string}

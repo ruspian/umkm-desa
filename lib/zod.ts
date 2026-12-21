@@ -1,17 +1,57 @@
 import { z } from "zod";
+import { isAllowedImageUrl } from "./image-hosts";
+import { normalizeWa } from "./wa";
 
-// login schema
-export const loginSchema = z.object({
-  email: z
+export const PRODUCT_CATEGORIES = [
+  "Makanan",
+  "Kerajinan",
+  "Fashion",
+  "Minuman",
+  "Lainnya",
+] as const;
+
+export const STATUS_PRODUCT_VALUES = ["Pending", "Approved", "Rejected"] as const;
+
+const WA_REGEX = /^(\+62|62|0)8[1-9][0-9]{6,10}$/;
+
+const emailField = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Email wajib diisi")
+  .email("Format email tidak valid");
+
+// bcrypt hanya memakai 72 byte pertama, jadi batasi di situ
+export const passwordSchema = z
+  .string()
+  .min(8, "Password minimal 8 karakter")
+  .max(72, "Password maksimal 72 karakter")
+  .regex(/[0-9]/, "Password harus mengandung setidaknya satu angka");
+
+const imageUrlField = (label: string) =>
+  z
     .string()
-    .min(1, "Email wajib diisi")
-    .email("Format email tidak valid")
-    .trim()
-    .toLowerCase(),
+    .min(1, `${label} wajib diisi`)
+    .url(`Format link ${label.toLowerCase()} tidak valid`)
+    .refine(isAllowedImageUrl, `${label} harus diunggah lewat aplikasi`);
+
+const waField = z
+  .string()
+  .trim()
+  .regex(
+    WA_REGEX,
+    "Nomor HP tidak valid (Gunakan format 08xxx atau 628xxx)",
+  )
+  .transform(normalizeWa);
+
+// login schema: sengaja tidak menegakkan aturan password baru di sini,
+// supaya akun lama tetap bisa masuk.
+export const loginSchema = z.object({
+  email: emailField,
   password: z
     .string()
     .min(1, "Password wajib diisi")
-    .min(8, "Password minimal 8 karakter"),
+    .max(72, "Password terlalu panjang"),
 });
 export type LoginSchema = z.infer<typeof loginSchema>;
 
@@ -19,23 +59,15 @@ export type LoginSchema = z.infer<typeof loginSchema>;
 export const registerSchema = z.object({
   username: z
     .string()
+    .trim()
     .min(2, "Username minimal 2 karakter!")
     .max(30, "Username terlalu panjang!")
     .regex(
       /^[a-zA-Z0-9_]+$/,
       "Username hanya boleh huruf, angka, dan underscore",
-    )
-    .trim(),
-  email: z
-    .string()
-    .min(1, "Email wajib diisi")
-    .email("Format email tidak valid")
-    .trim()
-    .toLowerCase(),
-  password: z
-    .string()
-    .min(8, "Password minimal 8 karakter")
-    .regex(/[0-9]/, "Password harus mengandung setidaknya satu angka"),
+    ),
+  email: emailField,
+  password: passwordSchema,
 });
 export type RegisterSchema = z.infer<typeof registerSchema>;
 
@@ -43,73 +75,169 @@ export type RegisterSchema = z.infer<typeof registerSchema>;
 export const productSchema = z.object({
   nama: z
     .string()
+    .trim()
     .min(4, "Nama produk minimal 4 karakter")
-    .max(50, "Nama produk maksimal 50 karakter")
-    .trim(),
+    .max(50, "Nama produk maksimal 50 karakter"),
 
-  // Gunakan coerce untuk otomatis mengubah string dari form ke number
+  // coerce: otomatis mengubah string dari form ke number
   price: z.coerce
     .number()
+    .int("Harga harus angka bulat")
     .min(500, "Harga minimal Rp 500")
-    .int("Harga harus angka bulat"),
+    .max(100_000_000, "Harga terlalu besar"),
 
-  images: z
-    .string()
-    .min(1, "Gambar wajib diisi")
-    .url("Format link gambar tidak valid"),
+  images: imageUrlField("Gambar"),
 
   stock: z.coerce
     .number()
+    .int("Stok harus angka bulat")
     .min(0, "Stok tidak boleh negatif")
-    .int("Stok harus angka bulat"),
+    .max(1_000_000, "Stok terlalu besar"),
 
   description: z
     .string()
+    .trim()
     .min(10, "Deskripsi minimal 10 karakter!")
-    .max(1000)
-    .optional(),
+    .max(1000, "Deskripsi maksimal 1000 karakter"),
 
-  category: z.string().min(1, "Kategori wajib dipilih").optional(),
+  category: z
+    .string()
+    .refine(
+      (value) => (PRODUCT_CATEGORIES as readonly string[]).includes(value),
+      "Kategori belum dipilih!",
+    ),
+
   discount: z.coerce
     .number()
-    .min(0, "Diskon tidak boleh negatif")
     .int("Diskon harus angka bulat")
-    .optional()
+    .min(0, "Diskon tidak boleh negatif")
+    .max(100, "Diskon maksimal 100%")
     .default(0),
 });
-
 export type ProductSchema = z.infer<typeof productSchema>;
+
+export const editProductSchema = productSchema.extend({
+  id: z.string().min(1, "Produk tidak valid"),
+});
 
 // toko schema
 export const tokoSchema = z.object({
   namaToko: z
     .string()
+    .trim()
     .min(4, "Nama Toko minimal 4 karakter")
-    .max(20, "Nama Toko maksimal 20 karakter")
-    .trim(),
+    .max(20, "Nama Toko maksimal 20 karakter"),
 
   deskripsi: z
     .string()
+    .trim()
     .min(10, "Deskripsi minimal 10 karakter!")
     .max(1000, "Deskripsi maksimal 1000 karakter"),
 
-  logo: z
-    .string()
-    .min(1, "Logo wajib diisi")
-    .url("Format link logo tidak valid"),
+  logo: imageUrlField("Logo"),
 
   alamat: z
     .string()
+    .trim()
     .min(10, "Alamat minimal 10 karakter!")
     .max(100, "Alamat maksimal 100 karakter"),
 
-  noWhatsapp: z
+  noWhatsapp: waField,
+});
+export type TokoSchema = z.infer<typeof tokoSchema>;
+
+// profil user / admin
+export const profileSchema = z.object({
+  name: z
     .string()
-    .regex(
-      /^(\+62|62|0)8[1-9][0-9]{6,9}$/,
-      "Nomor HP tidak valid (Gunakan format 08xxx atau 628xxx)",
+    .trim()
+    .min(2, "Nama minimal 2 karakter")
+    .max(60, "Nama maksimal 60 karakter"),
+  email: emailField,
+  image: z
+    .string()
+    .refine(
+      (value) => value === "" || isAllowedImageUrl(value),
+      "Format link foto tidak valid",
     )
-    .trim(),
+    .optional(),
 });
 
-export type TokoSchema = z.infer<typeof tokoSchema>;
+// alamat dan WhatsApp user
+export const addressSchema = z.object({
+  alamat: z.string().trim().max(200, "Alamat maksimal 200 karakter"),
+  whatsapp: z.union([z.literal(""), waField]),
+});
+
+// pengaturan umum web
+export const webConfigSchema = z.object({
+  siteName: z
+    .string()
+    .trim()
+    .min(2, "Nama situs minimal 2 karakter")
+    .max(40, "Nama situs maksimal 40 karakter"),
+  slogan: z
+    .string()
+    .trim()
+    .min(2, "Slogan minimal 2 karakter")
+    .max(120, "Slogan maksimal 120 karakter"),
+  contactWa: waField,
+  isMaintenance: z.boolean(),
+  isOpenRegistration: z.boolean(),
+});
+
+// ganti password
+export const securitySchema = z
+  .object({
+    oldPassword: z.string().min(1, "Password lama wajib diisi"),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Password baru dan konfirmasi password harus sama!",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.newPassword !== data.oldPassword, {
+    message: "Password baru tidak boleh sama dengan password lama!",
+    path: ["newPassword"],
+  });
+
+// pesanan: client hanya boleh mengirim id produk dan jumlah.
+// Harga, nama, dan total dihitung ulang di server.
+export const createOrderSchema = z.object({
+  tokoId: z.string().min(1, "Toko tidak valid"),
+  items: z
+    .array(
+      z.object({
+        id: z.string().min(1, "Produk tidak valid"),
+        quantity: z.coerce
+          .number()
+          .int("Jumlah harus angka bulat")
+          .min(1, "Jumlah minimal 1")
+          .max(999, "Jumlah terlalu besar"),
+      }),
+    )
+    .min(1, "Keranjang kosong")
+    .max(50, "Terlalu banyak jenis produk dalam satu pesanan"),
+});
+
+// akun baru yang dibuat admin. Password dibuat acak oleh server.
+export const createUserSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama minimal 2 karakter")
+    .max(60, "Nama maksimal 60 karakter"),
+  email: emailField,
+  role: z.enum(["USER", "PENJUAL", "ADMIN"], { message: "Role tidak valid" }),
+});
+
+// bentuk item yang disimpan di Order.items
+export const storedOrderItemsSchema = z.array(
+  z.object({
+    id: z.string().min(1),
+    name: z.string(),
+    quantity: z.number().int().min(1),
+    price: z.number().int().min(0),
+  }),
+);

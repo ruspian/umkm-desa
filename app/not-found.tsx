@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Home, Ghost } from "lucide-react";
+import { SITE_NAME } from "@/lib/site";
 
 export default function NotFound() {
   return (
@@ -53,7 +54,7 @@ export default function NotFound() {
         <div className="pt-12 flex items-center justify-center gap-3 opacity-30">
           <div className="h-px w-8 bg-gray-400" />
           <p className="text-[10px] font-black uppercase tracking-[0.5em] text-gray-500">
-            AsliSini UMKM Platform
+            {SITE_NAME} UMKM Platform
           </p>
           <div className="h-px w-8 bg-gray-400" />
         </div>

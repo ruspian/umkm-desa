@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import TokoAdminClient from "@/components/TokoAdminClient";
+import { safeUserSelect } from "@/lib/prisma-select";
 
 export default async function ManageTokoPage({
   searchParams,
@@ -37,7 +38,7 @@ export default async function ManageTokoPage({
   const [toko, totalCount, totalProduct] = await prisma.$transaction([
     prisma.toko.findMany({
       where: whereCondition,
-      include: { user: true },
+      include: { user: { select: safeUserSelect } },
       take: limit,
       skip: (page - 1) * limit,
       orderBy: { createdAt: "desc" },

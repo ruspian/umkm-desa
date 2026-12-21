@@ -4,6 +4,7 @@ import "@/app/globals.css";
 import AuthProvider from "@/providers/authProvider";
 import { Toaster } from "sonner";
 import Theme from "@/providers/themeProvider";
+import { SITE_NAME } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AsliSini",
+  title: SITE_NAME,
   description:
     "Web UMKM yang dibangun untuk membantu para pelaku UMKM yang ada didesa untuk memasarkan produknya",
 };
@@ -27,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="id" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

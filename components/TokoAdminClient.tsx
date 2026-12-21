@@ -11,6 +11,7 @@ import ModalDelete from "./ModalDelete";
 import { toast } from "sonner";
 import { DeleteToko } from "@/lib/action";
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site";
 
 const TokoAdminClient = ({
   toko,
@@ -67,7 +68,7 @@ const TokoAdminClient = ({
             Daftar <span className="text-orange-600">Toko</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Daftar toko yang telah terkonfirmasi di ekosistem AsliSini.
+            Daftar toko yang telah terkonfirmasi di ekosistem {SITE_NAME}.
           </p>
         </div>
       </div>

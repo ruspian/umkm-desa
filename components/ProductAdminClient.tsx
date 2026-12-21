@@ -12,6 +12,7 @@ import Pagination from "./Pagination";
 import ModalDelete from "./ModalDelete";
 import { toast } from "sonner";
 import { DeleteProduct } from "@/lib/action";
+import { SITE_NAME } from "@/lib/site";
 
 const ProductAdminClient = ({
   products,
@@ -76,7 +77,7 @@ const ProductAdminClient = ({
             Daftar <span className="text-orange-600">Produk</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Daftar produk yang telah terkonfirmasi di ekosistem AsliSini.
+            Daftar produk yang telah terkonfirmasi di ekosistem {SITE_NAME}.
           </p>
         </div>
       </div>

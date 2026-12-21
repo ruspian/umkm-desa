@@ -1,6 +1,7 @@
 import HomeClient from "@/components/HomeClient";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PRODUCT_CATEGORIES } from "@/lib/zod";
 import { Category, Prisma, StatusProduct } from "@prisma/client";
 
 export default async function HomePage({
@@ -9,8 +10,13 @@ export default async function HomePage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const kategori = (params?.kategori as string) || "semua";
-  const search = (params?.search as string) || "";
+  const rawKategori = typeof params?.kategori === "string" ? params.kategori : "";
+  // kategori ngawur diabaikan supaya query Prisma tidak error
+  const kategori = (PRODUCT_CATEGORIES as readonly string[]).includes(rawKategori)
+    ? (rawKategori as Category)
+    : "semua";
+  const search =
+    typeof params?.search === "string" ? params.search.trim().slice(0, 100) : "";
 
   const session = await auth();
   const user = session?.user ?? null;
@@ -18,14 +24,16 @@ export default async function HomePage({
   const ITEMS_PER_PAGE = 12;
   const currentPage = Math.max(1, Number(params?.page) || 1);
 
+  // hanya produk yang sudah disetujui, ada stok, dan tokonya terverifikasi
   const baseWhere = {
     status: "Approved" as StatusProduct,
     stock: { gt: 0 },
+    toko: { isVerified: true },
   };
 
   const whereClause = {
     ...baseWhere,
-    ...(kategori !== "semua" ? { category: kategori as Category } : {}),
+    ...(kategori !== "semua" ? { category: kategori } : {}),
     ...(search
       ? {
           OR: [
@@ -49,19 +57,27 @@ export default async function HomePage({
   const totalItems = await prisma.product.count({ where: whereClause });
   const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
 
-  // Rekomendasi Hanya muncul jika tidak sedang mencari spesifik
-  const featuredProducts = await prisma.product.findMany({
-    where: { ...baseWhere },
-    include: { toko: { select: { namaToko: true, logo: true } } },
-    skip: (currentPage - 1) * ITEMS_PER_PAGE,
-    take: ITEMS_PER_PAGE,
-  });
+  const includeToko = { toko: { select: { namaToko: true, logo: true } } };
+  const isBrowsingAll = kategori === "semua" && !search;
 
-  //  Semua Produk + Filter Kategori + Search
+  // Rekomendasi: produk terbaru, hanya di halaman 1 saat tidak mencari/filter
+  const featuredProducts =
+    isBrowsingAll && currentPage === 1
+      ? await prisma.product.findMany({
+          where: baseWhere,
+          include: includeToko,
+          orderBy: { createdAt: "desc" },
+          take: 8,
+        })
+      : [];
+
+  //  Semua Produk + Filter Kategori + Search (dengan pagination)
   const allProducts = await prisma.product.findMany({
     where: whereClause,
     orderBy: { updatedAt: "desc" },
-    include: { toko: { select: { namaToko: true, logo: true } } },
+    include: includeToko,
+    skip: (currentPage - 1) * ITEMS_PER_PAGE,
+    take: ITEMS_PER_PAGE,
   });
 
   return (

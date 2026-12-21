@@ -17,6 +17,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import ProductPagination from "./ProductPagination";
 import { NavbarUser } from "@/types/navbar";
+import { ADMIN_WA, SITE_NAME } from "@/lib/site";
+import { buildWaLink } from "@/lib/wa";
+import { hargaAkhir } from "@/lib/discount";
 
 type HomeTypeProps = {
   featuredProducts: HomeProductType[];
@@ -46,10 +49,13 @@ const HomeClient = ({
     if (!user) {
       router.push("/login");
     } else if (user.role === "USER") {
-      const message = encodeURIComponent(
-        `Halo Admin AsliSini, saya ${user.name} ingin mendaftar sebagai penjual. Mohon arahannya.`,
+      window.open(
+        buildWaLink(
+          ADMIN_WA,
+          `Halo Admin ${SITE_NAME}, saya ${user.name} ingin mendaftar sebagai penjual. Mohon arahannya.`,
+        ),
+        "_blank",
       );
-      window.open(`https://wa.me/6282293308893?text=${message}`, "_blank");
     } else if (user.role === "PENJUAL") {
       router.push("/toko");
     }
@@ -60,7 +66,7 @@ const HomeClient = ({
     const price = p.price ?? 0;
     const discount = p.discount ?? 0;
     const hasDiscount = discount > 0;
-    const finalPrice = hasDiscount ? price - (price * discount) / 100 : price;
+    const finalPrice = hargaAkhir(price, discount);
 
     return (
       <Link

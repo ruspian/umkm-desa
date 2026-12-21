@@ -1,10 +1,18 @@
 import Sidebar from "@/components/Sidebar";
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // role dibaca dari database lewat auth(), jadi admin yang sudah diturunkan
+  // rolenya langsung kehilangan akses.
+  const session = await auth();
+  if (!session?.user) redirect("/login");
+  if (session.user.role !== "ADMIN") redirect("/403");
+
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-black">
       <Sidebar />

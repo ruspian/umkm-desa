@@ -10,6 +10,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/store/cart";
 import { formatCurrency } from "@/lib/formatRupiah";
+import { hargaAkhir } from "@/lib/discount";
+import { buildWaLink } from "@/lib/wa";
 import { toast } from "sonner";
 import { HomeProductType } from "@/types/product";
 import { NavbarUser } from "@/types/navbar";
@@ -27,7 +29,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
   const handleWhatsAppDirect = () => {
     const message = `Halo ${product?.toko?.namaToko}, saya tertarik dengan produk *${product?.name}* seharga ${formatCurrency(priceWithDiscount)}. Apakah stok masih tersedia?`;
     window.open(
-      `https://wa.me/${product?.toko?.noWhatsapp}?text=${encodeURIComponent(message)}`,
+      buildWaLink(product?.toko?.noWhatsapp ?? "", message),
       "_blank",
     );
   };
@@ -51,9 +53,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
   const discount = product?.discount ?? 0;
   const isDiscount = discount > 0;
 
-  const priceWithDiscount = isDiscount
-    ? price - (price * discount) / 100
-    : price;
+  const priceWithDiscount = hargaAkhir(price, discount);
   return (
     <main className="max-w-7xl mx-auto px-4 py-10">
       <Link

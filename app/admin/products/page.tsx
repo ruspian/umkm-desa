@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import ProductAdminClient from "@/components/ProductAdminClient";
 import { Prisma } from "@prisma/client";
+import { safeUserSelect } from "@/lib/prisma-select";
 
 export default async function ManageProductsPage({
   searchParams,
@@ -39,7 +40,7 @@ export default async function ManageProductsPage({
       where: whereCondition,
       include: {
         toko: {
-          include: { user: true },
+          include: { user: { select: safeUserSelect } },
         },
       },
       take: limit,

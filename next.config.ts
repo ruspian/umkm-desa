@@ -1,23 +1,34 @@
 import type { NextConfig } from "next";
 
+const isProd = process.env.NODE_ENV === "production";
+
+// Host gambar yang diizinkan. Samakan dengan lib/image-hosts.ts.
+const IMAGE_HOSTS = ["images.unsplash.com", "ui-avatars.com", "res.cloudinary.com"];
+
+// Satu header CSP saja. Dua header dengan nama sama membuat salah satunya
+// menimpa yang lain, atau keduanya berlaku bersamaan dan saling memblokir.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // Next.js memakai skrip inline; 'unsafe-eval' hanya dibutuhkan saat dev
+  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${IMAGE_HOSTS.map((h) => `https://${h}`).join(" ")}`,
+  "font-src 'self' data:",
+  "connect-src 'self' https://api.cloudinary.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "ui-avatars.com",
-      },
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-    ],
+    remotePatterns: IMAGE_HOSTS.map((hostname) => ({
+      protocol: "https" as const,
+      hostname,
+    })),
   },
-  /* config options here */
   async headers() {
     return [
       {
@@ -30,15 +41,15 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-          {
-            key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;",
-          },
-          {
-            key: "Content-Security-Policy",
-            value: "connect-src 'self' https://api.cloudinary.com;",
-          },
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
+          ...(isProd
+            ? [
+                {
+                  key: "Strict-Transport-Security",
+                  value: "max-age=31536000; includeSubDomains",
+                },
+              ]
+            : []),
         ],
       },
     ];

@@ -42,11 +42,12 @@ model User {
   role          Role      @default(USER)
   toko          Toko?
   alamat        String? @db.Text
-  whatsapp          String?
-  
+  whatsapp      String?
+
   // Relasi
   accounts      Account[]
   sessions      Session[]
+  orders        Order[]
 
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -140,10 +141,11 @@ model Product {
   @@index([tokoId])
   @@index([category])
   @@index([isFeatured])
+  @@index([status])
 }
 
 model WebConfig {
-  id                 String   @id @default("system-settings")
+  id                 String   @id @default("site_configuration_id")
   siteName           String   @default("AsliSini")
   slogan             String?
   contactWa          String?
@@ -159,11 +161,22 @@ enum StatusOrder {
 }
 
 model Order {
-  id          String   @id @default(cuid())
-  tokoId      String
-  toko        Toko     @relation(fields: [tokoId], references: [id])
-  items       Json     // Menyimpan detail produk
-  totalPrice  Int
-  status      StatusOrder @default(PENDING)
-  createdAt   DateTime @default(now())
+  id            String      @id @default(cuid())
+  tokoId        String
+  toko          Toko        @relation(fields: [tokoId], references: [id], onDelete: Cascade)
+
+  // Pembeli. Nama dan WhatsApp disalin saat pesanan dibuat supaya penjual
+  // tetap bisa menghubungi pembeli meski akunnya dihapus.
+  buyerId       String?
+  buyer         User?       @relation(fields: [buyerId], references: [id], onDelete: SetNull)
+  buyerName     String?
+  buyerWhatsapp String?
+
+  items         Json        // Salinan produk (id, nama, harga, jumlah) saat dipesan
+  totalPrice    Int
+  status        StatusOrder @default(PENDING)
+  createdAt     DateTime    @default(now())
+
+  @@index([tokoId, status])
+  @@index([buyerId])
 }

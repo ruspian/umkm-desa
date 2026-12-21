@@ -6,6 +6,7 @@ import { useState } from "react";
 import TabUmumUser from "./TabUmumUser";
 import TabAlamatUser from "./TabAlamatUser";
 import TabKeamananUser from "./TabKeamananUser";
+import { SITE_NAME } from "@/lib/site";
 
 const SettingUserClient = ({ user }: { user: Users }) => {
   const [activeTab, setActiveTab] = useState("Umum");
@@ -25,7 +26,7 @@ const SettingUserClient = ({ user }: { user: Users }) => {
             Konfigurasi <span className="text-orange-600">Sistem</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Atur pengaturan sistem AsliSini.
+            Atur pengaturan sistem {SITE_NAME}.
             <span className="text-orange-600 font-bold">{activeTab}</span>
           </p>
         </div>

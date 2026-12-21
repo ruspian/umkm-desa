@@ -31,6 +31,14 @@ export default function ModaltambahUser() {
         setLoading(false);
         setIsOpen(false);
 
+        // Password sementara hanya muncul sekali ini saja.
+        toast.success(`Password sementara: ${res.tempPassword}`, {
+          description:
+            "Catat dan berikan ke pemilik akun. Tidak akan ditampilkan lagi.",
+          duration: Infinity,
+          closeButton: true,
+        });
+
         return res;
       },
       {
@@ -104,7 +112,7 @@ export default function ModaltambahUser() {
                     name="email"
                     type="email"
                     required
-                    placeholder="pian@aslisini.com"
+                    placeholder="nama@email.com"
                     className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500/20 font-medium"
                   />
                 </div>
@@ -136,9 +144,9 @@ export default function ModaltambahUser() {
                   Catatan
                 </p>
                 <p className="text-xs text-orange-700 dark:text-orange-400 font-medium italic">
-                  Password default adalah{" "}
-                  <span className="font-bold">123456</span>. Pengguna bisa
-                  mengubahnya nanti.
+                  Password sementara dibuat otomatis dan ditampilkan{" "}
+                  <span className="font-bold">sekali</span> setelah disimpan.
+                  Minta pengguna menggantinya lewat menu Pengaturan.
                 </p>
               </div>
 

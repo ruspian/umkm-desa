@@ -1,16 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { getWebConfig } from "@/lib/config";
 import { Settings } from "lucide-react";
 import { redirect } from "next/navigation";
 
 export default async function MaintenancePage() {
-  const result = await prisma.webConfig.findUnique({
-    where: { id: "site_configuration_id" },
-    select: {
-      isMaintenance: true,
-    },
-  });
+  const { isMaintenance } = await getWebConfig();
 
-  if (!result || !result.isMaintenance) {
+  if (!isMaintenance) {
     redirect("/");
   }
 
@@ -27,7 +22,7 @@ export default async function MaintenancePage() {
 
         <div className="space-y-4">
           <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-gray-900 dark:text-white">
-            Web Sedang <span className="text-orange-600">Maintnance!</span>
+            Web Sedang <span className="text-orange-600">Maintenance!</span>
           </h1>
           <p className="text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
             Sabar ya, kami sedang melakukan pemeliharaan sistem.

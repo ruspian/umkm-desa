@@ -6,6 +6,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
+import { ADMIN_WA, SITE_NAME } from "@/lib/site";
+import { buildWaLink } from "@/lib/wa";
 
 export default function CaraBelanjaPage() {
   const steps = [
@@ -92,7 +94,10 @@ export default function CaraBelanjaPage() {
               Lihat Semua Produk <ArrowRight size={20} />
             </Link>
             <Link
-              href="https://wa.me/6282293308893?text=Halo%20Admin%20AsliSini,%20saya%20ingin%20bertanya%20tentang%20produk."
+              href={buildWaLink(
+                ADMIN_WA,
+                `Halo Admin ${SITE_NAME}, saya ingin bertanya tentang produk.`,
+              )}
               className="px-10 py-5 bg-transparent border-2 border-white/20 text-white rounded-2xl font-black hover:bg-white/10 transition-all"
             >
               Tanya Admin

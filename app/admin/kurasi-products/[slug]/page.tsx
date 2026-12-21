@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Package, ArrowLeft, Store, Layers } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { safeUserSelect } from "@/lib/prisma-select";
 
 export default async function DetailKurasiProdukPage({
   params,
@@ -14,7 +15,7 @@ export default async function DetailKurasiProdukPage({
     where: { slug: slug },
     include: {
       toko: {
-        include: { user: true },
+        include: { user: { select: safeUserSelect } },
       },
     },
   });

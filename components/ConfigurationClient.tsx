@@ -6,6 +6,7 @@ import TabUmum from "@/components/TabUmum";
 import TabProfilAdmin from "@/components/TabProfilAdmin";
 import TabKeamanan from "@/components/TabKeamanan";
 import { ConfigurationTypeProps, UmumType } from "@/types/web.config";
+import { SITE_NAME } from "@/lib/site";
 
 export default function ConfigurationClient({
   webConfig,
@@ -27,7 +28,7 @@ export default function ConfigurationClient({
             Konfigurasi <span className="text-orange-600">Sistem</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Atur pengaturan sistem AsliSini.
+            Atur pengaturan sistem {SITE_NAME}.
             <span className="text-orange-600 font-bold">{activeTab}</span>
           </p>
         </div>

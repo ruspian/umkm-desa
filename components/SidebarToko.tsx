@@ -5,6 +5,8 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
+import { ADMIN_WA, SITE_NAME } from "@/lib/site";
+import { buildWaLink } from "@/lib/wa";
 
 type MenuItems = {
   name: string;
@@ -18,10 +20,10 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
 
   const handleClickHubungi = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    const message = "Halo Admin AsliSini, saya seller ingin bertanya...";
-    const phone = "6282293308893";
-    const url = `https://api.whatsapp.com/send?phone=${phone}&text=${message}`;
-    window.open(url, "_blank");
+    window.open(
+      buildWaLink(ADMIN_WA, `Halo Admin ${SITE_NAME}, saya seller ingin bertanya...`),
+      "_blank",
+    );
   };
 
   return (
@@ -99,7 +101,7 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
               Butuh Bantuan?
             </p>
             <p className="text-xs font-medium mb-3 leading-relaxed">
-              Ada kendala dengan toko? Hubungi admin AsliSini.
+              Ada kendala dengan toko? Hubungi admin {SITE_NAME}.
             </p>
             <button
               onClick={handleClickHubungi}

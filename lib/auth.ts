@@ -8,6 +8,7 @@ import { Role } from "@prisma/client";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma) as Adapter,
+  secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   session: { strategy: "jwt" },
   pages: {
     signIn: "/login",
@@ -28,7 +29,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // cari user di database
         const user = await prisma.user.findUnique({
           where: {
-            email: credentials.email as string,
+            email: (credentials.email as string).trim().toLowerCase(),
           },
           include: {
             toko: {
@@ -69,24 +70,45 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
   callbacks: {
     async jwt({ token, user }) {
+      // saat login pertama, isi token dari hasil authorize()
       if (user) {
         token.id = user.id as string;
-        token.name = user.name as string;
-        token.email = user.email as string;
-        token.image = user.image as string;
-        token.role = user.role as Role;
-        token.tokoId = user.tokoId as string;
       }
+
+      if (!token.id) return token;
+
+      // Baca ulang data penting dari database di setiap pengecekan sesi.
+      // Dengan begitu perubahan role, pembuatan toko, atau penghapusan akun
+      // langsung berlaku tanpa menunggu token kedaluwarsa.
+      const fresh = await prisma.user.findUnique({
+        where: { id: token.id },
+        select: {
+          name: true,
+          email: true,
+          image: true,
+          role: true,
+          toko: { select: { id: true } },
+        },
+      });
+
+      // akun sudah dihapus: batalkan sesi
+      if (!fresh) return null;
+
+      token.name = fresh.name ?? "";
+      token.email = fresh.email ?? "";
+      token.image = fresh.image ?? "";
+      token.role = fresh.role;
+      token.tokoId = fresh.toko?.id;
 
       return token;
     },
     async session({ session, token }) {
       if (token) {
-        session.user.id = token.id as string;
-        session.user.name = token.name as string;
-        session.user.email = token.email as string;
-        session.user.image = token.image as string;
-        session.user.role = token.role as Role;
+        session.user.id = token.id;
+        session.user.name = token.name;
+        session.user.email = token.email;
+        session.user.image = token.image;
+        session.user.role = token.role;
         session.user.tokoId = token.tokoId as string;
       }
 

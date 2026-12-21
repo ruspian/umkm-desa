@@ -26,6 +26,7 @@ const DetailProduct = async ({
           alamat: true,
           noWhatsapp: true,
           slug: true,
+          userId: true,
         },
       },
     },
@@ -35,7 +36,25 @@ const DetailProduct = async ({
     return notFound();
   }
 
-  return <DetailProductClient product={product} user={user} />;
+  // Produk yang belum disetujui (atau milik toko yang belum/tidak lagi
+  // terverifikasi) hanya boleh dilihat pemilik dan admin.
+  const canPreview =
+    user?.role === "ADMIN" || product.toko.userId === user?.id;
+
+  if (!canPreview && (product.status !== "Approved" || !product.toko.isVerified)) {
+    return notFound();
+  }
+
+  // userId pemilik tidak perlu dikirim ke browser
+  const publicToko = { ...product.toko };
+  delete (publicToko as { userId?: string }).userId;
+
+  return (
+    <DetailProductClient
+      product={{ ...product, toko: publicToko }}
+      user={user}
+    />
+  );
 };
 
 export default DetailProduct;
