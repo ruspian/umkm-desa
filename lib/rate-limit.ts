@@ -1,41 +1,60 @@
-// Pembatas percobaan sederhana di memori proses.
-// Catatan: di hosting serverless tiap instance punya memori sendiri, jadi ini
-// hanya lapisan pengaman tambahan, bukan jaminan mutlak.
-const attempts = new Map<string, number[]>();
+import { prisma } from "./prisma";
 
-const prune = (key: string, windowMs: number, now: number) => {
-  const recent = (attempts.get(key) ?? []).filter((t) => now - t < windowMs);
+// Pembatas percobaan yang disimpan di database, jadi berlaku di semua instance
+// (Vercel serverless menjalankan banyak instance dengan memori terpisah).
+// Jendela tetap: hitungan dimulai dari percobaan pertama dan kembali ke 0
+// setelah windowMs. Kalau database bermasalah, pembatas dilewati (fail-open)
+// supaya login tidak ikut mati.
 
-  if (recent.length === 0) {
-    attempts.delete(key);
-  } else {
-    attempts.set(key, recent);
+export const isRateLimited = async (key: string, max: number) => {
+  try {
+    const row = await prisma.rateLimit.findUnique({ where: { key } });
+
+    if (!row) return false;
+    if (Number(row.resetAt) <= Date.now()) return false;
+
+    return row.count >= max;
+  } catch (error) {
+    console.error("Rate limit check gagal:", error);
+    return false;
   }
-
-  return recent;
 };
 
-export const isRateLimited = (
-  key: string,
-  max: number,
-  windowMs: number,
-  now = Date.now(),
-) => prune(key, windowMs, now).length >= max;
+export const recordAttempt = async (key: string, windowMs: number) => {
+  try {
+    const now = BigInt(Date.now());
+    const resetAt = now + BigInt(windowMs);
 
-export const recordAttempt = (key: string, windowMs: number, now = Date.now()) => {
-  const recent = prune(key, windowMs, now);
-  recent.push(now);
-  attempts.set(key, recent);
+    // Satu statement atomik: aman walau banyak request datang bersamaan
+    await prisma.$executeRaw`
+      INSERT INTO "RateLimit" ("key", "count", "resetAt")
+      VALUES (${key}, 1, ${resetAt}::bigint)
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE
+          WHEN "RateLimit"."resetAt" <= ${now}::bigint THEN 1
+          ELSE "RateLimit"."count" + 1
+        END,
+        "resetAt" = CASE
+          WHEN "RateLimit"."resetAt" <= ${now}::bigint THEN ${resetAt}::bigint
+          ELSE "RateLimit"."resetAt"
+        END
+    `;
 
-  // jaga agar Map tidak membengkak
-  if (attempts.size > 5000) {
-    for (const k of attempts.keys()) {
-      prune(k, windowMs, now);
-      if (attempts.size <= 4000) break;
+    // Bersihkan baris kedaluwarsa sesekali agar tabel tidak menumpuk
+    if (Math.random() < 0.02) {
+      await prisma.rateLimit.deleteMany({
+        where: { resetAt: { lte: now } },
+      });
     }
+  } catch (error) {
+    console.error("Rate limit catat gagal:", error);
   }
 };
 
-export const resetRateLimit = (key: string) => {
-  attempts.delete(key);
+export const resetRateLimit = async (key: string) => {
+  try {
+    await prisma.rateLimit.deleteMany({ where: { key } });
+  } catch (error) {
+    console.error("Rate limit reset gagal:", error);
+  }
 };

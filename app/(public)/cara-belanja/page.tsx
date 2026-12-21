@@ -6,10 +6,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
-import { ADMIN_WA, SITE_NAME } from "@/lib/site";
+import { getSiteSettings } from "@/lib/site-settings";
 import { buildWaLink } from "@/lib/wa";
 
-export default function CaraBelanjaPage() {
+export default async function CaraBelanjaPage() {
+  const { siteName, adminWa } = await getSiteSettings();
+
   const steps = [
     {
       icon: <Search size={32} />,
@@ -93,15 +95,17 @@ export default function CaraBelanjaPage() {
             >
               Lihat Semua Produk <ArrowRight size={20} />
             </Link>
-            <Link
-              href={buildWaLink(
-                ADMIN_WA,
-                `Halo Admin ${SITE_NAME}, saya ingin bertanya tentang produk.`,
-              )}
-              className="px-10 py-5 bg-transparent border-2 border-white/20 text-white rounded-2xl font-black hover:bg-white/10 transition-all"
-            >
-              Tanya Admin
-            </Link>
+            {adminWa && (
+              <Link
+                href={buildWaLink(
+                  adminWa,
+                  `Halo Admin ${siteName}, saya ingin bertanya tentang produk.`,
+                )}
+                className="px-10 py-5 bg-transparent border-2 border-white/20 text-white rounded-2xl font-black hover:bg-white/10 transition-all"
+              >
+                Tanya Admin
+              </Link>
+            )}
           </div>
         </div>
       </div>

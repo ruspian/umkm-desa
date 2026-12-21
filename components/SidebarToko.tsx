@@ -5,8 +5,10 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
-import { ADMIN_WA, SITE_NAME } from "@/lib/site";
+import { toast } from "sonner";
+import { useSite } from "@/providers/siteProvider";
 import { buildWaLink } from "@/lib/wa";
+import { SiteLogo } from "@/components/SiteLogo";
 
 type MenuItems = {
   name: string;
@@ -15,13 +17,18 @@ type MenuItems = {
 };
 
 const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
+  const { siteName, adminWa } = useSite();
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
   const handleClickHubungi = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    if (!adminWa) {
+      toast.error("Kontak admin belum diatur.");
+      return;
+    }
     window.open(
-      buildWaLink(ADMIN_WA, `Halo Admin ${SITE_NAME}, saya seller ingin bertanya...`),
+      buildWaLink(adminWa, `Halo Admin ${siteName}, saya seller ingin bertanya...`),
       "_blank",
     );
   };
@@ -60,7 +67,7 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
             href="/"
             className="text-2xl font-black text-orange-600 tracking-tighter"
           >
-            <span className="text-gray-900 dark:text-white">Asli</span>Sini
+            <SiteLogo accentClass="text-orange-600" firstClass="text-gray-900 dark:text-white" />
           </Link>
           <p className="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em] mt-1">
             Seller Center
@@ -101,7 +108,7 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
               Butuh Bantuan?
             </p>
             <p className="text-xs font-medium mb-3 leading-relaxed">
-              Ada kendala dengan toko? Hubungi admin {SITE_NAME}.
+              Ada kendala dengan toko? Hubungi admin {siteName}.
             </p>
             <button
               onClick={handleClickHubungi}

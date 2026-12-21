@@ -58,11 +58,12 @@
    | `DATABASE_URL` | URL PostgreSQL |
    | `AUTH_SECRET` | Rahasia sesi. Buat dengan `npx auth secret` |
    | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Akun Cloudinary |
-   | `NEXT_PUBLIC_SITE_NAME` | Nama situs (default `AsliSini`) |
-   | `NEXT_PUBLIC_ADMIN_WA` | WhatsApp admin, format `08...` atau `62...` |
+   | `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_ADMIN_WA` | Opsional, nilai awal saja. Yang dipakai situs adalah isian di Admin > Konfigurasi > Umum |
    | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` | Hanya untuk membuat admin pertama |
 
-   Nama dan kontak admin bisa diganti per desa lewat env, tanpa edit kode.
+   Nama situs dan WhatsApp admin disimpan di database dan diubah pemilik instance dari
+   panel admin kapan saja, tanpa edit kode atau deploy ulang. Satu kode bisa dipakai
+   banyak desa: setiap desa punya deployment dan database sendiri.
 
 3. Terapkan migrasi database
 
@@ -100,10 +101,13 @@ yang menyertakan migrasi baru. Pastikan `AUTH_SECRET` terisi, karena tanpa itu l
 ## 🔐 Catatan Keamanan
 
 - Harga, nama produk, dan stok pada pesanan selalu dihitung ulang di server.
-- Rate limit login, registrasi, dan upload disimpan di memori proses. Cukup untuk satu
-  instance, tetapi tidak dibagi antar instance (mis. serverless). Pakai Redis jika skala membesar.
+- Rate limit login, registrasi, reset password, dan upload disimpan di database, jadi berlaku
+  di semua instance serverless (Vercel).
 - Password sementara untuk user buatan admin hanya ditampilkan sekali; user disarankan
   menggantinya lewat halaman pengaturan.
+- Lupa password: user buka `/lupa-password` dan menghubungi admin lewat WhatsApp. Admin
+  menekan tombol kunci di Admin > Pengguna, lalu mengirim link reset (berlaku 1 jam, sekali
+  pakai, hanya hash-nya yang disimpan). Admin tidak pernah tahu password baru user.
 
 ## ⚖️ Lisensi
 

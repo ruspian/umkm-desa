@@ -48,6 +48,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   orders        Order[]
+  passwordResetTokens PasswordResetToken[]
 
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -179,4 +180,27 @@ model Order {
 
   @@index([tokoId, status])
   @@index([buyerId])
+}
+
+// Token reset password sekali pakai. Yang disimpan hanya hash-nya (SHA-256),
+// jadi isi database yang bocor tidak bisa dipakai untuk mereset akun.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Pembatas percobaan yang dibagi antar instance (Vercel serverless).
+// resetAt dalam milidetik epoch agar tidak bergantung pada zona waktu database.
+model RateLimit {
+  key     String @id
+  count   Int
+  resetAt BigInt
 }

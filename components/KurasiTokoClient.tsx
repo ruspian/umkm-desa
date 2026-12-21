@@ -3,9 +3,10 @@
 import { KurasiTokoProps } from "@/types/toko";
 import { Store, Eye } from "lucide-react";
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
+import { useSite } from "@/providers/siteProvider";
 
 const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
+  const { siteName } = useSite();
   return (
     <div className="p-8 space-y-10">
       <header>
@@ -13,7 +14,7 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
           Kurasi <span className="text-orange-600">Toko UMKM</span>
         </h1>
         <p className="text-gray-500 font-medium">
-          Tinjau dan verifikasi toko baru agar bisa mulai berjualan di {SITE_NAME}.
+          Tinjau dan verifikasi toko baru agar bisa mulai berjualan di {siteName}.
         </p>
       </header>
 

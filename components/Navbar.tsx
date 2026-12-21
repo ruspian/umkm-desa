@@ -9,6 +9,7 @@ import CartBadge from "./CartBadge";
 import { useDebounce } from "use-debounce";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { NavbarProps } from "@/types/navbar";
+import { SiteLogo } from "@/components/SiteLogo";
 
 const Navbar: React.FC<NavbarProps> = ({ user }) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -53,7 +54,7 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
                 <span className="font-black text-xl">A</span>
               </div>
               <span className="text-2xl font-black tracking-tighter hidden md:block">
-                Asli<span className="text-orange-600">Sini</span>
+                <SiteLogo accentClass="text-orange-600" />
               </span>
             </Link>
           </div>

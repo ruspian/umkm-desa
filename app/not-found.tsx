@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Home, Ghost } from "lucide-react";
-import { SITE_NAME } from "@/lib/site";
+import { getSiteSettings } from "@/lib/site-settings";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { siteName } = await getSiteSettings();
+
   return (
     <main className="min-h-screen w-full flex items-center justify-center px-6 py-24 bg-white dark:bg-gray-950 relative overflow-hidden">
       <div className="absolute top-[-10%] left-[-10%] w-1/2 h-1/2 bg-orange-600/5 blur-[120px] rounded-full z-0" />
@@ -54,7 +56,7 @@ export default function NotFound() {
         <div className="pt-12 flex items-center justify-center gap-3 opacity-30">
           <div className="h-px w-8 bg-gray-400" />
           <p className="text-[10px] font-black uppercase tracking-[0.5em] text-gray-500">
-            {SITE_NAME} UMKM Platform
+            {siteName} UMKM Platform
           </p>
           <div className="h-px w-8 bg-gray-400" />
         </div>

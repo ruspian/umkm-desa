@@ -21,7 +21,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { SITE_NAME } from "@/lib/site";
+import { useSite } from "@/providers/siteProvider";
 
 type TambahProductClientProps = {
   isVerified: boolean | undefined;
@@ -30,6 +30,7 @@ type TambahProductClientProps = {
 export default function TambahPoductClient({
   isVerified,
 }: TambahProductClientProps) {
+  const { siteName } = useSite();
   const [formData, setFormData] = useState<ProductType>({
     id: "",
     nama: "",
@@ -160,7 +161,7 @@ export default function TambahPoductClient({
           <div>
             <p className="text-white font-black">Tahap Verifikasi</p>
             <p className="text-gray-300 text-sm font-medium">
-              Toko kamu sedang dicek oleh admin {SITE_NAME}. Tombol tambah produk
+              Toko kamu sedang dicek oleh admin {siteName}. Tombol tambah produk
               akan aktif otomatis setelah diverifikasi.
             </p>
           </div>

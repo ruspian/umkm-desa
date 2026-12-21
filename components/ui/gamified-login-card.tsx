@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { LoginAction } from "@/lib/action";
 import { loginSchema } from "@/lib/zod";
+import { SiteLogo } from "@/components/SiteLogo";
 
 interface ConfettiParticle {
   id: number;
@@ -108,7 +109,7 @@ export default function GamifiedLoginCard() {
             "Selamat Datang!"
           ) : (
             <p className="text-foreground dark:text-background">
-              Asli<span className="text-orange-500">Sini</span>
+              <SiteLogo accentClass="text-orange-500" />
             </p>
           )}
         </h2>
@@ -155,6 +156,17 @@ export default function GamifiedLoginCard() {
         >
           {success ? "Berhasil Masuk!" : "Masuk"}
         </Button>
+
+        {!success && (
+          <p className="text-center text-sm text-gray-500 dark:text-gray-300 -mt-2">
+            <Link
+              href="/lupa-password"
+              className="text-orange-500 hover:underline"
+            >
+              Lupa password?
+            </Link>
+          </p>
+        )}
 
         {!success && (
           <p className="text-center text-sm text-gray-500 dark:text-gray-300 mt-2">

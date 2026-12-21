@@ -1,9 +1,7 @@
-import { normalizeWa } from "./wa";
+// Nilai bawaan untuk instance yang baru dipasang. Nama situs dan WhatsApp
+// admin yang sebenarnya disimpan di database dan diubah pemilik instance lewat
+// Admin > Konfigurasi > Umum (lihat lib/site-settings.ts). Env di sini hanya
+// dipakai kalau pengaturan itu belum pernah diisi.
+export const DEFAULT_SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "UMKM Desa";
 
-// Branding dan kontak admin dibaca dari environment, jadi satu kode bisa
-// dipakai banyak desa tanpa cari-ganti manual. Isi di .env (lihat .env.example).
-export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "AsliSini";
-
-export const ADMIN_WA = normalizeWa(
-  process.env.NEXT_PUBLIC_ADMIN_WA || "6282293308893",
-);
+export const DEFAULT_ADMIN_WA = process.env.NEXT_PUBLIC_ADMIN_WA || "";

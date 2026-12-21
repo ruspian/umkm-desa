@@ -10,8 +10,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import RoleDropdown from "./RoleDropdown";
 import ModaltambahUser from "./ModalTambahUser";
 import ModalDelete from "./ModalDelete";
-import { DeleteUser, ResetUserPassword } from "@/lib/action";
-import { SITE_NAME } from "@/lib/site";
+import { CreatePasswordResetLink, DeleteUser } from "@/lib/action";
+import { buildWaLink } from "@/lib/wa";
+import { useSite } from "@/providers/siteProvider";
 import { toast } from "sonner";
 
 const UsersAdminClient = ({
@@ -20,6 +21,7 @@ const UsersAdminClient = ({
   currentPage,
   totalPages,
 }: UserProps) => {
+  const { siteName } = useSite();
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
 
@@ -86,23 +88,48 @@ const UsersAdminClient = ({
   const handleResetPassword = async (id: string, name: string) => {
     if (!id) return;
 
-    if (!window.confirm(`Reset password ${name}? Password lama tidak berlaku lagi.`)) {
+    if (
+      !window.confirm(
+        `Buat link reset password untuk ${name}? Link lama miliknya tidak berlaku lagi.`,
+      )
+    ) {
       return;
     }
 
-    const res = await ResetUserPassword(id);
+    const res = await CreatePasswordResetLink(id);
 
-    if (!res.success) {
+    if (!res.success || !res.url) {
       toast.error(res.message);
       return;
     }
 
-    // Password sementara hanya muncul sekali ini saja.
-    toast.success(`Password baru ${name}: ${res.tempPassword}`, {
-      description:
-        "Catat dan berikan ke pemilik akun. Tidak akan ditampilkan lagi.",
+    const url = res.url;
+    const message = `Halo ${res.name}, ini link untuk membuat password baru di ${siteName} (berlaku 1 jam, sekali pakai): ${url}`;
+
+    const copyLink = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link disalin.");
+      } catch {
+        window.prompt("Salin link ini:", url);
+      }
+    };
+
+    // Link hanya muncul sekali. Kirim lewat WhatsApp kalau user punya nomor.
+    toast.success(`Link reset untuk ${name} siap`, {
+      description: "Berlaku 1 jam dan hanya bisa dipakai sekali.",
       duration: Infinity,
       closeButton: true,
+      action: res.whatsapp
+        ? {
+            label: "Kirim via WA",
+            onClick: () =>
+              window.open(buildWaLink(res.whatsapp, message), "_blank"),
+          }
+        : { label: "Salin link", onClick: copyLink },
+      cancel: res.whatsapp
+        ? { label: "Salin link", onClick: copyLink }
+        : undefined,
     });
   };
 
@@ -115,7 +142,7 @@ const UsersAdminClient = ({
             Daftar <span className="text-orange-600">Pengguna</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Daftar semua pengguna yang terdaftar di ekosistem {SITE_NAME}.
+            Daftar semua pengguna yang terdaftar di ekosistem {siteName}.
           </p>
         </div>
 

@@ -6,12 +6,13 @@ import TabUmum from "@/components/TabUmum";
 import TabProfilAdmin from "@/components/TabProfilAdmin";
 import TabKeamanan from "@/components/TabKeamanan";
 import { ConfigurationTypeProps, UmumType } from "@/types/web.config";
-import { SITE_NAME } from "@/lib/site";
+import { useSite } from "@/providers/siteProvider";
 
 export default function ConfigurationClient({
   webConfig,
   profilAdmin,
 }: ConfigurationTypeProps) {
+  const { siteName } = useSite();
   const [activeTab, setActiveTab] = useState("Umum");
 
   const menuItems = [
@@ -28,7 +29,7 @@ export default function ConfigurationClient({
             Konfigurasi <span className="text-orange-600">Sistem</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Atur pengaturan sistem {SITE_NAME}.
+            Atur pengaturan sistem {siteName}.
             <span className="text-orange-600 font-bold">{activeTab}</span>
           </p>
         </div>

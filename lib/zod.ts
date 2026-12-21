@@ -186,6 +186,18 @@ export const webConfigSchema = z.object({
   isOpenRegistration: z.boolean(),
 });
 
+// reset password lewat link dari admin
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(20, "Link tidak valid").max(128, "Link tidak valid"),
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Password baru dan konfirmasi password harus sama!",
+    path: ["confirmPassword"],
+  });
+
 // ganti password
 export const securitySchema = z
   .object({

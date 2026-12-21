@@ -17,7 +17,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import ProductPagination from "./ProductPagination";
 import { NavbarUser } from "@/types/navbar";
-import { ADMIN_WA, SITE_NAME } from "@/lib/site";
+import { toast } from "sonner";
+import { useSite } from "@/providers/siteProvider";
 import { buildWaLink } from "@/lib/wa";
 import { hargaAkhir } from "@/lib/discount";
 
@@ -36,6 +37,7 @@ const HomeClient = ({
   currentPage,
   user,
 }: HomeTypeProps) => {
+  const { siteName, adminWa } = useSite();
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("search");
   const currentCategory = searchParams.get("kategori") || "semua";
@@ -49,10 +51,14 @@ const HomeClient = ({
     if (!user) {
       router.push("/login");
     } else if (user.role === "USER") {
+      if (!adminWa) {
+        toast.error("Kontak admin belum diatur. Coba lagi nanti.");
+        return;
+      }
       window.open(
         buildWaLink(
-          ADMIN_WA,
-          `Halo Admin ${SITE_NAME}, saya ${user.name} ingin mendaftar sebagai penjual. Mohon arahannya.`,
+          adminWa,
+          `Halo Admin ${siteName}, saya ${user.name} ingin mendaftar sebagai penjual. Mohon arahannya.`,
         ),
         "_blank",
       );

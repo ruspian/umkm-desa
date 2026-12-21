@@ -52,9 +52,10 @@ const main = async () => {
     update: {},
     create: {
       id: WEB_CONFIG_ID,
-      siteName: process.env.NEXT_PUBLIC_SITE_NAME || "AsliSini",
+      siteName: process.env.NEXT_PUBLIC_SITE_NAME || "UMKM Desa",
       slogan: "Produk asli dari desa kita",
-      contactWa: process.env.NEXT_PUBLIC_ADMIN_WA || "6281234567890",
+      // nomor ini bisa diubah nanti lewat Admin > Konfigurasi > Umum
+      contactWa: process.env.NEXT_PUBLIC_ADMIN_WA || null,
     },
   });
   console.log("Pengaturan situs siap.");

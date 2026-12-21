@@ -4,6 +4,7 @@ import {
   loginSchema,
   productSchema,
   registerSchema,
+  resetPasswordSchema,
   tokoSchema,
 } from "@/lib/zod";
 
@@ -73,5 +74,31 @@ describe("createOrderSchema", () => {
       createOrderSchema.safeParse({ tokoId: "t1", items: [{ id: "p1", quantity: -3 }] }).success,
     ).toBe(false);
     expect(createOrderSchema.safeParse({ tokoId: "t1", items: [] }).success).toBe(false);
+  });
+});
+
+describe("resetPasswordSchema", () => {
+  const token = "a".repeat(64);
+
+  it("menerima password baru yang valid dan sama", () => {
+    expect(
+      resetPasswordSchema.safeParse({ token, password: "abcdefg1", confirmPassword: "abcdefg1" })
+        .success,
+    ).toBe(true);
+  });
+
+  it("menolak konfirmasi berbeda, password lemah, dan token pendek", () => {
+    expect(
+      resetPasswordSchema.safeParse({ token, password: "abcdefg1", confirmPassword: "abcdefg2" })
+        .success,
+    ).toBe(false);
+    expect(
+      resetPasswordSchema.safeParse({ token, password: "abcdefgh", confirmPassword: "abcdefgh" })
+        .success,
+    ).toBe(false);
+    expect(
+      resetPasswordSchema.safeParse({ token: "abc", password: "abcdefg1", confirmPassword: "abcdefg1" })
+        .success,
+    ).toBe(false);
   });
 });

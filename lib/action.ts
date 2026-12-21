@@ -2,7 +2,7 @@
 
 import { prisma } from "./prisma";
 import bcrypt from "bcryptjs";
-import { randomBytes } from "crypto";
+import { createHash, randomBytes } from "crypto";
 import { headers } from "next/headers";
 import { Prisma, Role, StatusProduct } from "@prisma/client";
 import { Register } from "@/types/register";
@@ -24,6 +24,7 @@ import {
   productSchema,
   profileSchema,
   registerSchema,
+  resetPasswordSchema,
   securitySchema,
   STATUS_PRODUCT_VALUES,
   storedOrderItemsSchema,
@@ -33,6 +34,7 @@ import {
 import { AuthError } from "next-auth";
 import { getWebConfig, WEB_CONFIG_ID } from "./config";
 import { hargaAkhir } from "./discount";
+import { normalizeWa } from "./wa";
 import {
   destroyByPublicId,
   destroyByUrlQuietly,
@@ -159,7 +161,7 @@ export const RegisterAction = async (data: Register) => {
   }
 
   const ipKey = `register:${await getClientIp()}`;
-  if (isRateLimited(ipKey, 5, REGISTER_WINDOW_MS)) {
+  if (await isRateLimited(ipKey, 5)) {
     return {
       success: false,
       message: "Terlalu banyak pendaftaran, coba lagi nanti.",
@@ -191,7 +193,7 @@ export const RegisterAction = async (data: Register) => {
       },
     });
 
-    recordAttempt(ipKey, REGISTER_WINDOW_MS);
+    await recordAttempt(ipKey, REGISTER_WINDOW_MS);
 
     return {
       message: "Registrasi berhasil!",
@@ -235,8 +237,8 @@ export const LoginAction = async (data: unknown) => {
   const ipKey = `login:ip:${await getClientIp()}`;
 
   if (
-    isRateLimited(emailKey, 5, LOGIN_WINDOW_MS) ||
-    isRateLimited(ipKey, 20, LOGIN_WINDOW_MS)
+    (await isRateLimited(emailKey, 5)) ||
+    (await isRateLimited(ipKey, 20))
   ) {
     return {
       success: false,
@@ -258,8 +260,10 @@ export const LoginAction = async (data: unknown) => {
     if (error instanceof AuthError) {
       switch (error.type) {
         case "CredentialsSignin":
-          recordAttempt(emailKey, LOGIN_WINDOW_MS);
-          recordAttempt(ipKey, LOGIN_WINDOW_MS);
+          await Promise.all([
+            recordAttempt(emailKey, LOGIN_WINDOW_MS),
+            recordAttempt(ipKey, LOGIN_WINDOW_MS),
+          ]);
           return {
             success: false,
             message: "Email atau Password salah!",
@@ -396,8 +400,24 @@ export const CreateNewUser = async (data: UserFormInput) => {
   }
 };
 
-// reset password user lewat admin (untuk yang lupa password)
-export const ResetUserPassword = async (userId: string) => {
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // link berlaku 1 jam
+const RESET_WINDOW_MS = 15 * 60 * 1000;
+
+const hashResetToken = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+
+// alamat situs dari request, supaya link benar di setiap instance/domain
+const getOrigin = async () => {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "https";
+
+  return host ? `${proto}://${host}` : (process.env.AUTH_URL ?? "");
+};
+
+// Admin membuat link reset password sekali pakai untuk user yang lupa password.
+// Admin tidak pernah tahu password baru; user sendiri yang memilihnya.
+export const CreatePasswordResetLink = async (userId: string) => {
   try {
     const session = await auth();
 
@@ -419,25 +439,128 @@ export const ResetUserPassword = async (userId: string) => {
       };
     }
 
-    const tempPassword = generateTempPassword();
-
-    await prisma.user.update({
+    const user = await prisma.user.findUnique({
       where: { id: userId },
-      data: { password: await bcrypt.hash(tempPassword, 12) },
+      select: { id: true, name: true, whatsapp: true },
     });
 
+    if (!user) {
+      return { message: "User tidak ditemukan!", success: false };
+    }
+
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+
+    // hanya satu link aktif per user; link lama otomatis tidak berlaku
+    await prisma.$transaction([
+      prisma.passwordResetToken.deleteMany({ where: { userId: user.id } }),
+      prisma.passwordResetToken.create({
+        data: { userId: user.id, tokenHash: hashResetToken(token), expiresAt },
+      }),
+    ]);
+
     return {
-      message: "Password berhasil direset!",
+      message: "Link reset password dibuat.",
       success: true,
-      tempPassword,
+      url: `${await getOrigin()}/reset-password?token=${token}`,
+      expiresAt: expiresAt.toISOString(),
+      whatsapp: normalizeWa(user.whatsapp),
+      name: user.name ?? "pengguna",
     };
   } catch (error) {
-    console.log("gagal reset password:", error);
+    console.log("gagal membuat link reset password:", error);
 
     return {
       message: SERVER_ERROR,
       success: false,
     };
+  }
+};
+
+// Dipakai halaman /reset-password: apakah link masih bisa dipakai?
+export const isResetTokenUsable = async (token: string) => {
+  if (!token || token.length > 128) return false;
+
+  const row = await prisma.passwordResetToken.findUnique({
+    where: { tokenHash: hashResetToken(token) },
+    select: { usedAt: true, expiresAt: true },
+  });
+
+  return !!row && !row.usedAt && row.expiresAt > new Date();
+};
+
+// User memilih password baru lewat link dari admin
+export const ResetPasswordWithToken = async (data: {
+  token: string;
+  password: string;
+  confirmPassword: string;
+}) => {
+  const INVALID = "Link reset tidak valid atau sudah kedaluwarsa.";
+
+  try {
+    const ipKey = `reset:ip:${await getClientIp()}`;
+    if (await isRateLimited(ipKey, 10)) {
+      return {
+        success: false,
+        message: "Terlalu banyak percobaan. Coba lagi 15 menit lagi.",
+      };
+    }
+
+    const validated = resetPasswordSchema.safeParse(data);
+
+    if (!validated.success) {
+      return {
+        success: false,
+        message: validated.error.issues[0].message,
+      };
+    }
+
+    const { token, password } = validated.data;
+    const tokenHash = hashResetToken(token);
+
+    const row = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: { id: true, userId: true },
+    });
+
+    if (!row) {
+      await recordAttempt(ipKey, RESET_WINDOW_MS);
+      return { success: false, message: INVALID };
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    await prisma.$transaction(async (tx) => {
+      // tandai terpakai secara atomik: hanya satu request yang bisa menang
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: { id: row.id, usedAt: null, expiresAt: { gt: new Date() } },
+        data: { usedAt: new Date() },
+      });
+
+      if (claimed.count !== 1) throw new ActionError(INVALID);
+
+      await tx.user.update({
+        where: { id: row.userId },
+        data: { password: passwordHash },
+      });
+
+      // buang sisa token user ini
+      await tx.passwordResetToken.deleteMany({
+        where: { userId: row.userId },
+      });
+    });
+
+    return {
+      success: true,
+      message: "Password berhasil diubah. Silakan login dengan password baru.",
+    };
+  } catch (error) {
+    if (error instanceof ActionError) {
+      return { success: false, message: error.message };
+    }
+
+    console.log("gagal reset password:", error);
+    return { success: false, message: SERVER_ERROR };
   }
 };
 
@@ -732,7 +855,7 @@ export const uploadImage = async (data?: { folder?: string }) => {
 
   // batasi jumlah upload per user
   const key = `upload:${session.user.id}`;
-  if (isRateLimited(key, 20, UPLOAD_WINDOW_MS)) {
+  if (await isRateLimited(key, 20)) {
     return {
       success: false,
       message: "Terlalu banyak upload, coba lagi beberapa menit lagi.",
@@ -740,7 +863,7 @@ export const uploadImage = async (data?: { folder?: string }) => {
   }
 
   try {
-    recordAttempt(key, UPLOAD_WINDOW_MS);
+    await recordAttempt(key, UPLOAD_WINDOW_MS);
 
     return {
       success: true,

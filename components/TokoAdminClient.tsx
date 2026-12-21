@@ -11,7 +11,7 @@ import ModalDelete from "./ModalDelete";
 import { toast } from "sonner";
 import { DeleteToko } from "@/lib/action";
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
+import { useSite } from "@/providers/siteProvider";
 
 const TokoAdminClient = ({
   toko,
@@ -20,6 +20,7 @@ const TokoAdminClient = ({
   totalPages,
   totalProduct,
 }: TokoAdminProps) => {
+  const { siteName } = useSite();
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
 
@@ -68,7 +69,7 @@ const TokoAdminClient = ({
             Daftar <span className="text-orange-600">Toko</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
-            Daftar toko yang telah terkonfirmasi di ekosistem {SITE_NAME}.
+            Daftar toko yang telah terkonfirmasi di ekosistem {siteName}.
           </p>
         </div>
       </div>
