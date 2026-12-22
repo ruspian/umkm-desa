@@ -23,3 +23,11 @@ export const buildWaLink = (phone: string, message?: string): string => {
 // Link bagikan ke WhatsApp tanpa nomor tujuan (pengguna memilih kontaknya sendiri)
 export const buildWaShareLink = (message: string): string =>
   `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+export type OrderLine = { name: string; quantity: number };
+
+// Pesan pesanan yang langsung ke inti: salam, barang, jumlah.
+export const buildOrderMessage = (lines: OrderLine[]): string => {
+  const rows = lines.map((l) => `- ${l.name} x${l.quantity}`).join("\n");
+  return `Assalamualaikum, saya mau pesan:\n${rows}`;
+};

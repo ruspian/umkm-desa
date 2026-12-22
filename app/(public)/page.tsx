@@ -2,8 +2,8 @@ import HomeClient from "@/components/HomeClient";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { publicTokoWhere } from "@/lib/toko-status";
-import { PRODUCT_CATEGORIES } from "@/lib/zod";
-import { Category, Prisma, StatusProduct } from "@prisma/client";
+import { StatusProduct } from "@prisma/client";
+import { redirect } from "next/navigation";
 
 export default async function HomePage({
   searchParams,
@@ -11,89 +11,42 @@ export default async function HomePage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const rawKategori = typeof params?.kategori === "string" ? params.kategori : "";
-  // kategori ngawur diabaikan supaya query Prisma tidak error
-  const kategori = (PRODUCT_CATEGORIES as readonly string[]).includes(rawKategori)
-    ? (rawKategori as Category)
-    : "semua";
-  const search =
-    typeof params?.search === "string" ? params.search.trim().slice(0, 100) : "";
+
+  // Tautan lama (/?search=..., /?kategori=...) dialihkan ke katalog
+  if (typeof params.search === "string" || typeof params.kategori === "string") {
+    const q = new URLSearchParams();
+    if (typeof params.search === "string") q.set("search", params.search);
+    if (typeof params.kategori === "string") q.set("kategori", params.kategori);
+    redirect(`/produk?${q.toString()}`);
+  }
 
   const session = await auth();
   const user = session?.user ?? null;
 
-  const ITEMS_PER_PAGE = 12;
-  const currentPage = Math.max(1, Number(params?.page) || 1);
-
-  // hanya produk yang sudah disetujui, ada stok, dan tokonya terverifikasi
-  const baseWhere = {
-    status: "Approved" as StatusProduct,
-    stock: { gt: 0 },
-    toko: publicTokoWhere(),
-  };
-
-  const whereClause = {
-    ...baseWhere,
-    ...(kategori !== "semua" ? { category: kategori } : {}),
-    ...(search
-      ? {
-          OR: [
-            {
-              name: {
-                contains: search,
-                mode: "insensitive" as Prisma.QueryMode,
-              },
-            },
-            {
-              description: {
-                contains: search,
-                mode: "insensitive" as Prisma.QueryMode,
-              },
-            },
-          ],
-        }
-      : {}),
-  };
-
-  const totalItems = await prisma.product.count({ where: whereClause });
-  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
-
   const includeToko = { toko: { select: { namaToko: true, logo: true } } };
-  const isBrowsingAll = kategori === "semua" && !search;
 
-  // Rekomendasi: produk terbaru, hanya di halaman 1 saat tidak mencari/filter
-  const featuredProducts =
-    isBrowsingAll && currentPage === 1
-      ? await prisma.product.findMany({
-          where: baseWhere,
-          include: includeToko,
-          orderBy: { createdAt: "desc" },
-          take: 8,
-        })
-      : [];
-
-  //  Semua Produk + Filter Kategori + Search (dengan pagination)
-  const allProducts = await prisma.product.findMany({
-    where: whereClause,
-    orderBy: { updatedAt: "desc" },
+  // Etalase: produk terbaru yang disetujui, ada stok, tokonya terverifikasi
+  const featuredProducts = await prisma.product.findMany({
+    where: {
+      status: "Approved" as StatusProduct,
+      stock: { gt: 0 },
+      toko: publicTokoWhere(),
+    },
     include: includeToko,
-    skip: (currentPage - 1) * ITEMS_PER_PAGE,
-    take: ITEMS_PER_PAGE,
+    orderBy: { createdAt: "desc" },
+    take: 5,
   });
 
   // Satu toko sungguhan untuk bagian "kisah": terbaru yang punya logo dan deskripsi
-  const kisah =
-    isBrowsingAll && currentPage === 1
-      ? await prisma.toko.findFirst({
-          where: {
-            ...publicTokoWhere(),
-            logo: { not: null },
-            deskripsi: { not: null },
-          },
-          orderBy: { createdAt: "desc" },
-          select: { namaToko: true, slug: true, deskripsi: true, logo: true, alamat: true },
-        })
-      : null;
+  const kisah = await prisma.toko.findFirst({
+    where: {
+      ...publicTokoWhere(),
+      logo: { not: null },
+      deskripsi: { not: null },
+    },
+    orderBy: { createdAt: "desc" },
+    select: { namaToko: true, slug: true, deskripsi: true, logo: true, alamat: true },
+  });
   const kisahToko =
     kisah?.logo && kisah.deskripsi && kisah.deskripsi.trim().length >= 40
       ? {
@@ -108,9 +61,6 @@ export default async function HomePage({
   return (
     <HomeClient
       featuredProducts={featuredProducts}
-      allProducts={allProducts}
-      totalPages={totalPages}
-      currentPage={currentPage}
       user={user}
       kisahToko={kisahToko}
     />

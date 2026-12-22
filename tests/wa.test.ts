@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWaLink, normalizeWa } from "@/lib/wa";
+import { buildOrderMessage, buildWaLink, normalizeWa } from "@/lib/wa";
 
 describe("normalizeWa", () => {
   it.each([
@@ -24,6 +24,19 @@ describe("buildWaLink", () => {
   it("memakai nomor yang sudah dinormalisasi dan meng-encode pesan", () => {
     expect(buildWaLink("0812345678", "Halo & salam")).toBe(
       "https://wa.me/62812345678?text=Halo%20%26%20salam",
+    );
+  });
+});
+
+describe("buildOrderMessage", () => {
+  it("memuat salam, nama barang, dan jumlah, tanpa basa-basi", () => {
+    expect(
+      buildOrderMessage([
+        { name: "Keripik Pisang", quantity: 2 },
+        { name: "Kopi Robusta", quantity: 1 },
+      ]),
+    ).toBe(
+      "Assalamualaikum, saya mau pesan:\n- Keripik Pisang x2\n- Kopi Robusta x1",
     );
   });
 });

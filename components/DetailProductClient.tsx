@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useCart } from "@/store/cart";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { hargaAkhir } from "@/lib/discount";
-import { buildWaLink } from "@/lib/wa";
+import { buildOrderMessage, buildWaLink } from "@/lib/wa";
 import { toast } from "sonner";
 import { HomeProductType } from "@/types/product";
 import { NavbarUser } from "@/types/navbar";
@@ -27,7 +27,9 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
   const isOutOfStock = product.stock <= 0;
 
   const handleWhatsAppDirect = () => {
-    const message = `Halo ${product?.toko?.namaToko}, saya tertarik dengan produk *${product?.name}* seharga ${formatCurrency(priceWithDiscount)}. Apakah stok masih tersedia?`;
+    const message = buildOrderMessage([
+      { name: product?.name as string, quantity: 1 },
+    ]);
     window.open(
       buildWaLink(product?.toko?.noWhatsapp ?? "", message),
       "_blank",

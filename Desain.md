@@ -88,11 +88,17 @@ Gunakan `IntersectionObserver` untuk memicu animasi kemunculan berurutan (stagge
 
 ## 6. Struktur landing page AsliSini
 
-1. **Navbar ringkas:** logo AsliSini di kiri, navigasi bersih di tengah (Jelajah Produk, Kisah Desa, Mitra UMKM), dan 1 tombol CTA "Belanja Sekarang" di kanan.
-2. **Hero section:** judul kuat di kiri + deskripsi singkat + tombol eksplorasi. Di kanan, komposisi dinamis makanan lokal dengan animasi spring dan floating dari Anime.js.
+1. **Navbar ringkas:** logo AsliSini di kiri, navigasi bersih di tengah (Jelajah Produk, Mitra UMKM), pencarian dan tombol Masuk di kanan. Di HP, dua tautan itu pindah ke baris sendiri di bawah logo.
+2. **Hero section:** judul kuat di kiri + deskripsi singkat + dua tombol. Di kanan (layar lebar saja), animasi HP yang memperagakan pemesanan lewat AsliSini.
 3. **Etalase produk pilihan (asymmetric / bento grid):** produk unggulan lengkap dengan nama penjual/desa, harga, dan indikator kesegaran.
 4. **Kisah di balik dapur desa:** split layout menampilkan pelaku UMKM asli dengan kutipan singkat yang autentik.
 5. **Footer bersih:** informasi kontak, tautan cepat, dan ajakan bergabung bagi pelaku UMKM desa.
+
+Halaman lain:
+
+- **`/produk` (Jelajah Produk):** katalog lengkap dengan pencarian, kategori, urutan (terbaru, termurah, termahal), dan halaman. Pencarian di navbar selalu bermuara di sini.
+- **`/mitra` (Mitra UMKM):** papan peringkat toko. Urutan: jumlah pesanan yang sudah dikonfirmasi selesai oleh penjualnya, lalu jumlah produk tersedia, lalu nama. Tiga teratas tampil sebagai podium, sisanya sebagai daftar.
+- **Satu tujuan, satu tombol:** "Jelajah Produk" (navbar) membuka katalog. Tombol "Daftar jadi penjual" di hero untuk penjual, "Cara belanja" untuk pembeli baru. Tidak ada lagi beberapa tombol berbeda yang berujung di tempat yang sama.
 
 > Marquee kategori yang sebelumnya ada di antara hero dan etalase sudah dihapus (lihat bagian 8).
 
@@ -136,7 +142,7 @@ Proyek memakai `animejs` v5, yang API-nya berbeda dari contoh v3 di bagian 5:
 | `anime.stagger(120)` | `stagger(120)` |
 | `anime.remove(...)` di cleanup | `scope.revert()` dan `animation.revert()` |
 
-Letaknya di `components/home/Hero.tsx`: judul naik per kata, tiga kartu makanan masuk dengan pegas dan stagger 120 ms, lalu tiap kartu mengambang (`data-anim="float"`, stagger 400 ms). Mengambang berhenti saat hero keluar layar. Pengguna dengan `prefers-reduced-motion` melihat halaman statis. Hover kartu (scale 1.1 dan rotate 2 derajat) memakai CSS transform.
+Letaknya di `components/home/Hero.tsx`: judul naik per kata, HP masuk dengan pegas, lalu HP mengambang pelan (`data-anim="float"`). Isi layar HP (`PhoneDemo.tsx`) berputar dalam satu timeline Anime.js sekitar 12 detik. Mengambang berhenti saat hero keluar layar. Pengguna dengan `prefers-reduced-motion` melihat halaman statis. Hover kartu (scale 1.1 dan rotate 2 derajat) memakai CSS transform.
 
 Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai maskot logo yang melenggang pelan (`animate-bob`) dan kerangka kartu yang bentuknya sama dengan kartu produk asli.
 
@@ -144,8 +150,10 @@ Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai 
 
 | Bagian | Komponen |
 | --- | --- |
-| Navbar | `components/Navbar.tsx` (tautan: `/#produk`, `/#kisah`, `/#gabung`) |
-| Hero | `components/home/Hero.tsx`, ilustrasi cadangan di `components/home/FoodArt.tsx` |
+| Navbar | `components/Navbar.tsx` (tautan: `/produk`, `/mitra`) |
+| Hero | `components/home/Hero.tsx`, animasi HP di `components/home/PhoneDemo.tsx` (ilustrasi makanan di `FoodArt.tsx`) |
+| Katalog | `app/(public)/produk/page.tsx` |
+| Papan peringkat | `app/(public)/mitra/page.tsx`, tampilan di `components/home/MitraBoard.tsx` |
 | Etalase bento | `components/HomeClient.tsx` + `components/home/ProductCard.tsx` |
 | Kisah di balik dapur desa | `components/home/KisahToko.tsx` |
 | Ajakan bergabung | bagian `#gabung` di `components/HomeClient.tsx` |
@@ -153,9 +161,10 @@ Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai 
 
 ### Hal yang sengaja berbeda dari panduan
 
-- **Isi hero:** tiga kartu bertumpuk tanpa latar tambahan. Foto produk asli penjual dipakai kalau ada minimal 3 produk unggulan berfoto. Kalau belum, tampil ilustrasi makanan bergaris arang buatan sendiri.
+- **Isi hero:** animasi HP (pilih produk, masuk keranjang, tambah jumlah, kirim lewat WhatsApp, balasan penjual). Kartu makanan dan foto produk sudah tidak dipakai di hero. Animasi HP hanya tampil di layar lebar; di HP, hero berisi teks dan tombol.
 - **Tanpa marquee dan tanpa galeri geser:** keduanya sempat dibuat, lalu dihapus karena terasa ramai dan tidak menambah informasi.
 - **Tanpa mode gelap:** palet krem, garis arang, dan bayangan datar dirancang untuk latar terang. Satu tema berarti satu tampilan yang diuji.
+- **Pesan WhatsApp:** hanya salam, nama barang, dan jumlah (contoh: `Assalamualaikum, saya mau pesan:` lalu `- Keripik Pisang x2`). Dibuat oleh `buildOrderMessage` di `lib/wa.ts`.
 - **Kisah di balik dapur desa:** belum ada foto pelaku UMKM dan kutipan resmi, jadi bagian ini menampilkan satu toko terverifikasi sungguhan (logo dan deskripsi yang ditulis penjualnya sendiri). Tidak ada kutipan karangan. Kalau belum ada toko yang memenuhi syarat, bagian ini tidak tampil.
 - **Indikator kesegaran:** belum ada data tanggal panen atau produksi di database. Sementara dipakai label "Baru masuk" pada produk terbaru. Kalau kolom itu ditambahkan, ganti label di `ProductCard`.
 - **Scroll reveal (bagian 5C):** belum diterapkan. Etalase dibiarkan statis supaya hanya hero yang punya satu adegan animasi utama.

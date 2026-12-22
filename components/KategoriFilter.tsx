@@ -10,12 +10,13 @@ const KategoriFilter = () => {
   const activeCategory =
     (searchParams.get("kategori") as KategoriType) || "Semua";
 
+  // Ganti kategori, tetap bawa kata kunci dan urutan; kembali ke halaman 1
   const handleFilter = (name: KategoriType) => {
-    if (name === "Semua") {
-      router.push("/#produk");
-    } else {
-      router.push(`/?kategori=${name}#produk`);
-    }
+    const params = new URLSearchParams(searchParams);
+    params.delete("page");
+    if (name === "Semua") params.delete("kategori");
+    else params.set("kategori", name);
+    router.push(`/produk${params.size ? `?${params.toString()}` : ""}`);
   };
 
   return (
@@ -40,7 +41,7 @@ const KategoriFilter = () => {
                 ? "bg-brand-500 text-ink-fixed"
                 : "bg-card text-foreground"
             }`}
->
+          >
             <Icon size={16} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
             {category.name}
           </button>
