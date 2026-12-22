@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import ProfilDropdown from "./ProfilDropdown";
@@ -11,35 +11,41 @@ import { NavbarProps } from "@/types/navbar";
 import { BrandLockup } from "@/components/brand/BrandLockup";
 
 const NAV_LINKS = [
-  { label: "Jelajah Produk", href: "/#produk" },
-  { label: "Kisah Desa", href: "/#kisah" },
-  { label: "Mitra UMKM", href: "/#gabung" },
+  { label: "Jelajah Produk", href: "/produk" },
+  { label: "Mitra UMKM", href: "/mitra" },
 ];
 
 const Navbar: React.FC<NavbarProps> = ({ user }) => {
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [searchQuery, setSearchQuery] = useState<string>(
+    () => searchParams.get("search") ?? "",
+  );
   const [openSearch, setOpenSearch] = useState(false);
 
   const isAuthenticated = !!user;
   const [debounceSearch] = useDebounce(searchQuery, 500);
 
-  const pathname = usePathname();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  // Hasil pencarian selalu tampil di halaman katalog. `applied` mencegah
+  // pencarian lama diulang saat pengguna berpindah halaman.
+  const applied = useRef(searchParams.get("search") ?? "");
 
   useEffect(() => {
-    const params = new URLSearchParams(searchParams);
-    const currentSearch = searchParams.get("search") || "";
+    if (debounceSearch === applied.current) return;
+    applied.current = debounceSearch;
 
-    if (debounceSearch !== currentSearch) {
-      if (debounceSearch) {
-        params.set("search", debounceSearch);
-      } else {
-        params.delete("search");
-      }
+    const onCatalog = pathname === "/produk";
+    const params = new URLSearchParams(onCatalog ? searchParams : undefined);
+    if (debounceSearch) params.set("search", debounceSearch);
+    else params.delete("search");
+    params.delete("page");
 
-      router.replace(`${pathname}?${params.toString()}`);
-    }
+    if (!onCatalog && !debounceSearch) return;
+    const url = `/produk${params.size ? `?${params.toString()}` : ""}`;
+    if (onCatalog) router.replace(url);
+    else router.push(url);
   }, [debounceSearch, pathname, router, searchParams]);
 
   return (
@@ -62,15 +68,21 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
           </Link>
 
           <nav aria-label="Utama" className="hidden items-center gap-1 md:flex">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-brand-200/60 focus-visible:outline-2 focus-visible:outline-ink"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const active = pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-brand-200/60 focus-visible:outline-2 focus-visible:outline-ink ${
+                    active ? "bg-brand-200/70" : ""
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -92,20 +104,38 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
             ) : (
               <Link
                 href="/login"
-                className="rounded-full px-3.5 py-2.5 text-sm font-bold text-foreground hover:bg-brand-200/60"
+                className="pop-btn rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-ink-fixed"
               >
                 Masuk
               </Link>
             )}
 
-            <Link
-              href="/#produk"
-              className="pop-btn hidden rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-ink-fixed md:inline-flex"
-            >
-              Belanja Sekarang
-            </Link>
           </div>
         </div>
+
+        {/* Di HP, tautan utama pindah ke baris sendiri di bawah logo */}
+        <nav
+          aria-label="Utama"
+          className="flex gap-2 overflow-x-auto px-3 pb-2.5 sm:px-4 md:hidden"
+        >
+          {NAV_LINKS.map((item) => {
+            const active = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 rounded-full border-[1.5px] px-3.5 py-1.5 text-sm font-semibold ${
+                  active
+                    ? "border-ink bg-brand-200"
+                    : "border-ink/20 bg-card"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
         <div
           className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${ openSearch ?"max-h-24 opacity-100" : "max-h-0 opacity-0"

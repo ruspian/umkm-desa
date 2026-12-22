@@ -1,51 +1,20 @@
 "use client";
 
-import { ArrowDown, BadgeCheck, MessageCircle } from "lucide-react";
-import Image from "next/image";
+import { BadgeCheck, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { animate, createScope, createTimeline, spring, stagger } from "animejs";
-import { FoodArt, type FoodArtKey } from "@/components/home/FoodArt";
-
-export type HeroItem = {
-  key: string;
-  title: string;
-  subtitle: string;
-  href: string;
-  // foto produk asli (Cloudinary). Kosong = pakai ilustrasi.
-  image?: string;
-  art?: FoodArtKey;
-};
-
-// Ilustrasi cadangan untuk situs yang produknya belum banyak
-export const FALLBACK_ITEMS: HeroItem[] = [
-  { key: "tumpeng", title: "Nasi kuning", subtitle: "Lauk komplit", href: "/?search=nasi", art: "tumpeng" },
-  { key: "sambal", title: "Sambal ulek", subtitle: "Pedas segar", href: "/?search=sambal", art: "sambal" },
-  { key: "kopi", title: "Kopi tubruk", subtitle: "Sangrai lokal", href: "/?search=kopi", art: "kopi" },
-  { key: "keripik", title: "Keripik pisang", subtitle: "Renyah, gurih", href: "/?search=keripik", art: "keripik" },
-  { key: "tempe", title: "Tempe daun", subtitle: "Fermentasi alami", href: "/?search=tempe", art: "tempe" },
-  { key: "jamu", title: "Jamu kunyit", subtitle: "Resep turun-temurun", href: "/?search=jamu", art: "jamu" },
-];
-
-const TONES = ["bg-brand-200", "bg-cabai-100", "bg-crust"];
-
-// Tiga kartu bertumpuk seperti stiker di atas piringan oranye
-const POSITIONS = [
-  "left-[4%] top-[3%] w-[42%] -rotate-3 z-10",
-  "right-[4%] top-[14%] w-[40%] rotate-3 z-10",
-  "left-[17%] bottom-0 w-[36%] rotate-1 z-20",
-];
+import { PhoneDemo } from "@/components/home/PhoneDemo";
 
 const HEADLINE = "Usaha di rumah, pembelinya di mana-mana.";
 
 type HeroProps = {
-  items: HeroItem[];
   sellerLabel: string;
   sellerBusy: boolean;
   onSellerClick: () => void;
 };
 
-const Hero = ({ items, sellerLabel, sellerBusy, onSellerClick }: HeroProps) => {
+const Hero = ({ sellerLabel, sellerBusy, onSellerClick }: HeroProps) => {
   const rootRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -85,7 +54,7 @@ const Hero = ({ items, sellerLabel, sellerBusy, onSellerClick }: HeroProps) => {
           "-=600",
         )
         .add(
-          "[data-anim='card']",
+          "[data-anim='phone']",
           {
             translateY: [40, 0],
             scale: [0.92, 1],
@@ -116,7 +85,7 @@ const Hero = ({ items, sellerLabel, sellerBusy, onSellerClick }: HeroProps) => {
       floatAnim?.revert();
       scope.revert();
     };
-  }, [items]);
+  }, []);
 
   return (
     <section
@@ -158,21 +127,20 @@ const Hero = ({ items, sellerLabel, sellerBusy, onSellerClick }: HeroProps) => {
           </p>
 
           <div data-anim="fade" className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="#produk"
-              className="pop-btn inline-flex items-center gap-2 rounded-full bg-brand-500 px-6 py-3 font-bold text-ink-fixed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-            >
-              Lihat produk
-              <ArrowDown size={18} aria-hidden="true" />
-            </a>
             <button
               type="button"
               onClick={onSellerClick}
               disabled={sellerBusy}
-              className="pop-btn inline-flex items-center gap-2 rounded-full bg-card px-6 py-3 font-bold text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
+              className="pop-btn inline-flex items-center gap-2 rounded-full bg-brand-500 px-6 py-3 font-bold text-ink-fixed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
             >
               {sellerLabel}
             </button>
+            <Link
+              href="/cara-belanja"
+              className="pop-btn inline-flex items-center rounded-full bg-card px-6 py-3 font-bold text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            >
+              Cara belanja
+            </Link>
           </div>
 
           <ul
@@ -190,50 +158,11 @@ const Hero = ({ items, sellerLabel, sellerBusy, onSellerClick }: HeroProps) => {
           </ul>
         </div>
 
-        <div className="px-6 lg:pr-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
-          <div className="relative mx-auto aspect-square w-full max-w-[36rem]">
-            {items.slice(0, 3).map((item, i) => (
-              <Link
-                key={item.key}
-                href={item.href}
-                data-anim="card"
-                className={`group absolute aspect-[4/5] ${POSITIONS[i]}`}
-              >
-                <div
-                  data-anim="float"
-                  className="pop-card flex h-full flex-col overflow-hidden rounded-2xl bg-card"
-                >
-                  <div
-                    className={`relative flex-1 overflow-hidden ${item.image ? "bg-crust" : TONES[i % TONES.length]}`}
-                  >
-                    {item.image ? (
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        fill
-                        sizes="(min-width:1024px) 270px, 45vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-110 group-hover:rotate-2"
-                      />
-                    ) : (
-                      item.art && (
-                        <FoodArt
-                          name={item.art}
-                          className="absolute inset-0 m-auto w-[90%] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-2"
-                        />
-                      )
-                    )}
-                  </div>
-                  <div className="border-t-[1.5px] border-ink bg-card px-2.5 py-2 text-foreground">
-                    <p className="truncate font-display text-sm leading-tight font-bold sm:text-base">
-                      {item.title}
-                    </p>
-                    <p className="truncate text-[0.7rem] text-muted-foreground sm:text-xs">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ))}
+        <div className="hidden justify-center px-6 lg:flex lg:pr-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
+          <div data-anim="phone" className="-rotate-2 py-2">
+            <div data-anim="float">
+              <PhoneDemo />
+            </div>
           </div>
         </div>
       </div>

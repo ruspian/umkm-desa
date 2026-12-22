@@ -2,8 +2,7 @@
 
 import { createOrder } from "@/lib/action";
 import { formatCurrency } from "@/lib/formatRupiah";
-import { useSite } from "@/providers/siteProvider";
-import { buildWaLink } from "@/lib/wa";
+import { buildOrderMessage, buildWaLink } from "@/lib/wa";
 import { useCart } from "@/store/cart";
 import { CartItem } from "@/types/cart";
 import {
@@ -23,7 +22,6 @@ type KeranjangClientProps = {
 };
 
 export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
-  const { siteName } = useSite();
   const { items, updateQuantity, removeItem } = useCart();
 
   // Kelompokkan barang berdasarkan toko (id, bukan nama, karena nama bisa kembar)
@@ -70,14 +68,9 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
 
         if (!res.success || !res.data) throw new Error(res.message);
 
-        const { items: orderItems, totalPrice, tokoName, tokoWhatsapp } =
-          res.data;
+        const { items: orderItems, tokoWhatsapp } = res.data;
 
-        let message = `Halo *${tokoName}*, saya ingin memesan dari ${siteName}:\n\n`;
-        orderItems.forEach((item, index) => {
-          message += `${index + 1}. *${item.name}* (${item.quantity}x)\n`;
-        });
-        message += `\n*Total Pesanan: ${formatCurrency(totalPrice)}*\n\nApakah stok tersedia?`;
+        const message = buildOrderMessage(orderItems);
 
         // Hapus item dari keranjang setelah pesanan tersimpan
         itemsToko.forEach((item) => removeItem(item.id));
