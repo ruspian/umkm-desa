@@ -42,20 +42,36 @@ export const PhoneDemo = () => {
 
     const q = (key: string) => `[data-ph='${key}']`;
 
-    // Tanpa animasi: tampilkan hasil akhirnya saja (obrolan terkirim)
+    // Gerak dikurangi: tanpa jari dan gerakan, hanya pergantian layar pelan
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const show = (key: string) =>
-        root.querySelectorAll<HTMLElement>(q(key)).forEach((el) => {
-          el.style.opacity = "1";
+      const els = (key: string) =>
+        Array.from(root.querySelectorAll<HTMLElement>(q(key)));
+      const set = (key: string, opacity: number) =>
+        els(key).forEach((el) => {
+          el.style.opacity = String(opacity);
           el.style.transform = "none";
+          el.style.transition = "opacity 600ms ease";
         });
-      const hide = (key: string) =>
-        root.querySelectorAll<HTMLElement>(q(key)).forEach((el) => {
-          el.style.opacity = "0";
-        });
-      hide("s1");
-      ["s3", "bubbleOut", "bubbleIn", "ticks", "toast"].forEach(show);
-      return;
+
+      // keadaan akhir tiap layar
+      ["qty2", "total2", "bubbleOut", "bubbleIn", "ticks", "toast"].forEach(
+        (key) => set(key, 1),
+      );
+      ["qty1", "total1"].forEach((key) => set(key, 0));
+      set("badge", 1);
+
+      const screens = ["s1", "s2", "s3"];
+      let current = 0;
+      screens.forEach((key, i) => set(key, i === 0 ? 1 : 0));
+
+      const interval = setInterval(() => {
+        const next = (current + 1) % screens.length;
+        set(screens[current], 0);
+        set(screens[next], 1);
+        current = next;
+      }, 3500);
+
+      return () => clearInterval(interval);
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;

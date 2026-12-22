@@ -10,8 +10,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import RoleDropdown from "./RoleDropdown";
 import ModaltambahUser from "./ModalTambahUser";
 import ModalDelete from "./ModalDelete";
-import { CreatePasswordResetLink, DeleteUser } from "@/lib/action";
-import { buildWaLink } from "@/lib/wa";
+import { DeleteUser } from "@/lib/action";
+import { useResetPasswordLink } from "@/components/useResetPasswordLink";
 import { useSite } from "@/providers/siteProvider";
 import { toast } from "sonner";
 
@@ -85,53 +85,7 @@ const UsersAdminClient = ({
     );
   };
 
-  const handleResetPassword = async (id: string, name: string) => {
-    if (!id) return;
-
-    if (
-      !window.confirm(
-        `Buat link reset password untuk ${name}? Link lama miliknya tidak berlaku lagi.`,
-      )
-    ) {
-      return;
-    }
-
-    const res = await CreatePasswordResetLink(id);
-
-    if (!res.success || !res.url) {
-      toast.error(res.message);
-      return;
-    }
-
-    const url = res.url;
-    const message = `Halo ${res.name}, ini link untuk membuat password baru di ${siteName} (berlaku 1 jam, sekali pakai): ${url}`;
-
-    const copyLink = async () => {
-      try {
-        await navigator.clipboard.writeText(url);
-        toast.success("Link disalin.");
-      } catch {
-        window.prompt("Salin link ini:", url);
-      }
-    };
-
-    // Link hanya muncul sekali. Kirim lewat WhatsApp kalau user punya nomor.
-    toast.success(`Link reset untuk ${name} siap`, {
-      description: "Berlaku 1 jam dan hanya bisa dipakai sekali.",
-      duration: Infinity,
-      closeButton: true,
-      action: res.whatsapp
-        ? {
-            label: "Kirim via WA",
-            onClick: () =>
-              window.open(buildWaLink(res.whatsapp, message), "_blank"),
-          }
-        : { label: "Salin link", onClick: copyLink },
-      cancel: res.whatsapp
-        ? { label: "Salin link", onClick: copyLink }
-        : undefined,
-    });
-  };
+  const handleResetPassword = useResetPasswordLink();
 
   return (
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10">

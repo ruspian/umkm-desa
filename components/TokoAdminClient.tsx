@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Search } from "lucide-react";
+import { Eye, KeyRound, Search } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useDebounce } from "use-debounce";
@@ -13,6 +13,7 @@ import { DeleteToko } from "@/lib/action";
 import Link from "next/link";
 import { useSite } from "@/providers/siteProvider";
 import TokoPlanControls from "@/components/TokoPlanControls";
+import { useResetPasswordLink } from "@/components/useResetPasswordLink";
 
 const TokoAdminClient = ({
   toko,
@@ -28,6 +29,7 @@ const TokoAdminClient = ({
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
+  const handleResetPassword = useResetPasswordLink();
 
   useEffect(() => {
     const params = new URLSearchParams(searchParams);
@@ -83,7 +85,7 @@ const TokoAdminClient = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari produk..."
+            placeholder="Cari nama toko..."
             className="w-full pl-12 pr-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 outline-none transition-all"
           />
         </div>
@@ -95,20 +97,20 @@ const TokoAdminClient = ({
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-gray-50">
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
                   Nama
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
                   Alamat
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
                   Whatsapp
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
                   Masa aktif &amp; kuota
                 </th>
 
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400 text-right">
+                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400 text-right">
                   Aksi
                 </th>
               </tr>
@@ -120,7 +122,7 @@ const TokoAdminClient = ({
                     key={item.id}
                     className="group hover:bg-gray-50/50 transition-all"
                   >
-                    <td className="px-8 py-6">
+                    <td className="px-6 py-5 align-top">
                       <div className="flex items-center gap-4">
                         {item.logo ? (
                           <Image
@@ -146,17 +148,17 @@ const TokoAdminClient = ({
                         </div>
                       </div>
                     </td>
-                    <td className="px-8 py-6">
+                    <td className="px-6 py-5 align-top">
                       <p className="text-sm font-bold text-gray-500">
                         {item.alamat}
                       </p>
                     </td>
-                    <td className="px-8 py-6">
+                    <td className="px-6 py-5 align-top">
                       <p className="text-sm font-bold text-gray-500">
                         {item.noWhatsapp}
                       </p>
                     </td>
-                    <td className="px-8 py-6">
+                    <td className="px-6 py-5 align-top">
                       <TokoPlanControls
                         tokoId={item.id as string}
                         activeUntil={item.activeUntil ?? null}
@@ -165,16 +167,31 @@ const TokoAdminClient = ({
                         defaultLimit={defaultProductLimit}
                       />
                     </td>
-                    <td className="px-8 py-6 text-right">
+                    <td className="px-6 py-5 align-top text-right">
                       <div className="flex items-center gap-2 justify-end">
-                        <div className="flex justify-end gap-2">
-                          <Link
-                            href={`/admin/kurasi-toko/${item.slug as string}`}
-                            className="p-3 bg-gray-100 rounded-xl hover:bg-brand-600 hover:text-white transition-all"
-                          >
-                            <Eye size={18} />
-                          </Link>
-                        </div>
+                        <Link
+                          href={`/admin/kurasi-toko/${item.slug as string}`}
+                          title="Lihat toko"
+                          aria-label={`Lihat toko ${item.namaToko}`}
+                          className="p-3 bg-gray-100 rounded-xl hover:bg-brand-600 hover:text-white transition-all"
+                        >
+                          <Eye size={18} />
+                        </Link>
+                        <button
+                          type="button"
+                          title="Reset password pemilik"
+                          aria-label={`Reset password pemilik ${item.namaToko}`}
+                          onClick={() =>
+                            handleResetPassword(
+                              item.userId as string,
+                              item.user?.name || item.namaToko,
+                              item.noWhatsapp,
+                            )
+                          }
+                          className="p-3 bg-gray-100 rounded-xl hover:bg-brand-600 hover:text-white transition-all"
+                        >
+                          <KeyRound size={18} />
+                        </button>
                         <ModalDelete
                           onConfirm={() => handleDelete(item.id as string)}
                           name={item.namaToko}
@@ -185,8 +202,8 @@ const TokoAdminClient = ({
                 ))
               ) : (
                 <tr>
-                  {/* colSpan={7} agar sel ini menempati seluruh lebar tabel */}
-                  <td colSpan={7} className="p-10 text-center">
+                  {/* colSpan={5} agar sel ini menempati seluruh lebar tabel */}
+                  <td colSpan={5} className="p-10 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4">
                       <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-400">
                         {/* Kamu bisa tambah ikon search atau box kosong di sini */}

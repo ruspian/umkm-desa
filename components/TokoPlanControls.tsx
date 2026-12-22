@@ -57,82 +57,136 @@ const TokoPlanControls = ({
     run(() => SetTokoProductLimit(tokoId, value));
   };
 
-  return (
-    <div className="space-y-3 min-w-64">
-      <p
-        className={`text-sm font-bold ${expired ?"text-red-600" : left !== null && left <= 7 ? "text-amber-600" : "text-gray-700 "}`}
-      >
-        {activeUntil
-          ? expired
-            ? `Habis sejak ${formatDateDisplay(activeUntil.toISOString())}`
-            : `Aktif sampai ${formatDateDisplay(activeUntil.toISOString())} (${left} hari)`
-          : "Tanpa batas waktu"}
-      </p>
+  const statusTone = expired
+    ? "bg-red-50 text-red-700"
+    : left !== null && left <= 7
+      ? "bg-amber-50 text-amber-700"
+      : "bg-emerald-50 text-emerald-700";
+  const statusText = !activeUntil
+    ? "Tanpa batas waktu"
+    : expired
+      ? "Sudah habis"
+      : `Sisa ${left} hari`;
 
-      <div className="flex flex-wrap gap-2">
-        <select
-          value={days}
-          onChange={(e) => setDays(Number(e.target.value))}
-          disabled={isPending}
-          aria-label="Durasi perpanjangan"
-          className="px-3 py-2 rounded-xl bg-gray-50 text-sm font-bold outline-none"
-        >
-          {EXTEND_DAY_OPTIONS.map((d) => (
-            <option key={d} value={d}>
-              +{d} hari
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={() => run(() => ExtendTokoPeriod(tokoId, days))}
-          className="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold disabled:opacity-50"
-        >
-          Perpanjang
-        </button>
+  const usedPercent =
+    effectiveLimit === null || effectiveLimit <= 0
+      ? 0
+      : Math.min(100, Math.round((productCount / effectiveLimit) * 100));
+  const full = effectiveLimit !== null && productCount >= effectiveLimit;
+
+  const fieldClass =
+    "h-9 rounded-xl bg-gray-50 px-3 text-sm font-bold outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50";
+  const smallButton =
+    "h-9 shrink-0 rounded-xl px-3 text-sm font-bold disabled:opacity-50";
+
+  return (
+    <div className="w-72 space-y-4">
+      {/* Masa aktif */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-bold text-gray-900">Masa aktif</p>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusTone}`}
+          >
+            {statusText}
+          </span>
+        </div>
         {activeUntil && (
+          <p className="text-xs font-medium text-gray-500">
+            {expired ? "Berakhir" : "Sampai"}{" "}
+            {formatDateDisplay(activeUntil.toISOString())}
+          </p>
+        )}
+        <div className="flex items-center gap-2">
+          <select
+            value={days}
+            onChange={(e) => setDays(Number(e.target.value))}
+            disabled={isPending}
+            aria-label="Durasi perpanjangan"
+            className={`${fieldClass} w-28`}
+          >
+            {EXTEND_DAY_OPTIONS.map((d) => (
+              <option key={d} value={d}>
+                +{d} hari
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             disabled={isPending}
-            onClick={() => {
-              if (window.confirm("Jadikan toko ini tanpa batas waktu?")) {
-                run(() => SetTokoUnlimited(tokoId));
-              }
-            }}
-            className="px-3 py-2 rounded-xl bg-gray-100 text-sm font-bold disabled:opacity-50"
+            onClick={() => run(() => ExtendTokoPeriod(tokoId, days))}
+            className={`${smallButton} flex-1 bg-brand-600 text-white hover:bg-brand-700`}
           >
-            Tanpa batas
+            Perpanjang
           </button>
+          {activeUntil && (
+            <button
+              type="button"
+              disabled={isPending}
+              title="Jadikan tanpa batas waktu"
+              onClick={() => {
+                if (window.confirm("Jadikan toko ini tanpa batas waktu?")) {
+                  run(() => SetTokoUnlimited(tokoId));
+                }
+              }}
+              className={`${smallButton} bg-gray-100 text-gray-700 hover:bg-gray-200`}
+            >
+              &infin;
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="border-t border-gray-100" />
+
+      {/* Kuota produk */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-bold text-gray-900">Kuota produk</p>
+          <span
+            className={`text-xs font-bold ${full ? "text-red-600" : "text-gray-500"}`}
+          >
+            {productCount}
+            {effectiveLimit === null ? " produk" : ` / ${effectiveLimit}`}
+          </span>
+        </div>
+        {effectiveLimit !== null && (
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-gray-100"
+            role="progressbar"
+            aria-valuenow={usedPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Pemakaian kuota produk"
+          >
+            <div
+              className={`h-full rounded-full ${full ? "bg-red-500" : "bg-brand-500"}`}
+              style={{ width: `${usedPercent}%` }}
+            />
+          </div>
         )}
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            min={1}
+            inputMode="numeric"
+            value={limitInput}
+            onChange={(e) => setLimitInput(e.target.value)}
+            disabled={isPending}
+            placeholder={`Bawaan (${defaultLimit ?? "tanpa batas"})`}
+            aria-label="Batas produk toko"
+            className={`${fieldClass} w-28 min-w-0 flex-1`}
+          />
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={handleLimit}
+            className={`${smallButton} bg-gray-100 text-gray-700 hover:bg-gray-200`}
+          >
+            Atur kuota
+          </button>
+        </div>
       </div>
-
-      <div className="flex items-center gap-2">
-        <input
-          type="number"
-          min={1}
-          inputMode="numeric"
-          value={limitInput}
-          onChange={(e) => setLimitInput(e.target.value)}
-          disabled={isPending}
-          placeholder={`Bawaan (${defaultLimit ?? "tanpa batas"})`}
-          aria-label="Batas produk toko"
-          className="w-36 px-3 py-2 rounded-xl bg-gray-50 text-sm font-bold outline-none"
-        />
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={handleLimit}
-          className="px-3 py-2 rounded-xl bg-gray-100 text-sm font-bold disabled:opacity-50"
-        >
-          Atur kuota
-        </button>
-      </div>
-
-      <p className="text-xs text-gray-400 font-medium">
-        Produk: {productCount}
-        {effectiveLimit === null ? " (tanpa batas)" : ` / ${effectiveLimit}`}
-      </p>
     </div>
   );
 };
