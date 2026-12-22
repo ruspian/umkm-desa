@@ -205,10 +205,10 @@ const HomeClient = ({
             <div className="grid items-center gap-8 p-7 sm:p-12 md:grid-cols-[1fr_auto]">
               <div className="max-w-xl">
                 <h2 className="text-3xl font-extrabold text-balance sm:text-4xl">
-                  Usaha di rumah, pembelinya di mana-mana.
+                  Dari dapur desa, langsung ke meja makanmu.
                 </h2>
                 <p className="mt-4 text-lg leading-relaxed text-cream/75">
-                  Buka toko di sini. Admin memeriksa tokomu, lalu produkmu
+                  Punya usaha di rumah? Buka toko di sini. Admin memeriksa tokomu, lalu produkmu
                   tampil di etalase dan pembeli memesan lewat WhatsApp.
                 </p>
                 <button

@@ -31,7 +31,7 @@ const TONES = ["bg-brand-200", "bg-cabai-100", "bg-crust", "bg-brand-100"];
 
 const TILTS = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"];
 
-const HEADLINE = "Dari dapur desa, langsung ke meja makanmu.";
+const HEADLINE = "Usaha di rumah, pembelinya di mana-mana.";
 
 type HeroProps = {
   items: HeroItem[];
