@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "sonner";
 import {
   ExtendTokoPeriod,
@@ -32,6 +33,7 @@ const TokoPlanControls = ({
   const [limitInput, setLimitInput] = useState(
     productLimit === null ? "" : String(productLimit),
   );
+  const [unlimitedOpen, setUnlimitedOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const left = daysLeft(activeUntil);
@@ -75,14 +77,14 @@ const TokoPlanControls = ({
   const full = effectiveLimit !== null && productCount >= effectiveLimit;
 
   const fieldClass =
-    "h-9 rounded-xl bg-gray-50 px-3 text-sm font-bold outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50";
+    "h-10 rounded-xl bg-gray-50 px-3 text-sm font-bold outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50";
   const smallButton =
-    "h-9 shrink-0 rounded-xl px-3 text-sm font-bold disabled:opacity-50";
+    "h-10 shrink-0 rounded-xl px-3 text-sm font-bold disabled:opacity-50";
 
   return (
-    <div className="w-72 space-y-4">
+    <div className="grid gap-4 md:grid-cols-2">
       {/* Masa aktif */}
-      <div className="space-y-2">
+      <div className="space-y-3 rounded-2xl border border-gray-100 p-5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-bold text-gray-900">Masa aktif</p>
           <span
@@ -119,28 +121,21 @@ const TokoPlanControls = ({
           >
             Perpanjang
           </button>
-          {activeUntil && (
-            <button
-              type="button"
-              disabled={isPending}
-              title="Jadikan tanpa batas waktu"
-              onClick={() => {
-                if (window.confirm("Jadikan toko ini tanpa batas waktu?")) {
-                  run(() => SetTokoUnlimited(tokoId));
-                }
-              }}
-              className={`${smallButton} bg-gray-100 text-gray-700 hover:bg-gray-200`}
-            >
-              &infin;
-            </button>
-          )}
         </div>
+        {activeUntil && (
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => setUnlimitedOpen(true)}
+            className="text-xs font-bold text-gray-500 underline-offset-2 hover:text-brand-600 hover:underline disabled:opacity-50"
+          >
+            Jadikan tanpa batas waktu
+          </button>
+        )}
       </div>
 
-      <div className="border-t border-gray-100" />
-
       {/* Kuota produk */}
-      <div className="space-y-2">
+      <div className="space-y-3 rounded-2xl border border-gray-100 p-5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-bold text-gray-900">Kuota produk</p>
           <span
@@ -187,6 +182,19 @@ const TokoPlanControls = ({
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={unlimitedOpen}
+        title="Tanpa batas waktu?"
+        description="Toko ini akan aktif terus dan tidak pernah kedaluwarsa. Kamu bisa memberi batas waktu lagi lewat tombol Perpanjang."
+        confirmLabel="Ya, tanpa batas"
+        loading={isPending}
+        onConfirm={() => {
+          run(() => SetTokoUnlimited(tokoId));
+          setUnlimitedOpen(false);
+        }}
+        onCancel={() => setUnlimitedOpen(false)}
+      />
     </div>
   );
 };

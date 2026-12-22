@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, KeyRound, Search } from "lucide-react";
+import { Eye, Search } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useDebounce } from "use-debounce";
@@ -12,8 +12,39 @@ import { toast } from "sonner";
 import { DeleteToko } from "@/lib/action";
 import Link from "next/link";
 import { useSite } from "@/providers/siteProvider";
-import TokoPlanControls from "@/components/TokoPlanControls";
-import { useResetPasswordLink } from "@/components/useResetPasswordLink";
+import { daysLeft } from "@/lib/toko-status";
+
+// Ringkasan satu baris. Pengaturannya ada di halaman detail toko.
+const TokoPlanBadge = ({
+  activeUntil,
+  productCount,
+  productLimit,
+}: {
+  activeUntil: Date | null;
+  productCount: number;
+  productLimit: number | null;
+}) => {
+  const left = daysLeft(activeUntil);
+  const expired = left !== null && left <= 0;
+  const tone = expired
+    ? "bg-red-50 text-red-700"
+    : left !== null && left <= 7
+      ? "bg-amber-50 text-amber-700"
+      : "bg-emerald-50 text-emerald-700";
+  const text = left === null ? "Tanpa batas" : expired ? "Habis" : `${left} hari lagi`;
+
+  return (
+    <div className="space-y-1">
+      <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>
+        {text}
+      </span>
+      <p className="text-xs font-medium text-gray-500">
+        {productCount}
+        {productLimit === null ? " produk" : ` / ${productLimit} produk`}
+      </p>
+    </div>
+  );
+};
 
 const TokoAdminClient = ({
   toko,
@@ -29,7 +60,6 @@ const TokoAdminClient = ({
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const handleResetPassword = useResetPasswordLink();
 
   useEffect(() => {
     const params = new URLSearchParams(searchParams);
@@ -107,7 +137,7 @@ const TokoAdminClient = ({
                   Whatsapp
                 </th>
                 <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
-                  Masa aktif &amp; kuota
+                  Masa aktif
                 </th>
 
                 <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400 text-right">
@@ -159,39 +189,22 @@ const TokoAdminClient = ({
                       </p>
                     </td>
                     <td className="px-6 py-5 align-top">
-                      <TokoPlanControls
-                        tokoId={item.id as string}
+                      <TokoPlanBadge
                         activeUntil={item.activeUntil ?? null}
-                        productLimit={item.productLimit ?? null}
                         productCount={item._count?.products ?? 0}
-                        defaultLimit={defaultProductLimit}
+                        productLimit={item.productLimit ?? defaultProductLimit}
                       />
                     </td>
                     <td className="px-6 py-5 align-top text-right">
                       <div className="flex items-center gap-2 justify-end">
                         <Link
                           href={`/admin/kurasi-toko/${item.slug as string}`}
-                          title="Lihat toko"
-                          aria-label={`Lihat toko ${item.namaToko}`}
+                          title="Kelola toko"
+                          aria-label={`Kelola toko ${item.namaToko}`}
                           className="p-3 bg-gray-100 rounded-xl hover:bg-brand-600 hover:text-white transition-all"
                         >
                           <Eye size={18} />
                         </Link>
-                        <button
-                          type="button"
-                          title="Reset password pemilik"
-                          aria-label={`Reset password pemilik ${item.namaToko}`}
-                          onClick={() =>
-                            handleResetPassword(
-                              item.userId as string,
-                              item.user?.name || item.namaToko,
-                              item.noWhatsapp,
-                            )
-                          }
-                          className="p-3 bg-gray-100 rounded-xl hover:bg-brand-600 hover:text-white transition-all"
-                        >
-                          <KeyRound size={18} />
-                        </button>
                         <ModalDelete
                           onConfirm={() => handleDelete(item.id as string)}
                           name={item.namaToko}

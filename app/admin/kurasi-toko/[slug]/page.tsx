@@ -5,6 +5,9 @@ import Link from "next/link";
 import VerifyButton from "@/components/VerifyButton";
 import Image from "next/image";
 import { safeUserSelect } from "@/lib/prisma-select";
+import { getWebConfig } from "@/lib/config";
+import TokoPlanControls from "@/components/TokoPlanControls";
+import { ResetPasswordButton } from "@/components/ResetPasswordButton";
 
 export default async function DetailKurasiPage({
   params,
@@ -14,10 +17,15 @@ export default async function DetailKurasiPage({
   const { slug } = await params;
   const toko = await prisma.toko.findUnique({
     where: { slug: slug },
-    include: { user: { select: safeUserSelect } },
+    include: {
+      user: { select: safeUserSelect },
+      _count: { select: { products: true } },
+    },
   });
 
   if (!toko) notFound();
+
+  const { defaultProductLimit } = await getWebConfig();
 
   return (
     <div className="p-8 max-w-5xl mx-auto space-y-8">
@@ -101,6 +109,24 @@ export default async function DetailKurasiPage({
               </div>
             </div>
           </div>
+
+          <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm space-y-5">
+            <div>
+              <h3 className="text-xl font-bold text-gray-900">
+                Masa aktif &amp; kuota
+              </h3>
+              <p className="text-sm font-medium text-gray-500">
+                Toko disembunyikan dari pembeli saat masa aktifnya habis.
+              </p>
+            </div>
+            <TokoPlanControls
+              tokoId={toko.id}
+              activeUntil={toko.activeUntil}
+              productLimit={toko.productLimit}
+              productCount={toko._count.products}
+              defaultLimit={defaultProductLimit}
+            />
+          </div>
         </div>
 
         <div className="space-y-6">
@@ -126,6 +152,14 @@ export default async function DetailKurasiPage({
                   </p>
                 </div>
               </div>
+            </div>
+            <div className="relative z-10 mt-6">
+              <ResetPasswordButton
+                variant="full"
+                userId={toko.userId}
+                name={toko.user?.name || toko.namaToko}
+                fallbackWa={toko.noWhatsapp}
+              />
             </div>
             <div className="absolute -bottom-4 -right-4 opacity-10 text-white rotate-12">
               <Store size={150} />

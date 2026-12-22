@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDateDisplay } from "@/lib/formatDate";
-import { KeyRound, Search, ShieldCheck, Store, User } from "lucide-react";
+import { Search, ShieldCheck, Store, User } from "lucide-react";
 import Pagination from "./Pagination";
 import { UserProps } from "@/types/user";
 import { useEffect, useState } from "react";
@@ -11,7 +11,7 @@ import RoleDropdown from "./RoleDropdown";
 import ModaltambahUser from "./ModalTambahUser";
 import ModalDelete from "./ModalDelete";
 import { DeleteUser } from "@/lib/action";
-import { useResetPasswordLink } from "@/components/useResetPasswordLink";
+import { ResetPasswordButton } from "@/components/ResetPasswordButton";
 import { useSite } from "@/providers/siteProvider";
 import { toast } from "sonner";
 
@@ -84,8 +84,6 @@ const UsersAdminClient = ({
       },
     );
   };
-
-  const handleResetPassword = useResetPasswordLink();
 
   return (
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10">
@@ -199,20 +197,10 @@ const UsersAdminClient = ({
                       <div className="flex items-end justify-end gap-2">
                         <RoleDropdown userId={user.id as string} />
 
-                        <button
-                          type="button"
-                          title="Reset password"
-                          aria-label={`Reset password ${user.name}`}
-                          onClick={() =>
-                            handleResetPassword(
-                              user.id as string,
-                              (user.name as string) || "pengguna",
-                            )
-                          }
-                          className="p-3 rounded-2xl bg-gray-50 text-gray-500 hover:text-brand-600 transition-colors"
-                        >
-                          <KeyRound size={18} />
-                        </button>
+                        <ResetPasswordButton
+                          userId={user.id as string}
+                          name={(user.name as string) || "pengguna"}
+                        />
 
                         <ModalDelete
                           name={user.name as string}
