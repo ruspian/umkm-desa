@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Search, LogIn } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import ProfilDropdown from "./ProfilDropdown";
 import { ThemeToggle } from "./ThemeToggle";
@@ -10,6 +10,12 @@ import { useDebounce } from "use-debounce";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { NavbarProps } from "@/types/navbar";
 import { BrandLockup } from "@/components/brand/BrandLockup";
+
+const NAV_LINKS = [
+  { label: "Jelajah Produk", href: "/#produk" },
+  { label: "Kisah Desa", href: "/#kisah" },
+  { label: "Mitra UMKM", href: "/#gabung" },
+];
 
 const Navbar: React.FC<NavbarProps> = ({ user }) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -41,37 +47,32 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
     <>
       {openSearch && (
         <div
-          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 sm:hidden transition-opacity"
-          onClick={() => setOpenSearch(false)} // Klik dimana saja untuk tutup
+          className="fixed inset-0 z-40 bg-black/20 sm:hidden"
+          onClick={() => setOpenSearch(false)} // Klik di mana saja untuk menutup
         />
       )}
 
-      <nav className="sticky top-0 z-100 w-full px-3 pt-3 sm:px-4">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 rounded-2xl border border-border bg-background/85 px-3 sm:gap-4 sm:px-4 shadow-sm backdrop-blur-xl md:h-[4.5rem] md:px-6">
+      <header className="sticky top-0 z-100 w-full border-b-[1.5px] border-ink bg-background/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:px-4 md:h-[4.25rem]">
           <Link
             href="/"
             aria-label="Beranda"
-            className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500"
+            className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
           >
-            <BrandLockup markSize={32} />
+            <BrandLockup markSize={36} />
           </Link>
 
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="flex-1 max-w-xl relative group hidden sm:block"
-          >
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Search className="size-5 text-muted-foreground transition-colors group-focus-within:text-brand-600" />
-            </div>
-            <input
-              type="search"
-              aria-label="Cari produk"
-              placeholder="Cari produk desa..."
-              className="w-full rounded-full border border-border bg-card py-3 pr-4 pl-12 text-sm font-medium outline-none transition-colors placeholder:text-muted-foreground focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </form>
+          <nav aria-label="Utama" className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-full px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-brand-200/60 focus-visible:outline-2 focus-visible:outline-ink dark:hover:bg-brand-500/20"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
@@ -79,11 +80,9 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
               aria-label="Cari produk"
               aria-expanded={openSearch}
               onClick={() => setOpenSearch(!openSearch)}
-              className="sm:hidden rounded-xl p-2.5 text-muted-foreground transition-colors hover:bg-accent active:scale-95"
+              className={`rounded-full p-2.5 text-foreground transition-colors hover:bg-brand-200/60 active:scale-95 dark:hover:bg-brand-500/20 ${openSearch ? "bg-brand-200/60 dark:bg-brand-500/20" : ""}`}
             >
-              <Search
-                className={`w-4 h-4 ${openSearch ? "text-brand-600" : ""}`}
-              />
+              <Search className="size-[1.15rem]" aria-hidden="true" />
             </button>
 
             <ThemeToggle />
@@ -96,36 +95,47 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-3.5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-800"
+                className="rounded-full px-3.5 py-2.5 text-sm font-bold text-foreground hover:bg-brand-200/60 dark:hover:bg-brand-500/20"
               >
-                <LogIn className="hidden size-4 sm:block" aria-hidden="true" />
                 Masuk
               </Link>
             )}
+
+            <Link
+              href="/#produk"
+              className="pop-btn hidden rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-ink-fixed md:inline-flex"
+            >
+              Belanja Sekarang
+            </Link>
           </div>
         </div>
 
         <div
-          className={`sm:hidden relative z-50 overflow-hidden transition-all duration-300 ease-in-out ${
-            openSearch ? "max-h-20 opacity-100 mt-2" : "max-h-0 opacity-0"
+          className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${
+            openSearch ? "max-h-24 opacity-100" : "max-h-0 opacity-0"
           }`}
         >
-          <div className="max-w-7xl mx-auto relative group">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Search className="w-4 h-4 text-brand-600" />
-            </div>
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="relative mx-auto max-w-7xl px-3 pb-3 sm:px-4"
+          >
+            <Search
+              className="pointer-events-none absolute top-1/2 left-7 size-4 -translate-y-[65%] text-muted-foreground sm:left-8"
+              aria-hidden="true"
+            />
             <input
               type="search"
               aria-label="Cari produk"
-              placeholder="Cari produk desa..."
-              className="w-full rounded-full border border-border bg-card py-3.5 pr-4 pl-12 text-sm font-medium shadow-lg outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
+              placeholder="Cari produk, misalnya kopi atau keripik"
+              tabIndex={openSearch ? 0 : -1}
+              className="w-full rounded-full border-[1.5px] border-ink bg-card py-3 pr-4 pl-11 text-sm font-medium outline-none transition-shadow placeholder:text-muted-foreground focus:shadow-pop-sm"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               autoFocus={openSearch}
             />
-          </div>
+          </form>
         </div>
-      </nav>
+      </header>
     </>
   );
 };

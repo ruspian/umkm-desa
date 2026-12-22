@@ -3,34 +3,33 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Palet merek. Satu-satunya tempat warna utama didefinisikan: ubah di sini
-   untuk mengganti tampilan seluruh situs.
-   brand  = hijau daun (warna utama, tombol, tautan)
-   kunyit = kuning kunyit (aksen, sorotan)
-   cabai  = merah cabai (khusus diskon dan peringatan) */
+/* Palet merek, mengikuti Desain.md. Satu-satunya tempat warna utama
+   didefinisikan: ubah di sini untuk mengganti tampilan seluruh situs.
+   brand = oranye hangat (500 = #F28C28 untuk tombol utama; 600-700 untuk teks
+           dan tautan supaya cukup kontras di atas krem)
+   cabai = merah aksen (#C92A2A) untuk label promo dan peringatan
+   krem/ink dipakai lewat token latar dan garis di bawah. */
 @theme {
-  --color-brand-50: #eef7f1;
-  --color-brand-100: #d6ebdd;
-  --color-brand-200: #aed7bd;
-  --color-brand-300: #7dba96;
-  --color-brand-400: #4b9a72;
-  --color-brand-500: #2f7f58;
-  --color-brand-600: #236a49;
-  --color-brand-700: #1d553b;
-  --color-brand-800: #184530;
-  --color-brand-900: #143626;
-  --color-brand-950: #0b2218;
+  --color-brand-50: #fff6e8;
+  --color-brand-100: #ffeacb;
+  --color-brand-200: #fdd29b;
+  --color-brand-300: #fab868;
+  --color-brand-400: #f6a043;
+  --color-brand-500: #f28c28;
+  --color-brand-600: #c4610c;
+  --color-brand-700: #9c4a08;
+  --color-brand-800: #7a3a08;
+  --color-brand-900: #5c2c07;
+  --color-brand-950: #351a04;
 
-  --color-kunyit-100: #fdf0c7;
-  --color-kunyit-300: #f8d77a;
-  --color-kunyit-400: #f5c443;
-  --color-kunyit-500: #f2b01e;
-  --color-kunyit-600: #d99509;
-  --color-kunyit-700: #b07408;
+  --color-cream: #fff8eb;
+  --color-crust: #fff3db;
+  /* arang yang tidak ikut berbalik di mode gelap, untuk teks di atas oranye */
+  --color-ink-fixed: #1f1d1b;
 
-  --color-cabai-100: #fbdedb;
-  --color-cabai-500: #d6342c;
-  --color-cabai-600: #b9281f;
+  --color-cabai-100: #fbe0de;
+  --color-cabai-500: #c92a2a;
+  --color-cabai-600: #a82020;
 }
 
 @theme inline {
@@ -74,6 +73,10 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --color-ink: var(--ink);
+  --shadow-pop: 4px 4px 0 0 var(--pop);
+  --shadow-pop-sm: 3px 3px 0 0 var(--pop);
+  --animate-marquee: marquee 38s linear infinite;
   --animate-spin-slow: spin 5s linear infinite;
 
   --animate-spin-very-slow: spin 10s linear infinite;
@@ -81,71 +84,76 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #f5f8f3;
-  --foreground: #12231a;
+  /* garis dan bayangan datar bergaya cetak (Desain.md) */
+  --ink: #1f1d1b;
+  --pop: #1f1d1b;
+  --background: #fff8eb;
+  --foreground: #1f1d1b;
   --card: #ffffff;
-  --card-foreground: #12231a;
+  --card-foreground: #1f1d1b;
   --popover: #ffffff;
-  --popover-foreground: #12231a;
-  --primary: #236a49;
-  --primary-foreground: #ffffff;
-  --secondary: #eaf1e8;
-  --secondary-foreground: #184530;
-  --muted: #eaf1e8;
-  --muted-foreground: #5d6f64;
-  --accent: #e3efe6;
-  --accent-foreground: #184530;
-  --destructive: #d6342c;
-  --border: #dbe5d9;
-  --input: #dbe5d9;
-  --ring: #4b9a72;
-  --chart-1: #236a49;
-  --chart-2: #f2b01e;
-  --chart-3: #d6342c;
-  --chart-4: #4b9a72;
-  --chart-5: #b07408;
+  --popover-foreground: #1f1d1b;
+  --primary: #f28c28;
+  --primary-foreground: #1f1d1b;
+  --secondary: #fff3db;
+  --secondary-foreground: #1f1d1b;
+  --muted: #fff3db;
+  --muted-foreground: #6b6258;
+  --accent: #ffebcb;
+  --accent-foreground: #1f1d1b;
+  --destructive: #c92a2a;
+  --border: rgb(31 29 27 / 14%);
+  --input: rgb(31 29 27 / 22%);
+  --ring: #f28c28;
+  --chart-1: #f28c28;
+  --chart-2: #c92a2a;
+  --chart-3: #9c4a08;
+  --chart-4: #fab868;
+  --chart-5: #1f1d1b;
   --sidebar: #ffffff;
-  --sidebar-foreground: #12231a;
-  --sidebar-primary: #236a49;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e3efe6;
-  --sidebar-accent-foreground: #184530;
-  --sidebar-border: #dbe5d9;
-  --sidebar-ring: #4b9a72;
+  --sidebar-foreground: #1f1d1b;
+  --sidebar-primary: #f28c28;
+  --sidebar-primary-foreground: #1f1d1b;
+  --sidebar-accent: #ffebcb;
+  --sidebar-accent-foreground: #1f1d1b;
+  --sidebar-border: rgb(31 29 27 / 14%);
+  --sidebar-ring: #f28c28;
 }
 
 .dark {
-  --background: #0c1510;
-  --foreground: #eaf1ea;
-  --card: #131f18;
-  --card-foreground: #eaf1ea;
-  --popover: #131f18;
-  --popover-foreground: #eaf1ea;
-  --primary: #4b9a72;
-  --primary-foreground: #08150e;
-  --secondary: #1b2a21;
-  --secondary-foreground: #eaf1ea;
-  --muted: #1b2a21;
-  --muted-foreground: #98ab9f;
-  --accent: #1b2a21;
-  --accent-foreground: #eaf1ea;
+  --ink: #fff8eb;
+  --pop: rgb(242 140 40 / 0.55);
+  --background: #181513;
+  --foreground: #fff8eb;
+  --card: #231f1c;
+  --card-foreground: #fff8eb;
+  --popover: #231f1c;
+  --popover-foreground: #fff8eb;
+  --primary: #f28c28;
+  --primary-foreground: #1f1d1b;
+  --secondary: #2e2823;
+  --secondary-foreground: #fff8eb;
+  --muted: #2e2823;
+  --muted-foreground: #b9ada0;
+  --accent: #2e2823;
+  --accent-foreground: #fff8eb;
   --destructive: #ef6a62;
-  --border: rgb(255 255 255 / 10%);
-  --input: rgb(255 255 255 / 14%);
-  --ring: #4b9a72;
-  --chart-1: #4b9a72;
-  --chart-2: #f5c443;
-  --chart-3: #ef6a62;
-  --chart-4: #7dba96;
-  --chart-5: #f8d77a;
-  --sidebar: #131f18;
-  --sidebar-foreground: #eaf1ea;
-  --sidebar-primary: #4b9a72;
-  --sidebar-primary-foreground: #08150e;
-  --sidebar-accent: #1b2a21;
-  --sidebar-accent-foreground: #eaf1ea;
-  --sidebar-border: rgb(255 255 255 / 10%);
-  --sidebar-ring: #4b9a72;
+  --border: rgb(255 248 235 / 14%);
+  --input: rgb(255 248 235 / 18%);
+  --ring: #f28c28;
+  --chart-1: #f6a043;
+  --chart-2: #ef6a62;
+  --chart-3: #fab868;
+  --chart-4: #fdd29b;
+  --chart-5: #fff8eb;
+  --sidebar: #231f1c;
+  --sidebar-foreground: #fff8eb;
+  --sidebar-primary: #f28c28;
+  --sidebar-primary-foreground: #1f1d1b;
+  --sidebar-accent: #2e2823;
+  --sidebar-accent-foreground: #fff8eb;
+  --sidebar-border: rgb(255 248 235 / 14%);
+  --sidebar-ring: #f28c28;
 }
 
 @layer base {
@@ -184,4 +192,37 @@
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Kartu dan tombol bergaya cetak: garis tegas 1.5px + bayangan datar bergeser */
+@utility pop-card {
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 0 var(--pop);
+}
+@utility pop-btn {
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px 0 0 var(--pop);
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out,
+    background-color 0.12s;
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--pop);
+  }
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--pop);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none !important;
+  }
 }

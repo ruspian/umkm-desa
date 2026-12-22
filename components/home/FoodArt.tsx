@@ -4,21 +4,22 @@ import type { ReactNode } from "react";
 // selama belum ada cukup foto produk asli dari penjual. Semua berukuran
 // 200x200, warna dari palet merek.
 
-const LEAF = "#2f7f58";
-const LEAF_LIGHT = "#5fae82";
-const LEAF_DARK = "#184530";
-const KUNYIT = "#f2b01e";
-const KUNYIT_DARK = "#d99509";
-const CABAI = "#d6342c";
+const LEAF = "#4f9a5f";
+const LEAF_LIGHT = "#86c48f";
+const LEAF_DARK = "#2c6b3a";
+const KUNYIT = "#f7b733";
+const KUNYIT_DARK = "#e08a1a";
+const CABAI = "#d93a2b";
 const PAPER = "#f8f2e4";
-const BROWN = "#6b3f22";
+const BROWN = "#7a4a28";
+const INK = "#1f1d1b";
 
 const Tumpeng = () => (
   <>
     <ellipse cx="100" cy="162" rx="86" ry="20" fill={LEAF} />
     <ellipse cx="100" cy="159" rx="72" ry="14" fill={LEAF_LIGHT} />
     <path d="M100 36 L148 152 Q100 170 52 152 Z" fill={KUNYIT} />
-    <path d="M100 36 L148 152 Q130 160 116 163 Z" fill={KUNYIT_DARK} opacity="0.55" />
+    <path stroke="none" d="M100 36 L148 152 Q130 160 116 163 Z" fill={KUNYIT_DARK} opacity="0.55" />
     {[
       [92, 80],
       [106, 96],
@@ -35,6 +36,7 @@ const Tumpeng = () => (
         rx="3.2"
         ry="1.8"
         fill="#fbe39a"
+        stroke="none"
         transform={`rotate(${i * 37} ${x} ${y})`}
       />
     ))}
@@ -53,9 +55,9 @@ const Tumpeng = () => (
 
 const Sambal = () => (
   <>
-    <ellipse cx="100" cy="170" rx="70" ry="9" fill="#000" opacity="0.1" />
+    <ellipse stroke="none" cx="100" cy="170" rx="70" ry="9" fill="#000" opacity="0.1" />
     <path d="M30 108 Q34 164 100 170 Q166 164 170 108 Z" fill="#a39d90" />
-    <path d="M30 108 Q34 140 60 156 Q40 140 40 108 Z" fill="#8a8478" opacity="0.6" />
+    <path stroke="none" d="M30 108 Q34 140 60 156 Q40 140 40 108 Z" fill="#8a8478" opacity="0.6" />
     <ellipse cx="100" cy="108" rx="72" ry="23" fill="#c9c3b5" />
     <ellipse cx="100" cy="109" rx="60" ry="16" fill={CABAI} />
     {[
@@ -66,11 +68,11 @@ const Sambal = () => (
       [86, 114],
       [128, 112],
     ].map(([x, y], i) => (
-      <circle key={i} cx={x} cy={y} r="2.2" fill="#ef6a4a" />
+      <circle key={i} cx={x} cy={y} r="2.2" fill="#ef6a4a" stroke="none" />
     ))}
     <g transform="rotate(-32 140 70)">
       <rect x="128" y="22" width="22" height="92" rx="11" fill={BROWN} />
-      <rect x="128" y="22" width="9" height="92" rx="4.5" fill="#8a5632" opacity="0.7" />
+      <rect stroke="none" x="128" y="22" width="9" height="92" rx="4.5" fill="#8a5632" opacity="0.7" />
     </g>
     <path d="M18 138 q-8 -34 14 -52 q-2 24 8 40 q-10 18 -22 12 Z" fill={CABAI} />
     <path d="M32 86 q4 -8 10 -8" stroke={LEAF} strokeWidth="4" strokeLinecap="round" fill="none" />
@@ -81,7 +83,7 @@ const Sambal = () => (
 
 const Kopi = () => (
   <>
-    <ellipse cx="100" cy="158" rx="76" ry="15" fill="#000" opacity="0.1" />
+    <ellipse stroke="none" cx="100" cy="158" rx="76" ry="15" fill="#000" opacity="0.1" />
     <ellipse cx="100" cy="150" rx="72" ry="14" fill={PAPER} />
     <ellipse cx="100" cy="148" rx="52" ry="9" fill="#e9dfc7" />
     <path
@@ -92,10 +94,10 @@ const Kopi = () => (
       strokeLinecap="round"
     />
     <path d="M52 88 H148 V112 Q148 150 100 150 Q52 150 52 112 Z" fill="#fff" />
-    <path d="M52 88 H72 V120 Q72 144 88 148 Q52 146 52 112 Z" fill="#e9dfc7" opacity="0.7" />
+    <path stroke="none" d="M52 88 H72 V120 Q72 144 88 148 Q52 146 52 112 Z" fill="#e9dfc7" opacity="0.7" />
     <ellipse cx="100" cy="88" rx="48" ry="11" fill="#fff" />
     <ellipse cx="100" cy="89" rx="42" ry="8" fill={BROWN} />
-    <ellipse cx="88" cy="87" rx="12" ry="3" fill="#9a6538" opacity="0.8" />
+    <ellipse stroke="none" cx="88" cy="87" rx="12" ry="3" fill="#9a6538" opacity="0.8" />
     <rect x="52" y="112" width="96" height="6" fill={KUNYIT} />
     {[0, 1, 2].map((i) => (
       <path
@@ -113,13 +115,13 @@ const Kopi = () => (
 
 const Keripik = () => (
   <>
-    <ellipse cx="100" cy="172" rx="62" ry="8" fill="#000" opacity="0.1" />
+    <ellipse stroke="none" cx="100" cy="172" rx="62" ry="8" fill="#000" opacity="0.1" />
     <path d="M52 92 L148 92 L140 170 Q100 178 60 170 Z" fill="#c8a06a" />
-    <path d="M52 92 L70 92 L66 172 L60 170 Z" fill="#b08550" opacity="0.7" />
+    <path stroke="none" d="M52 92 L70 92 L66 172 L60 170 Z" fill="#b08550" opacity="0.7" />
     <rect x="50" y="86" width="100" height="10" rx="3" fill="#b08550" />
     <path d="M56 118 H144 L141 150 H59 Z" fill={LEAF_DARK} />
     <path d="M100 124 q-10 6 -2 14 q10 4 14 -6 q-4 -8 -12 -8 Z" fill={KUNYIT} />
-    <rect x="64" y="141" width="72" height="4" rx="2" fill="#fff" opacity="0.7" />
+    <rect stroke="none" x="64" y="141" width="72" height="4" rx="2" fill="#fff" opacity="0.7" />
     {[
       [64, 76, 22],
       [92, 66, 25],
@@ -146,7 +148,7 @@ const Keripik = () => (
 
 const Tempe = () => (
   <>
-    <ellipse cx="100" cy="166" rx="80" ry="10" fill="#000" opacity="0.1" />
+    <ellipse stroke="none" cx="100" cy="166" rx="80" ry="10" fill="#000" opacity="0.1" />
     <rect x="22" y="70" width="118" height="84" rx="14" fill={LEAF} />
     <rect x="22" y="70" width="118" height="26" rx="14" fill={LEAF_LIGHT} />
     <path d="M60 70 V154 M96 70 V154" stroke={LEAF_DARK} strokeWidth="2" opacity="0.5" />
@@ -162,6 +164,7 @@ const Tempe = () => (
           cy={88 + Math.floor(i / 4) * 12}
           r="2.6"
           fill="#fffaf0"
+          stroke="none"
         />
       ))}
     </g>
@@ -170,12 +173,12 @@ const Tempe = () => (
 
 const Jamu = () => (
   <>
-    <ellipse cx="100" cy="172" rx="58" ry="8" fill="#000" opacity="0.1" />
+    <ellipse stroke="none" cx="100" cy="172" rx="58" ry="8" fill="#000" opacity="0.1" />
     <rect x="86" y="22" width="28" height="22" rx="5" fill={BROWN} />
     <path d="M90 44 H110 V62 Q132 72 132 98 V160 Q132 172 120 172 H80 Q68 172 68 160 V98 Q68 72 90 62 Z" fill="#fff" opacity="0.92" />
     <path d="M70 108 H130 V160 Q130 170 120 170 H80 Q70 170 70 160 Z" fill={KUNYIT} />
     <path d="M70 108 H130" stroke={KUNYIT_DARK} strokeWidth="3" />
-    <path d="M74 108 H92 V168 H80 Q72 168 72 160 Z" fill="#fff" opacity="0.28" />
+    <path stroke="none" d="M74 108 H92 V168 H80 Q72 168 72 160 Z" fill="#fff" opacity="0.28" />
     <rect x="76" y="120" width="48" height="34" rx="6" fill={PAPER} />
     <path d="M100 148 q-14 -4 -10 -18 q14 -2 20 8 q-2 10 -10 10 Z" fill={LEAF} />
     <path d="M100 148 V134" stroke={PAPER} strokeWidth="1.5" strokeLinecap="round" />
@@ -220,7 +223,14 @@ export const FoodArt = ({
       aria-hidden="true"
       focusable="false"
     >
-      <Art />
+      <g
+        stroke={INK}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        <Art />
+      </g>
     </svg>
   );
 };

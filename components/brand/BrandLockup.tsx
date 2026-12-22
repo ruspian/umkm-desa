@@ -8,22 +8,16 @@ export const BrandLockup = ({
   tone = "light",
   markSize = 36,
 }: {
-  // "light": untuk latar terang, "dark": untuk latar gelap/hijau
+  // "light": untuk latar terang, "dark": untuk latar arang
   tone?: "light" | "dark";
   markSize?: number;
 }) => (
-  <span className="inline-flex items-center gap-2.5">
-    <BrandMark
-      size={markSize}
-      badge={tone === "dark" ? "#f2b01e" : "#1d553b"}
-      pin={tone === "dark" ? "#143626" : "#f2b01e"}
-    />
+  <span className="inline-flex items-center gap-2">
+    <BrandMark size={markSize} />
     <span
-      className={`font-display text-[1.45rem] leading-none font-extrabold tracking-tight ${tone === "dark" ? "text-white" : "text-brand-900 dark:text-white"}`}
+      className={`font-display text-[1.4rem] leading-none font-extrabold tracking-tight ${tone === "dark" ? "text-cream" : "text-foreground"}`}
     >
-      <SiteLogo
-        accentClass={tone === "dark" ? "text-kunyit-400" : "text-brand-500 dark:text-kunyit-400"}
-      />
+      <SiteLogo accentClass="text-brand-600 dark:text-brand-400" />
     </span>
   </span>
 );

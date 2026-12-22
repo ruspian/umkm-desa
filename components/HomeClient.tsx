@@ -1,9 +1,12 @@
 "use client";
 
-import { MessageCircle, SearchX, ShieldCheck, Store } from "lucide-react";
+import { SearchX } from "lucide-react";
 import KategoriFilter from "@/components/KategoriFilter";
 import Hero, { FALLBACK_ITEMS, type HeroItem } from "@/components/home/Hero";
 import { ProductCard } from "@/components/home/ProductCard";
+import { CategoryMarquee } from "@/components/home/CategoryMarquee";
+import { KisahToko, type KisahTokoData } from "@/components/home/KisahToko";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { HomeProductType } from "@/types/product";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -21,6 +24,7 @@ type HomeTypeProps = {
   currentPage: number;
   totalPages: number;
   user: NavbarUser | null;
+  kisahToko: KisahTokoData | null;
 };
 
 const HomeClient = ({
@@ -29,6 +33,7 @@ const HomeClient = ({
   totalPages,
   currentPage,
   user,
+  kisahToko,
 }: HomeTypeProps) => {
   const { siteName, adminWa, isOpenSellerRegistration } = useSite();
   const [isBecomingSeller, setIsBecomingSeller] = useState(false);
@@ -102,111 +107,128 @@ const HomeClient = ({
         ? "Buka dashboard"
         : "Daftar jadi penjual";
 
-  const valueProps = [
-    {
-      icon: ShieldCheck,
-      title: "Penjual diverifikasi",
-      desc: "Admin memeriksa setiap toko sebelum produknya tampil di sini.",
-    },
-    {
-      icon: Store,
-      title: "Beli dari pembuatnya",
-      desc: "Tanpa perantara, jadi harga lebih bersahabat untuk kamu dan untung lebih utuh untuk penjual.",
-    },
-    {
-      icon: MessageCircle,
-      title: "Pesan lewat WhatsApp",
-      desc: "Isi keranjang, kirim pesanan, lalu sepakati pembayaran langsung dengan penjual.",
-    },
-  ];
+  const showLanding = !isSearching && !isFiltering;
+  // Bento butuh lima produk; kurang dari itu, tampil sebagai kisi biasa
+  const bento = featuredProducts.length >= 5;
 
   return (
     <main className="w-full">
-      {!isSearching && !isFiltering && (
-        <Hero
-          items={heroItems}
-          sellerLabel={sellerLabel}
-          sellerBusy={isBecomingSeller}
-          onSellerClick={handleDaftarPenjual}
-        />
+      {showLanding && (
+        <>
+          <Hero
+            items={heroItems}
+            sellerLabel={sellerLabel}
+            sellerBusy={isBecomingSeller}
+            onSellerClick={handleDaftarPenjual}
+          />
+          <CategoryMarquee />
+        </>
       )}
 
-      <section id="produk" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-10">
-        <KategoriFilter />
-      </section>
-
-      {!isSearching && !isFiltering && featuredProducts.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-10">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold sm:text-3xl">Baru masuk</h2>
-              <p className="mt-1 text-muted-foreground">
-                Produk terbaru dari penjual yang sudah diverifikasi.
+      <div id="produk" className="scroll-mt-20">
+        {showLanding && featuredProducts.length > 0 && (
+          <section className="mx-auto max-w-7xl px-4 pt-14">
+            <div className="mb-7 max-w-xl">
+              <h2 className="text-3xl font-extrabold sm:text-4xl">
+                Etalase pilihan
+              </h2>
+              <p className="mt-2 text-muted-foreground">
+                Produk terbaru dari penjual yang sudah diverifikasi admin.
               </p>
             </div>
+            {bento ? (
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:grid-rows-2 lg:gap-5">
+                <div className="col-span-2 lg:row-span-2">
+                  <ProductCard product={featuredProducts[0]} large isNew />
+                </div>
+                {featuredProducts.slice(1, 5).map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-5">
+                {featuredProducts.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        <section className="mx-auto max-w-7xl px-4 pt-14 pb-16">
+          <div className="mb-5 flex flex-col gap-1">
+            <h2 className="text-3xl font-extrabold sm:text-4xl">
+              {isSearching ? `Hasil pencarian "${searchQuery}"` : "Semua produk"}
+            </h2>
+            <p className="text-muted-foreground">
+              {isFiltering
+                ? `Kategori ${currentCategory}`
+                : "Cari yang kamu butuhkan, dari makanan sampai kerajinan."}
+            </p>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-            {featuredProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+
+          <div className="mb-7">
+            <KategoriFilter />
+          </div>
+
+          {allProducts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6 lg:gap-5">
+              {allProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <div className="pop-card flex flex-col items-center justify-center rounded-3xl bg-card px-6 py-16 text-center">
+              <SearchX size={40} className="mb-4 text-muted-foreground" />
+              <p className="text-lg font-bold">Produk tidak ditemukan</p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                Coba kata kunci lain, atau tampilkan semua produk.
+              </p>
+              <Link
+                href="/"
+                className="pop-btn mt-5 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-ink-fixed"
+              >
+                Tampilkan semua produk
+              </Link>
+            </div>
+          )}
+
+          <ProductPagination totalPages={totalPages} currentPage={currentPage} />
+        </section>
+      </div>
+
+      {showLanding && kisahToko && <KisahToko toko={kisahToko} />}
+
+      {showLanding && (
+        <section id="gabung" className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-16">
+          <div className="pop-card relative overflow-hidden rounded-3xl bg-ink-fixed text-cream">
+            <div className="grid items-center gap-8 p-7 sm:p-12 md:grid-cols-[1fr_auto]">
+              <div className="max-w-xl">
+                <h2 className="text-3xl font-extrabold text-balance sm:text-4xl">
+                  Usaha di rumah, pembelinya di mana-mana.
+                </h2>
+                <p className="mt-4 text-lg leading-relaxed text-cream/75">
+                  Buka toko di sini. Admin memeriksa tokomu, lalu produkmu
+                  tampil di etalase dan pembeli memesan lewat WhatsApp.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleDaftarPenjual}
+                  disabled={isBecomingSeller}
+                  className="pop-btn mt-7 rounded-full border-cream bg-brand-500 px-6 py-3 font-bold text-ink-fixed disabled:opacity-60"
+                  style={{ boxShadow: "3px 3px 0 0 #fff8eb" }}
+                >
+                  {sellerLabel}
+                </button>
+              </div>
+              <BrandMark
+                size={190}
+                className="hidden -rotate-3 md:block"
+              />
+            </div>
           </div>
         </section>
       )}
-
-      <section className="mx-auto max-w-7xl px-4 py-14">
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold sm:text-3xl">
-            {isSearching ? `Hasil pencarian "${searchQuery}"` : "Semua produk"}
-          </h2>
-          <p className="mt-1 text-muted-foreground">
-            {isFiltering
-              ? `Kategori ${currentCategory}`
-              : "Temukan apa yang kamu cari dari desa kami."}
-          </p>
-        </div>
-
-        {allProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:grid-cols-6">
-            {allProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card px-6 py-16 text-center">
-            <SearchX size={40} className="mb-4 text-muted-foreground" />
-            <p className="font-semibold">Produk tidak ditemukan</p>
-            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-              Coba kata kunci lain, atau tampilkan semua produk.
-            </p>
-            <Link
-              href="/"
-              className="mt-5 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
-            >
-              Tampilkan semua produk
-            </Link>
-          </div>
-        )}
-
-        <ProductPagination totalPages={totalPages} currentPage={currentPage} />
-      </section>
-
-      <section className="border-t border-border bg-brand-50/60 dark:bg-brand-950/40">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 md:grid-cols-3">
-          {valueProps.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-kunyit-100 text-brand-800">
-                <Icon size={20} aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-lg font-bold">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  {desc}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
     </main>
   );
 };
