@@ -19,6 +19,7 @@ export const ProductCard = ({ product: p, large, isNew }: ProductCardProps) => {
 
   return (
     <Link
+      data-reveal
       href={`/product/${p.slug}`}
       className={`pop-card group flex h-full flex-col overflow-hidden rounded-2xl bg-card transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--pop)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink`}
     >

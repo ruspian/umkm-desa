@@ -21,8 +21,8 @@ export default async function MaintenancePage() {
         </div>
 
         <div className="space-y-4">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tighter text-gray-900">
-            Web Sedang <span className="text-brand-600">Maintenance!</span>
+          <h1 data-reveal className="font-display text-4xl md:text-5xl font-bold text-gray-900">
+            Web Sedang Maintenance!
           </h1>
           <p className="text-gray-500 font-medium leading-relaxed">
             Sabar ya, kami sedang melakukan pemeliharaan sistem.
@@ -31,7 +31,7 @@ export default async function MaintenancePage() {
 
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-full border border-gray-200">
           <div className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
-          <span className="text-xs font-bold text-gray-600 uppercase tracking-widest">
+          <span className="text-xs font-bold text-gray-600">
             Maintenance Sedang Berjalan
           </span>
         </div>

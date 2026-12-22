@@ -1,7 +1,8 @@
 import { PenjualDashboardProps } from "@/types/penjual.dashboard";
-import { AlertTriangle, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Lightbulb, PackageCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import AnimatedNumber from "@/components/motion/AnimatedNumber";
 
 const PenjualDashboardClient = ({
   stats,
@@ -10,139 +11,134 @@ const PenjualDashboardClient = ({
   lastUpdate,
 }: PenjualDashboardProps) => {
   return (
-    <div className="p-4 md:p-10 space-y-10 max-w-400 mx-auto animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div className="space-y-8">
+      <div
+        data-reveal
+        className="flex flex-col justify-between gap-3 md:flex-row md:items-end"
+      >
         <div>
-          <h1 className="text-4xl font-bold tracking-tight">
-            Statistik <span className="text-brand-600">Dagangan</span>
+          <h1 className="font-display text-4xl font-extrabold">
+            Statistik dagangan
           </h1>
-          <p className="text-gray-500 font-medium mt-1">
-            Pantau performa produk UMKM kamu secara real-time.
+          <p className="mt-1 font-medium text-muted-foreground">
+            Pantau produk tokomu dari sini.
           </p>
         </div>
-        <div className="px-6 py-3 rounded-2xl border border-brand-500 shadow-sm">
-          <p className="text-[10px] font-bold text-brand-500 uppercase tracking-widest">
-            Update Terakhir
-          </p>
-          <p className="text-sm font-bold">{lastUpdate}</p>
-        </div>
+        <p className="text-sm font-medium text-muted-foreground">
+          Diperbarui {lastUpdate}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {stats.map((stat, i) => (
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {stats.map((stat) => (
           <div
-            key={i}
-            className="group p-8 rounded-3xl border border-gray-800  hover:border-brand-500 transition-all duration-300 shadow-sm relative overflow-hidden"
+            key={stat.label}
+            data-reveal
+            className="pop-card rounded-3xl bg-card p-6"
           >
             <div
-              className={`absolute top-0 right-0 w-24 h-24 ${stat.color} opacity-30 rounded-bl-full -mr-8 -mt-8`}
-            />
-
-            <div className="relative">
-              <div className="w-12 h-12 rounded-2xl border hover:border-brand-500 shadow-inner flex items-center justify-center mb-6">
-                {stat.icon}
-              </div>
-              <p className="text-gray-400 font-bold text-xs uppercase tracking-widest">
-                {stat.label}
-              </p>
-              <div className="flex items-end justify-between mt-2">
-                <h2 className="text-4xl font-bold">{stat.value}</h2>
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
-                  {stat.change}
-                </span>
-              </div>
+              className={`flex size-12 items-center justify-center rounded-2xl ${stat.color}`}
+            >
+              {stat.icon}
+            </div>
+            <p className="mt-6 font-semibold text-muted-foreground">
+              {stat.label}
+            </p>
+            <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
+              <AnimatedNumber
+                value={Number(stat.value)}
+                className="font-display text-5xl font-extrabold"
+              />
+              <span className="rounded-full bg-crust px-3 py-1 text-xs font-bold text-foreground/70">
+                {stat.change}
+              </span>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 rounded-3xl p-8 border border-gray-100 shadow-sm">
-          <div className="flex items-center justify-between mb-8">
-            <h3 className="text-xl font-bold flex items-center gap-2">
-              <AlertTriangle className="text-red-500" size={24} />
-              <span className="text-red-500">Stok Hampir Habis</span>
-            </h3>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section
+          data-reveal
+          className="pop-card rounded-3xl bg-card p-6 md:p-8 lg:col-span-2"
+        >
+          <div className="mb-5 flex items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-2xl font-extrabold">
+                Stok hampir habis
+              </h2>
+              <p className="text-sm font-medium text-muted-foreground">
+                Produk dengan stok di bawah 5.
+              </p>
+            </div>
             <Link
               href="/toko/produk-saya"
-              className="text-xs font-bold text-brand-600 hover:underline"
+              className="text-sm font-bold text-brand-700 hover:underline"
             >
-              Lihat Semua
+              Semua produk
             </Link>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-separate border-spacing-y-3">
-              <thead>
-                <tr className="text-[10px] font-bold uppercase tracking-widest px-4">
-                  <th className="pb-2 pl-4">Produk</th>
-                  <th className="pb-2 text-center">Sisa Stok</th>
-                  <th className="pb-2 text-right pr-4">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lowStockList.length > 0 ? (
-                  lowStockList.map((product) => (
-                    <tr
-                      key={product.id}
-                      className="group bg-gray-50/50 hover:bg-gray-50 transition-colors"
-                    >
-                      <td className="py-4 pl-4 rounded-l-2xl border-y border-l border-gray-100">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 relative rounded-lg overflow-hidden border border-gray-200">
-                            <Image
-                              src={product.images}
-                              alt={product.name}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                          <span className="font-bold text-sm text-gray-900 line-clamp-1">
-                            {product.name}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-4 text-center border-y border-gray-100">
-                        <span
-                          className={`px-3 py-1 rounded-full text-xs font-bold ${ product.stock <= 2 ?"bg-red-100 text-red-600"
-                              : "bg-brand-100 text-brand-600"
-                          }`}
-                        >
-                          {product.stock} Unit
-                        </span>
-                      </td>
-                      <td className="py-4 text-right pr-4 rounded-r-2xl border-y border-r border-gray-100">
-                        <Link
-                          href={`/toko/produk-saya/edit/${product.slug}`}
-                          className="inline-flex items-center justify-center w-8 h-8 bg-white rounded-lg text-gray-400 hover:text-brand-600 shadow-sm border border-gray-100 transition-all"
-                        >
-                          <ArrowUpRight size={16} />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={3}
-                      className="py-10 text-center text-gray-400 font-medium italic"
-                    >
-                      Alhamdulillah, stok semua aman!
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          {lowStockList.length > 0 ? (
+            <ul className="divide-y divide-ink/10">
+              {lowStockList.map((product) => (
+                <li
+                  key={product.id}
+                  data-reveal
+                  className="flex items-center gap-4 py-3 first:pt-0 last:pb-0"
+                >
+                  <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border-[1.5px] border-ink">
+                    <Image
+                      src={product.images}
+                      alt={product.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <span className="line-clamp-1 flex-1 font-bold">
+                    {product.name}
+                  </span>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                      product.stock <= 2
+                        ? "bg-cabai-100 text-cabai-600"
+                        : "bg-brand-100 text-brand-700"
+                    }`}
+                  >
+                    Sisa {product.stock}
+                  </span>
+                  <Link
+                    href={`/toko/produk-saya/edit/${product.slug}`}
+                    aria-label={`Ubah ${product.name}`}
+                    className="flex size-9 items-center justify-center rounded-xl border-[1.5px] border-ink bg-card transition-colors hover:bg-brand-100"
+                  >
+                    <ArrowUpRight size={16} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-ink/30 py-12 text-center">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                <PackageCheck size={26} />
+              </div>
+              <p className="font-bold">Stok semua produk aman</p>
+            </div>
+          )}
+        </section>
 
-        <div className="bg-gray-900 rounded-3xl p-8 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-40 h-40 bg-brand-600 opacity-20 rounded-full -mr-20 -mt-20" />
-          <h3 className="text-2xl font-bold leading-tight mb-4">
-            Tips Jualan <br /> Pekan Ini
-          </h3>
-          <p className="text-gray-400 text-sm leading-relaxed mb-8">{tip}</p>
-        </div>
+        <aside
+          data-reveal
+          className="pop-card rounded-3xl bg-brand-100 p-6 md:p-8"
+        >
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-brand-500 text-ink-fixed">
+            <Lightbulb size={22} />
+          </div>
+          <h2 className="mt-5 font-display text-2xl font-extrabold">
+            Tips jualan
+          </h2>
+          <p className="mt-3 leading-relaxed text-foreground/80">{tip}</p>
+        </aside>
       </div>
     </div>
   );

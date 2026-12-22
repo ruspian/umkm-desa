@@ -29,7 +29,7 @@ Aturan:
 
 - Hindari gradien ungu/biru neon, efek glassmorphism berlebihan, atau glowing blob di latar belakang.
 - Hindari tata letak 3 kartu simetris dengan ikon di dalam lingkaran yang berulang di setiap section. Gunakan ritme grid asimetris, bento layout proporsional, atau tata letak editorial.
-- Hindari copywriting klise seperti "Revolusi Digital" atau "Solusi Terpadu Masa Depan". Gunakan bahasa Indonesia yang membumi dan hangat khas UMKM lokal (contoh: "Dari dapur desa, langsung ke meja makan").
+- Hindari copywriting klise seperti "Revolusi Digital" atau "Solusi Terpadu Masa Depan". Gunakan bahasa Indonesia yang membumi dan hangat khas UMKM lokal (contoh: "Dari tangan pembuatnya, langsung ke tanganmu").
 - Gunakan ruang kosong (whitespace) yang lega agar foto produk dan elemen makanan menjadi pusat perhatian.
 - Terapkan garis tepi tipis yang tegas (editorial border) dan bayangan datar yang solid (offset shadow halus), bukan bayangan kabur (soft drop shadow) yang berlapis.
 
@@ -91,7 +91,7 @@ Gunakan `IntersectionObserver` untuk memicu animasi kemunculan berurutan (stagge
 1. **Navbar ringkas:** logo AsliSini di kiri, navigasi bersih di tengah (Jelajah Produk, Mitra UMKM), pencarian dan tombol Masuk di kanan. Di HP, dua tautan itu pindah ke baris sendiri di bawah logo.
 2. **Hero section:** judul kuat di kiri + deskripsi singkat + dua tombol. Di kanan (layar lebar saja), animasi HP yang memperagakan pemesanan lewat AsliSini.
 3. **Etalase produk pilihan (asymmetric / bento grid):** produk unggulan lengkap dengan nama penjual/desa, harga, dan indikator kesegaran.
-4. **Kisah di balik dapur desa:** split layout menampilkan pelaku UMKM asli dengan kutipan singkat yang autentik.
+4. **Kisah di balik toko:** split layout menampilkan pelaku UMKM asli dengan kutipan singkat yang autentik.
 5. **Footer bersih:** informasi kontak, tautan cepat, dan ajakan bergabung bagi pelaku UMKM desa.
 
 Halaman lain:
@@ -155,7 +155,7 @@ Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai 
 | Katalog | `app/(public)/produk/page.tsx` |
 | Papan peringkat | `app/(public)/mitra/page.tsx`, tampilan di `components/home/MitraBoard.tsx` |
 | Etalase bento | `components/HomeClient.tsx` + `components/home/ProductCard.tsx` |
-| Kisah di balik dapur desa | `components/home/KisahToko.tsx` |
+| Kisah di balik toko | `components/home/KisahToko.tsx` |
 | Ajakan bergabung | bagian `#gabung` di `components/HomeClient.tsx` |
 | Footer | `components/Footer.tsx` |
 
@@ -165,7 +165,16 @@ Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai 
 - **Tanpa marquee dan tanpa galeri geser:** keduanya sempat dibuat, lalu dihapus karena terasa ramai dan tidak menambah informasi.
 - **Tanpa mode gelap:** palet krem, garis arang, dan bayangan datar dirancang untuk latar terang. Satu tema berarti satu tampilan yang diuji.
 - **Pesan WhatsApp:** hanya salam, nama barang, dan jumlah (contoh: `Assalamualaikum, saya mau pesan:` lalu `- Keripik Pisang x2`). Dibuat oleh `buildOrderMessage` di `lib/wa.ts`.
-- **Kisah di balik dapur desa:** belum ada foto pelaku UMKM dan kutipan resmi, jadi bagian ini menampilkan satu toko terverifikasi sungguhan (logo dan deskripsi yang ditulis penjualnya sendiri). Tidak ada kutipan karangan. Kalau belum ada toko yang memenuhi syarat, bagian ini tidak tampil.
+- **Kisah di balik toko:** belum ada foto pelaku UMKM dan kutipan resmi, jadi bagian ini menampilkan satu toko terverifikasi sungguhan (logo dan deskripsi yang ditulis penjualnya sendiri). Tidak ada kutipan karangan. Kalau belum ada toko yang memenuhi syarat, bagian ini tidak tampil.
 - **Indikator kesegaran:** belum ada data tanggal panen atau produksi di database. Sementara dipakai label "Baru masuk" pada produk terbaru. Kalau kolom itu ditambahkan, ganti label di `ProductCard`.
 - **Scroll reveal (bagian 5C):** belum diterapkan. Etalase dibiarkan statis supaya hanya hero yang punya satu adegan animasi utama.
 - **Kolom pencarian:** tetap ada, dibuka lewat ikon kaca pembesar di navbar.
+
+## Sistem animasi (seluruh situs)
+
+- `components/motion/RevealObserver.tsx` dipasang sekali di `app/layout.tsx`. Elemen apa pun yang diberi atribut `data-reveal` tersembunyi lewat CSS lalu naik dan muncul saat masuk layar; elemen yang muncul bersamaan masuk berurutan (jeda 70 ms). Varian: `data-reveal="up"` (bawaan), `"fade"`, `"left"`, `"pop"` (membesar dengan pegas). Kalau JavaScript gagal, aturan cadangan CSS memunculkannya setelah 4 detik.
+- `app/template.tsx` memudarkan isi halaman setiap pindah halaman.
+- `components/motion/AnimatedNumber.tsx` menghitung angka naik (statistik admin dan toko, total keranjang).
+- Bilah samping panel (`components/PanelSidebar.tsx`) memakai `animate-slide-in`; keranjang memakai `animate-bump` saat jumlah berubah dan baris menghilang sebelum dihapus; halaman 404 dan 403 (`components/ErrorScene.tsx`) memakai pegas anime.js.
+- Semua animasi mati otomatis untuk pengguna dengan `prefers-reduced-motion`.
+- Admin dan panel penjual memakai gaya yang sama dengan etalase: kartu `pop-card`, tombol `pop-btn`, judul `font-display`, label kalimat biasa (tanpa huruf kapital semua dan tanpa kata beraksen warna).

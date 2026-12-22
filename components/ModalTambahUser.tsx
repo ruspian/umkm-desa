@@ -64,8 +64,8 @@ export default function ModaltambahUser() {
           <div className="bg-white w-full max-w-lg rounded-3xl p-8 shadow-2xl relative overflow-hidden">
             <div className="flex justify-between items-center mb-8">
               <div>
-                <h2 className="text-2xl font-bold">
-                  Tambah <span className="text-brand-600">User</span>
+                <h2 className="font-display text-2xl font-bold">
+                  Tambah User
                 </h2>
                 <p className="text-gray-400 text-sm font-medium">
                   Daftarkan pengguna baru ke sistem.
@@ -81,7 +81,7 @@ export default function ModaltambahUser() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 ml-2">
+                <label className="text-xs font-bold text-gray-400 ml-2">
                   Nama Lengkap
                 </label>
                 <div className="relative">
@@ -100,7 +100,7 @@ export default function ModaltambahUser() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 ml-2">
+                <label className="text-xs font-bold text-gray-400 ml-2">
                   Email Address
                 </label>
                 <div className="relative">
@@ -119,7 +119,7 @@ export default function ModaltambahUser() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 ml-2">
+                <label className="text-xs font-bold text-gray-400 ml-2">
                   Akses Role
                 </label>
                 <div className="relative">
@@ -140,10 +140,10 @@ export default function ModaltambahUser() {
               </div>
 
               <div className="p-4 bg-brand-50 rounded-2xl border border-brand-100">
-                <p className="text-[10px] font-bold text-brand-600 uppercase tracking-widest mb-1">
+                <p className="text-xs font-bold text-brand-600 mb-1">
                   Catatan
                 </p>
-                <p className="text-xs text-brand-700 font-medium italic">
+                <p className="text-xs text-brand-700 font-medium">
                   Password sementara dibuat otomatis dan ditampilkan{" "}
                   <span className="font-bold">sekali</span> setelah disimpan.
                   Minta pengguna menggantinya lewat menu Pengaturan.

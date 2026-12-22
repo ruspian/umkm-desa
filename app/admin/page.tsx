@@ -1,7 +1,8 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { Users, Package, ArrowUpRight, Activity, Store } from "lucide-react";
+import { Users, Package, ArrowUpRight, Store } from "lucide-react";
+import AnimatedNumber from "@/components/motion/AnimatedNumber";
 import Link from "next/link";
 import Image from "next/image";
 import { safeUserSelect } from "@/lib/prisma-select";
@@ -30,161 +31,146 @@ export default async function AdminDashboard() {
 
   const stats = [
     {
-      label: "Total Pengguna",
+      label: "Pengguna",
       value: totalUser,
-      icon: <Users className="text-blue-600" />,
-      color: "bg-blue-50",
-      detail: "Pengguna Terdaftar",
+      icon: <Users size={22} />,
+      tone: "bg-blue-100 text-blue-700",
+      detail: "terdaftar",
+      href: "/admin/users",
     },
     {
-      label: "Produk UMKM",
+      label: "Produk",
       value: totalProduk,
-      icon: <Package className="text-brand-600" />,
-      color: "bg-brand-50",
-      detail: "Aktif di Katalog",
+      icon: <Package size={22} />,
+      tone: "bg-brand-100 text-brand-700",
+      detail: "tampil di katalog",
+      href: "/admin/products",
     },
     {
-      label: "Total Toko",
+      label: "Toko",
       value: totalToko,
-      icon: <Store className="text-emerald-600" />,
-      color: "bg-emerald-50",
-      detail: "Toko terverifikasi",
+      icon: <Store size={22} />,
+      tone: "bg-emerald-100 text-emerald-700",
+      detail: "terverifikasi",
+      href: "/admin/toko",
     },
   ];
 
   return (
-    <div className="p-4 md:p-10 space-y-10 max-w-400 mx-auto">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
-            Ringkasan <span className="text-brand-600">Platform</span>
-          </h1>
-          <p className="text-gray-500 font-medium mt-1">
-            Halo, {session.user.name.split(" ")[0]}! Pantau ekosistem UMKM kamu
-            hari ini.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold">
-            {session.user.name.charAt(0).toUpperCase()}
-          </div>
-          <div className="pr-4 pl-2">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-tighter">
-              Status
-            </p>
-            <p className="text-sm font-bold text-gray-900">
-              {session.user.role}
-            </p>
-          </div>
-        </div>
+    <div className="mx-auto max-w-400 space-y-8">
+      <div data-reveal>
+        <h1 className="font-display text-4xl font-extrabold text-foreground">
+          Ringkasan
+        </h1>
+        <p className="mt-1 font-medium text-muted-foreground">
+          Halo, {session.user.name.split(" ")[0]}. Ini kondisi platform hari
+          ini.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {stats.map((stat, i) => (
-          <div
-            key={i}
-            className="group relative bg-white p-8 rounded-3xl border border-gray-100 hover:border-brand-200 transition-all duration-500 shadow-sm hover:shadow-2xl hover:-translate-y-2 overflow-hidden"
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {stats.map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            data-reveal
+            className="pop-card group rounded-3xl bg-card p-6 transition-transform duration-200 hover:-translate-y-1"
           >
-            <div
-              className={`absolute top-0 right-0 w-32 h-32 ${stat.color} opacity-20 rounded-bl-full -mr-10 -mt-10 group-hover:scale-110 transition-transform duration-500`}
-            />
-
-            <div className="relative">
-              <div className="w-14 h-14 rounded-2xl bg-white shadow-inner flex items-center justify-center mb-6">
+            <div className="flex items-center justify-between">
+              <div
+                className={`flex size-12 items-center justify-center rounded-2xl ${stat.tone}`}
+              >
                 {stat.icon}
               </div>
-              <p className="text-gray-500 font-bold text-sm uppercase tracking-widest">
-                {stat.label}
-              </p>
-              <div className="flex items-baseline gap-2 mt-2">
-                <h2 className="text-5xl font-bold text-gray-900">
-                  {stat.value}
-                </h2>
-                <span className="text-xs font-bold text-gray-400">
-                  {stat.detail}
-                </span>
-              </div>
+              <ArrowUpRight
+                size={20}
+                className="text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </div>
-
-            <div className="mt-8 flex items-center text-xs font-bold text-brand-600 cursor-pointer">
-              Lihat Detail <ArrowUpRight size={14} className="ml-1" />
+            <p className="mt-6 font-semibold text-muted-foreground">
+              {stat.label}
+            </p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <AnimatedNumber
+                value={stat.value}
+                className="font-display text-5xl font-extrabold text-foreground"
+              />
+              <span className="text-sm font-medium text-muted-foreground">
+                {stat.detail}
+              </span>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
-          <div className="flex items-center justify-between mb-8">
-            <h3 className="text-2xl font-bold flex items-center gap-3">
-              <Activity className="text-brand-600" /> Konfirmasi Toko
-            </h3>
-            <Link
-              href="/admin/toko"
-              className="text-sm font-bold text-gray-400 hover:text-brand-600 transition-colors"
-            >
-              Lihat Semua
-            </Link>
+      <section data-reveal className="pop-card rounded-3xl bg-card p-6 md:p-8">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl font-extrabold">
+              Menunggu verifikasi
+            </h2>
+            <p className="text-sm font-medium text-muted-foreground">
+              Toko baru yang belum tampil ke pembeli.
+            </p>
           </div>
+          <Link
+            href="/admin/kurasi-toko"
+            className="text-sm font-bold text-brand-700 hover:underline"
+          >
+            Lihat semua
+          </Link>
+        </div>
 
-          <div className="space-y-6">
-            {toko?.map((item) => (
-              <div
+        {toko.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-ink/30 py-12 text-center">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+              <Store size={26} />
+            </div>
+            <p className="font-bold">Semua toko sudah diperiksa</p>
+            <p className="max-w-xs text-sm text-muted-foreground">
+              Toko baru yang mendaftar akan muncul di sini.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-ink/10">
+            {toko.map((item) => (
+              <li
                 key={item.id}
-                className="flex items-center justify-between p-4 rounded-3xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100"
+                data-reveal
+                className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
               >
                 <div className="flex items-center gap-4">
                   {item.logo ? (
                     <Image
-                      src={item.logo ?? ""}
+                      src={item.logo}
                       alt={item.namaToko}
-                      width={50}
-                      height={50}
-                      className="w-10 h-10 rounded-xl"
+                      width={48}
+                      height={48}
+                      className="size-12 rounded-xl border-[1.5px] border-ink object-cover"
                     />
                   ) : (
-                    <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400">
-                      <Store size={24} />
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-brand-100 font-display text-lg font-extrabold text-brand-700">
+                      {item.namaToko.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div>
-                    <p className="font-bold text-gray-900">
-                      {item.namaToko}
-                    </p>
-                    <p className="text-xs font-medium text-gray-400">
+                    <p className="font-bold text-foreground">{item.namaToko}</p>
+                    <p className="text-sm text-muted-foreground">
                       {item.user.email}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={`/admin/toko/${item.id}`}
-                    className="px-4 py-2 bg-brand-600 text-white rounded-xl font-bold text-sm hover:bg-brand-700 transition-colors"
-                  >
-                    Verifikasi
-                  </Link>
-                </div>
-              </div>
+                <Link
+                  href={`/admin/kurasi-toko/${item.slug}`}
+                  className="pop-btn rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-ink-fixed"
+                >
+                  Tinjau
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
-
-        <div className="bg-brand-600 rounded-3xl p-8 text-white shadow-2xl shadow-brand-200 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full -mr-32 -mt-32" />
-          <div className="relative">
-            <h3 className="text-2xl font-bold leading-tight">
-              Butuh Bantuan <br /> Kelola Platform?
-            </h3>
-            <p className="text-brand-100 mt-4 text-sm font-medium leading-relaxed">
-              Dokumentasi sistem sudah siap untuk membantu kamu mengelola para
-              pelaku UMKM.
-            </p>
-          </div>
-          <button className="relative w-full py-4 bg-white text-brand-600 rounded-2xl font-bold text-sm hover:bg-brand-50 transition-colors mt-8">
-            Buka Panduan Admin
-          </button>
-        </div>
-      </div>
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

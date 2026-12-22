@@ -96,8 +96,8 @@ export default function ProductSayaClient({
     <div className="p-4 md:p-10 space-y-10 max-w-400 mx-auto animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight">
-            Produk <span className="text-brand-600">Saya</span>
+          <h1 data-reveal className="font-display text-4xl font-bold tracking-tight">
+            Produk Saya
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Kelola stok dan pantau status verifikasi produk kamu.
@@ -170,17 +170,17 @@ export default function ProductSayaClient({
 
               <div className="shrink-0">
                 {product.status === "Approved" && (
-                  <div className="flex items-center gap-2 px-5 py-2.5 bg-emerald-50 text-emerald-600 rounded-2xl font-bold text-xs uppercase tracking-tighter border border-emerald-100">
+                  <div className="flex items-center gap-2 px-5 py-2.5 bg-emerald-50 text-emerald-600 rounded-2xl font-bold text-xs border border-emerald-100">
                     <CheckCircle2 size={16} /> Aktif & Terverifikasi
                   </div>
                 )}
                 {product.status === "Pending" && (
-                  <div className="flex items-center gap-2 px-5 py-2.5 bg-brand-50 text-brand-600 rounded-2xl font-bold text-xs uppercase tracking-tighter border border-brand-100">
+                  <div className="flex items-center gap-2 px-5 py-2.5 bg-brand-50 text-brand-600 rounded-2xl font-bold text-xs border border-brand-100">
                     <Clock size={16} /> Menunggu Kurasi
                   </div>
                 )}
                 {product.status === "Rejected" && (
-                  <div className="flex items-center gap-2 px-5 py-2.5 bg-red-50 text-red-600 rounded-2xl font-bold text-xs uppercase tracking-tighter border border-red-100">
+                  <div className="flex items-center gap-2 px-5 py-2.5 bg-red-50 text-red-600 rounded-2xl font-bold text-xs border border-red-100">
                     <AlertCircle size={16} /> Perlu Perbaikan
                   </div>
                 )}

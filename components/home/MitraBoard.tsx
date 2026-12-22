@@ -83,6 +83,7 @@ export const MitraBoard = ({
             {podium.map((m, i) => (
               <li
                 key={m.id}
+                data-reveal="pop"
                 className={i === 0 ? "md:row-span-2" : undefined}
               >
                 <Link
@@ -136,7 +137,7 @@ export const MitraBoard = ({
           {rest.length > 0 && (
             <ol start={4} className="mt-6 divide-y divide-border overflow-hidden rounded-3xl border-[1.5px] border-ink bg-card">
               {rest.map((m, i) => (
-                <li key={m.id}>
+                <li key={m.id} data-reveal>
                   <Link
                     href={`/${m.slug}`}
                     className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink sm:px-6"

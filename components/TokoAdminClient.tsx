@@ -98,8 +98,8 @@ const TokoAdminClient = ({
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
-            Daftar <span className="text-brand-600">Toko</span>
+          <h1 data-reveal className="font-display text-4xl font-bold tracking-tight text-gray-900">
+            Daftar Toko
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Daftar toko yang telah terkonfirmasi di ekosistem {siteName}.
@@ -108,7 +108,7 @@ const TokoAdminClient = ({
       </div>
 
       {/*  Search  */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-sm">
+      <div data-reveal className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl pop-card">
         <div className="relative w-full group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors w-5 h-5" />
           <input
@@ -122,25 +122,25 @@ const TokoAdminClient = ({
       </div>
 
       {/*  Table Container */}
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+      <div data-reveal className="bg-white rounded-3xl overflow-hidden pop-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-gray-50">
-                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-6 py-5 text-sm font-bold text-gray-400">
                   Nama
                 </th>
-                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-6 py-5 text-sm font-bold text-gray-400">
                   Alamat
                 </th>
-                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-6 py-5 text-sm font-bold text-gray-400">
                   Whatsapp
                 </th>
-                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-6 py-5 text-sm font-bold text-gray-400">
                   Masa aktif
                 </th>
 
-                <th className="px-6 py-5 text-sm font-bold uppercase tracking-widest text-gray-400 text-right">
+                <th className="px-6 py-5 text-sm font-bold text-gray-400 text-right">
                   Aksi
                 </th>
               </tr>
@@ -150,7 +150,7 @@ const TokoAdminClient = ({
                 toko.map((item) => (
                   <tr
                     key={item.id}
-                    className="group hover:bg-gray-50/50 transition-all"
+                    data-reveal className="group hover:bg-gray-50/50 transition-all"
                   >
                     <td className="px-6 py-5 align-top">
                       <div className="flex items-center gap-4">
@@ -164,7 +164,7 @@ const TokoAdminClient = ({
                             unoptimized
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg shadow-inner">
+                          <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg">
                             {item.namaToko?.charAt(0).toUpperCase()}
                           </div>
                         )}

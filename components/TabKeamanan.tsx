@@ -60,14 +60,14 @@ const TabKeamanan = () => {
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-white rounded-3xl p-8 md:p-12 border border-gray-100 shadow-sm">
+      <div data-reveal className="bg-white rounded-3xl p-8 md:p-12 pop-card">
         <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
           <Lock className="text-brand-600" /> Kata Sandi
         </h3>
         <form onSubmit={handleSubmit}>
           <div className="max-w-xl space-y-6">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 ml-1">
                 Password Lama
               </label>
               <input
@@ -82,7 +82,7 @@ const TabKeamanan = () => {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 ml-1">
                 Password Baru
               </label>
               <input
@@ -98,7 +98,7 @@ const TabKeamanan = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 ml-1">
                 Konfirmasi Password Baru
               </label>
               <input

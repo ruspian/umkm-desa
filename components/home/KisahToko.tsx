@@ -20,7 +20,7 @@ export const KisahToko = ({ toko }: { toko: KisahTokoData }) => {
 
   return (
     <section id="kisah" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16">
-      <div className="pop-card grid overflow-hidden rounded-3xl bg-crust md:grid-cols-[5fr_6fr]">
+      <div data-reveal className="pop-card grid overflow-hidden rounded-3xl bg-crust md:grid-cols-[5fr_6fr]">
         <div className="relative aspect-[4/3] border-b-[1.5px] border-ink bg-brand-200 md:aspect-auto md:min-h-80 md:border-r-[1.5px] md:border-b-0">
           <Image
             src={toko.logo}

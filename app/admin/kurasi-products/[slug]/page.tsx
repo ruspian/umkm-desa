@@ -36,13 +36,13 @@ export default async function DetailKurasiProdukPage({
             />
             Kembali ke Daftar Kurasi
           </Link>
-          <h1 className="text-3xl font-bold tracking-tight">Tinjau Produk</h1>
+          <h1 data-reveal className="font-display text-3xl font-bold tracking-tight">Tinjau Produk</h1>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm overflow-hidden group">
+          <div data-reveal className="bg-white rounded-3xl p-4 overflow-hidden group pop-card">
             <div className="aspect-square rounded-3xl overflow-hidden bg-gray-50 relative">
               {product.images ? (
                 <Image
@@ -60,7 +60,7 @@ export default async function DetailKurasiProdukPage({
 
               <div className="absolute top-6 left-6">
                 <span
-                  className={`px-4 py-2 rounded-2xl text-[10px] font-bold uppercase tracking-widest shadow-lg ${ product.status ==="Approved"
+                  className={`px-4 py-2 rounded-2xl text-xs font-bold shadow-lg ${ product.status ==="Approved"
                       ? "bg-green-500 text-white"
                       : product.status === "Rejected"
                         ? "bg-red-500 text-white"
@@ -75,19 +75,19 @@ export default async function DetailKurasiProdukPage({
         </div>
 
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm space-y-6">
+          <div data-reveal className="bg-white rounded-3xl p-8 space-y-6 pop-card">
             <div>
-              <p className="text-brand-600 font-bold text-xs uppercase tracking-widest mb-1">
+              <p className="text-brand-600 font-bold text-xs mb-1">
                 {product.category}
               </p>
-              <h2 className="text-3xl font-bold text-gray-900 leading-tight">
+              <h2 className="font-display text-3xl font-bold text-gray-900 leading-tight">
                 {product.name}
               </h2>
             </div>
 
             <div className="flex items-center gap-6 py-4 border-y border-gray-50">
               <div className="space-y-1">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <p className="text-xs font-bold text-gray-400">
                   Harga Jual
                 </p>
                 <p className="text-2xl font-bold text-green-600">
@@ -96,7 +96,7 @@ export default async function DetailKurasiProdukPage({
               </div>
               <div className="w-px h-10 bg-gray-100" />
               <div className="space-y-1">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <p className="text-xs font-bold text-gray-400">
                   Stok Tersedia
                 </p>
                 <p className="text-2xl font-bold text-gray-900">
@@ -125,7 +125,7 @@ export default async function DetailKurasiProdukPage({
                 <Store size={24} />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-brand-400 uppercase tracking-widest leading-none mb-1">
+                <p className="text-xs font-bold text-brand-400 leading-none mb-1">
                   Produk Dari Toko
                 </p>
                 <p className="font-bold text-gray-900 leading-none">

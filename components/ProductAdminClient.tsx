@@ -74,8 +74,8 @@ const ProductAdminClient = ({
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
-            Daftar <span className="text-brand-600">Produk</span>
+          <h1 data-reveal className="font-display text-4xl font-bold tracking-tight text-gray-900">
+            Daftar Produk
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Daftar produk yang telah terkonfirmasi di ekosistem {siteName}.
@@ -83,7 +83,7 @@ const ProductAdminClient = ({
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-sm">
+      <div data-reveal className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl pop-card">
         <div className="relative w-full group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors w-5 h-5" />
           <input
@@ -96,30 +96,30 @@ const ProductAdminClient = ({
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+      <div data-reveal className="bg-white rounded-3xl overflow-hidden pop-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-gray-50">
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Produk
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Toko
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Harga
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Stok
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Diskon
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Tanggal Dibuat
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400 text-right">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400 text-right">
                   Aksi
                 </th>
               </tr>
@@ -129,7 +129,7 @@ const ProductAdminClient = ({
                 products.map((product) => (
                   <tr
                     key={product.id}
-                    className="group hover:bg-gray-50/50 transition-all"
+                    data-reveal className="group hover:bg-gray-50/50 transition-all"
                   >
                     <td className="px-8 py-6">
                       <div className="flex items-center gap-4">
@@ -143,7 +143,7 @@ const ProductAdminClient = ({
                             unoptimized
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg shadow-inner">
+                          <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg">
                             {product.name?.charAt(0).toUpperCase()}
                           </div>
                         )}

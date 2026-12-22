@@ -88,8 +88,8 @@ const TokoStatusCard = ({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 p-6 rounded-3xl bg-white border border-gray-100 space-y-3">
-          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+        <div data-reveal className="lg:col-span-2 p-6 rounded-3xl bg-white space-y-3 pop-card">
+          <p className="flex items-center gap-2 text-xs font-bold text-gray-400">
             <Link2 size={14} /> Link tokomu
           </p>
           <p className="font-bold text-lg text-gray-900 break-all">
@@ -104,9 +104,9 @@ const TokoStatusCard = ({
           )}
         </div>
 
-        <div className="p-6 rounded-3xl bg-white border border-gray-100 space-y-4">
+        <div data-reveal className="p-6 rounded-3xl bg-white space-y-4 pop-card">
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+            <p className="flex items-center gap-2 text-xs font-bold text-gray-400">
               <CalendarClock size={14} /> Masa aktif
             </p>
             <p className="font-bold text-gray-900 mt-1">
@@ -119,7 +119,7 @@ const TokoStatusCard = ({
           </div>
 
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+            <p className="flex items-center gap-2 text-xs font-bold text-gray-400">
               <PackageCheck size={14} /> Kuota produk
             </p>
             <p

@@ -28,15 +28,15 @@ const KurasiProductClient = ({
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
-            Kurasi <span className="text-brand-600">Produk</span>
+          <h1 data-reveal className="font-display text-4xl font-bold tracking-tight text-gray-900">
+            Kurasi Produk
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Review dan setujui produk UMKM agar tampil di halaman utama.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 bg-white px-6 py-3 rounded-2xl border border-gray-100 shadow-sm">
+        <div data-reveal className="flex items-center gap-3 bg-white px-6 py-3 rounded-2xl pop-card">
           <Clock className="text-brand-500" size={20} />
           <span className="font-bold text-gray-900">
             {pendingProducts.length} Menunggu Antrean
@@ -47,7 +47,7 @@ const KurasiProductClient = ({
       {pendingProducts.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-100">
           <ShoppingBag size={64} className="text-gray-200 mb-4" />
-          <p className="text-gray-400 font-bold italic">
+          <p className="text-gray-400 font-bold">
             Semua produk sudah dikurasi. Belum ada produk baru.
           </p>
         </div>
@@ -56,7 +56,7 @@ const KurasiProductClient = ({
           {pendingProducts.map((product) => (
             <div
               key={product.id}
-              className="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col"
+              data-reveal className="group bg-white rounded-3xl overflow-hidden hover:shadow-2xl transition-all duration-500 flex flex-col pop-card"
             >
               <div className="relative h-64 w-full bg-gray-100 overflow-hidden">
                 <Image
@@ -66,7 +66,7 @@ const KurasiProductClient = ({
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                 />
                 <div className="absolute top-4 left-4">
-                  <span className="px-4 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-sm">
+                  <span className="px-4 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-xs font-bold shadow-sm">
                     {product.category}
                   </span>
                 </div>
@@ -91,7 +91,7 @@ const KurasiProductClient = ({
                 </div>
 
                 <div className="flex items-center gap-3 py-4 border-y border-gray-50">
-                  <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-[10px] font-bold">
+                  <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold">
                     {product.toko?.user?.name?.charAt(0)}
                   </div>
                   <div className="text-xs">

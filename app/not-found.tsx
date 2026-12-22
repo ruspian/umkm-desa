@@ -1,66 +1,27 @@
 import Link from "next/link";
-import { Home, Ghost } from "lucide-react";
+import { ErrorHomeLink, ErrorScene } from "@/components/ErrorScene";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export default async function NotFound() {
   const { siteName } = await getSiteSettings();
 
   return (
-    <main className="min-h-screen w-full flex items-center justify-center px-6 py-24 bg-white relative overflow-hidden">
-      <div className="absolute top-[-10%] left-[-10%] w-1/2 h-1/2 bg-brand-600/5 blur-[120px] rounded-full z-0" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-1/2 h-1/2 bg-brand-600/10 blur-[120px] rounded-full z-0" />
-
-      <div className="relative z-10 text-center space-y-10 max-w-2xl">
-        <div className="relative inline-block group animate-bounce duration-1000">
-          <div className="absolute inset-0 bg-brand-600 blur-3xl opacity-20 group-hover:opacity-40 transition-opacity duration-700" />
-
-          <div className="relative w-40 h-40 md:w-48 md:h-48 bg-white/50 backdrop-blur-xl border border-gray-100 rounded-3xl flex items-center justify-center shadow-2xl overflow-hidden">
-            <span className="absolute text-8xl font-bold text-gray-200/30 select-none">
-              404
-            </span>
-            <Ghost
-              size={80}
-              className="text-brand-600 relative z-10 animate-pulse"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="inline-block px-4 py-1.5 bg-brand-100 rounded-full">
-            <span className="text-xs font-bold uppercase tracking-[0.3em] text-brand-600">
-              Page Not Found
-            </span>
-          </div>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-gray-900 leading-[1.1]">
-            Walah we <br />
-            <span className="text-brand-600 italic">Halaman Gak ada!</span>
-          </h1>
-          <p className="text-gray-500 font-medium leading-relaxed max-w-md mx-auto text-lg">
-            Mungkin link-nya salah ketik, atau emang halamannya lagi dipindah.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+    <ErrorScene
+      code="404"
+      title="Halamannya tidak ketemu"
+      message="Alamatnya mungkin salah ketik, atau halaman ini sudah dipindahkan atau dihapus."
+      siteName={siteName}
+      actions={
+        <>
+          <ErrorHomeLink />
           <Link
-            href="/"
-            className="group w-full sm:w-auto px-10 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm flex items-center justify-center gap-3 hover:bg-brand-600 transition-all shadow-2xl hover:shadow-brand-600/20 active:scale-95"
+            href="/produk"
+            className="pop-btn inline-flex items-center rounded-full bg-card px-6 py-3 font-bold text-foreground"
           >
-            <Home
-              size={20}
-              className="group-hover:-translate-y-1 transition-transform"
-            />
-            Balik Ke Beranda
+            Lihat produk
           </Link>
-        </div>
-
-        <div className="pt-12 flex items-center justify-center gap-3 opacity-30">
-          <div className="h-px w-8 bg-gray-400" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.5em] text-gray-500">
-            {siteName} UMKM Platform
-          </p>
-          <div className="h-px w-8 bg-gray-400" />
-        </div>
-      </div>
-    </main>
+        </>
+      }
+    />
   );
 }

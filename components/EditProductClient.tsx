@@ -141,8 +141,8 @@ export default function EditProductClient({
   return (
     <div className="p-8 md:p-12 max-w-4xl mx-auto space-y-10">
       <header>
-        <h1 className="text-4xl font-bold tracking-tight">
-          Edit <span className="text-brand-600">Produk Saya</span>
+        <h1 data-reveal className="font-display text-4xl font-bold tracking-tight">
+          Edit Produk Saya
         </h1>
         <p className="text-gray-500 font-medium mt-1">
           Pastikan foto produk cerah agar menarik minat pembeli.
@@ -153,9 +153,9 @@ export default function EditProductClient({
         onSubmit={handleSubmit}
         className={!verified ? "opacity-60 grayscale-[0.5]" : ""}
       >
-        <div className=" rounded-3xl p-10 shadow-sm border border-gray-100 space-y-8">
+        <div className="rounded-3xl p-10 shadow-sm border border-gray-100 space-y-8">
           <div className="space-y-4">
-            <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
+            <label className="text-xs font-bold text-gray-400 ml-2">
               Foto Produk
             </label>
 
@@ -204,7 +204,7 @@ export default function EditProductClient({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 ml-2">
                 Nama Produk
               </label>
               <div className="relative">
@@ -224,7 +224,7 @@ export default function EditProductClient({
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 ml-2">
                 Harga (Rp)
               </label>
               <div className="relative">
@@ -245,7 +245,7 @@ export default function EditProductClient({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 ml-2">
                 Stok
               </label>
               <div className="relative">
@@ -266,7 +266,7 @@ export default function EditProductClient({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 ml-2">
                 Diskon
               </label>
               <div className="relative">
@@ -289,7 +289,7 @@ export default function EditProductClient({
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 ml-2">
                 Kategori Produk
               </label>
               <div className="relative group">
@@ -324,7 +324,7 @@ export default function EditProductClient({
             </div>
 
             <div className="md:col-span-2 space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 ml-2">
                 Deskripsi Produk
               </label>
               <textarea
@@ -343,7 +343,7 @@ export default function EditProductClient({
 
           <button
             type="submit"
-            className="w-full py-5 bg-brand-600 text-white rounded-3xl font-bold text-lg  hover:bg-brand-700 transition-all active:scale-95 disabled:bg-brand-600/50 disabled:cursor-not-allowed"
+            className="w-full py-5 bg-brand-600 text-white rounded-3xl font-bold text-lg hover:bg-brand-700 transition-all active:scale-95 disabled:bg-brand-600/50 disabled:cursor-not-allowed"
             disabled={isSubmitting || !verified}
           >
             {!verified ? "Toko Belum Terverifikasi" : "Simpan Perubahan"}

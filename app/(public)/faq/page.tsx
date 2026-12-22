@@ -42,8 +42,8 @@ export default function PusatBantuanPage() {
         <div className="inline-flex p-4 bg-brand-100 text-brand-600 rounded-3xl mb-4">
           <HelpCircle size={40} />
         </div>
-        <h1 className="text-5xl font-bold italic tracking-tighter">
-          Pusat <span className="text-brand-600">Bantuan</span>
+        <h1 data-reveal className="font-display text-5xl font-bold">
+          Pusat Bantuan
         </h1>
         <p className="text-gray-500 font-medium">
           Ada yang bisa kami bantu? Cari jawaban cepat di sini.
@@ -55,7 +55,7 @@ export default function PusatBantuanPage() {
           <div key={groupIdx} className="space-y-4">
             <div className="flex items-center gap-2 mb-6 ml-4">
               <div className="text-brand-600 font-bold">{group.icon}</div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.3em] text-gray-400">
+              <h2 className="font-display text-xs font-bold text-gray-400">
                 {group.category}
               </h2>
             </div>

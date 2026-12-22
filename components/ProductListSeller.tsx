@@ -39,8 +39,8 @@ const ProductListSeller = ({
   return (
     <section className="max-w-7xl mx-auto px-4 py-16">
       <div className="flex items-center gap-4 mb-10">
-        <h2 className="text-3xl font-bold tracking-tight">
-          Semua <span className="text-brand-600">Produk Toko</span>
+        <h2 className="font-display text-3xl font-bold tracking-tight">
+          Semua Produk Toko
         </h2>
         <div className="h-0.5 flex-1 bg-gray-100" />
       </div>
@@ -49,7 +49,7 @@ const ProductListSeller = ({
         {products.map((product) => (
           <div
             key={product?.id}
-            className="group bg-white rounded-3xl border border-gray-100 p-4 transition-all hover:shadow-2xl"
+            data-reveal className="group bg-white rounded-3xl p-4 transition-all hover:shadow-2xl pop-card"
           >
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4">
               <Image
@@ -62,7 +62,7 @@ const ProductListSeller = ({
 
               {product?.hasDiscount && (
                 <div className="absolute top-2 right-2">
-                  <span className="bg-brand-600 text-white px-3 py-1 rounded-full text-[10px] font-bold shadow-lg">
+                  <span className="bg-brand-500 text-ink-fixed px-3 py-1 rounded-full text-xs font-bold pop-btn">
                     -{product.discount}%
                   </span>
                 </div>
@@ -74,7 +74,7 @@ const ProductListSeller = ({
                 {formatCurrency(product?.finalPrice)}
               </span>
               {product?.hasDiscount && (
-                <p className="text-[10px] text-gray-400 line-through">
+                <p className="text-xs text-gray-400 line-through">
                   {formatCurrency(product.price)}
                 </p>
               )}

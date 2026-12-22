@@ -90,7 +90,7 @@ export default async function ProdukPage({
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-12">
       <div className="mb-8 max-w-2xl">
-        <h1 className="text-4xl font-extrabold sm:text-5xl">
+        <h1 data-reveal className="font-display text-4xl font-extrabold sm:text-5xl">
           {search ? `Hasil untuk "${search}"` : "Jelajah produk"}
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
@@ -134,7 +134,7 @@ export default async function ProdukPage({
           ))}
         </div>
       ) : (
-        <div className="pop-card flex flex-col items-center justify-center rounded-3xl bg-card px-6 py-16 text-center">
+        <div data-reveal className="pop-card flex flex-col items-center justify-center rounded-3xl bg-card px-6 py-16 text-center">
           <SearchX size={40} className="mb-4 text-muted-foreground" />
           <p className="text-lg font-bold">Produk tidak ditemukan</p>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">

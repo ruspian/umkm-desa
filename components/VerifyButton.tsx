@@ -31,7 +31,7 @@ const VerifyButton = ({ tokoId, isVerified }: VerifyButtonProps) => {
       className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm transition-all shadow-sm ${
         isVerified
           ? "bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border border-red-100"
-          : "bg-green-600 text-white hover:bg-green-700 shadow-green-200"
+          : "bg-green-600 text-white hover:bg-green-700 "
       }`}
     >
       {isVerified ? (

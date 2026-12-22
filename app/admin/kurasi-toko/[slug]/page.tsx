@@ -37,7 +37,7 @@ export default async function DetailKurasiPage({
           >
             ← Kembali ke Antrean
           </Link>
-          <h1 className="text-3xl font-bold mt-2">Detail Tinjauan Toko</h1>
+          <h1 data-reveal className="font-display text-3xl font-bold mt-2">Detail Tinjauan Toko</h1>
         </div>
         <div className="flex gap-3">
           <VerifyButton tokoId={toko.id} isVerified={toko.isVerified} />
@@ -46,7 +46,7 @@ export default async function DetailKurasiPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
+          <div data-reveal className="bg-white rounded-3xl p-8 pop-card">
             <div className="flex flex-col md:flex-row gap-6 items-start">
               <div className="w-32 h-32 bg-gray-100 rounded-3xl overflow-hidden shrink-0 border-4 border-white shadow-md">
                 {toko.logo ? (
@@ -64,7 +64,7 @@ export default async function DetailKurasiPage({
                 )}
               </div>
               <div className="space-y-2">
-                <h2 className="text-2xl font-bold text-gray-900">
+                <h2 className="font-display text-2xl font-bold text-gray-900">
                   {toko.namaToko}
                 </h2>
                 <p className="text-gray-500 leading-relaxed font-medium">
@@ -72,7 +72,7 @@ export default async function DetailKurasiPage({
                 </p>
                 <div className="pt-4 flex flex-wrap gap-2">
                   <span
-                    className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest ${toko.isVerified ?"bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold ${toko.isVerified ?"bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}
                   >
                     {toko.isVerified ? "Terverifikasi" : "Menunggu Persetujuan"}
                   </span>
@@ -81,13 +81,13 @@ export default async function DetailKurasiPage({
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div data-reveal className="bg-white rounded-3xl p-8 grid grid-cols-1 md:grid-cols-2 gap-8 pop-card">
             <div className="flex gap-4">
               <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl h-fit">
                 <MapPin size={20} />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <p className="text-xs font-bold text-gray-400">
                   Alamat Toko
                 </p>
                 <p className="text-sm font-bold text-gray-700">
@@ -100,7 +100,7 @@ export default async function DetailKurasiPage({
                 <Phone size={20} />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <p className="text-xs font-bold text-gray-400">
                   WhatsApp
                 </p>
                 <p className="text-sm font-bold text-gray-700">
@@ -110,7 +110,7 @@ export default async function DetailKurasiPage({
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm space-y-5">
+          <div data-reveal className="bg-white rounded-3xl p-8 space-y-5 pop-card">
             <div>
               <h3 className="text-xl font-bold text-gray-900">
                 Masa aktif &amp; kuota

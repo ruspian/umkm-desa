@@ -13,7 +13,7 @@ const TIPS_JUALAN = [
   "Produk dengan foto berlatar terang terbukti mendapatkan klik 2x lebih banyak.",
   "Gunakan deskripsi yang singkat namun jelas tentang keunggulan produkmu.",
   "Update stok secara berkala agar pembeli tidak kecewa saat memesan.",
-  "Promosikan produkmu di status WhatsApp untuk menjangkau warga desa lebih cepat.",
+  "Promosikan produkmu di status WhatsApp untuk menjangkau lebih banyak pembeli.",
   "Berikan diskon kecil pada produk yang kurang laku untuk menarik minat.",
 ];
 

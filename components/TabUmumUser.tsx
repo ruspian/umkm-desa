@@ -93,7 +93,7 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       <form onSubmit={handleSubmit}>
-        <div className="bg-white rounded-3xl p-8 md:p-12 border border-gray-100 shadow-sm">
+        <div data-reveal className="bg-white rounded-3xl p-8 md:p-12 pop-card">
           <h3 className="text-2xl font-bold mb-10">Profil Pribadi</h3>
           <div className="flex flex-col md:flex-row gap-10 items-center md:items-start w-full">
             {/* Bagian Foto Profil */}
@@ -141,7 +141,7 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
             {/* Bagian Input Form */}
             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 w-full">
               <div className="space-y-2">
-                <label className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-[0.2em] md:tracking-widest">
+                <label className="text-xs md:text-xs font-bold text-gray-400 md:tracking-widest">
                   Nama Lengkap
                 </label>
                 <input
@@ -154,7 +154,7 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-[0.2em] md:tracking-widest">
+                <label className="text-xs md:text-xs font-bold text-gray-400 md:tracking-widest">
                   Email Admin
                 </label>
                 <input

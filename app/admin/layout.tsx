@@ -14,10 +14,10 @@ export default async function AdminLayout({
   if (session.user.role !== "ADMIN") redirect("/403");
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-background">
       <Sidebar />
 
-      <main className="flex-1 ml-0 lg:ml-64 w-full transition-all duration-300">
+      <main className="flex-1 ml-0 lg:ml-72 w-full">
         <div className="p-6 md:p-10 pt-28 lg:pt-10">{children}</div>
       </main>
     </div>
