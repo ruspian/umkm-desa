@@ -10,28 +10,28 @@ export default async function MaintenancePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-gray-950 p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-white p-6">
       <div className="max-w-md w-full text-center space-y-8">
         {/* Ikon Animasi */}
         <div className="relative flex justify-center">
-          <div className="absolute inset-0 bg-brand-200 dark:bg-brand-900/20 blur-3xl rounded-full scale-150 animate-pulse" />
+          <div className="absolute inset-0 bg-brand-200 blur-3xl rounded-full scale-150 animate-pulse" />
           <div className="relative bg-brand-600 p-6 rounded-3xl shadow-2xl">
             <Settings className="text-white w-12 h-12 animate-spin-slow" />
           </div>
         </div>
 
         <div className="space-y-4">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tighter text-gray-900 dark:text-white">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tighter text-gray-900">
             Web Sedang <span className="text-brand-600">Maintenance!</span>
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
+          <p className="text-gray-500 font-medium leading-relaxed">
             Sabar ya, kami sedang melakukan pemeliharaan sistem.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-900 rounded-full border border-gray-200 dark:border-gray-800">
+        <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-full border border-gray-200">
           <div className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
-          <span className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-widest">
+          <span className="text-xs font-bold text-gray-600 uppercase tracking-widest">
             Maintenance Sedang Berjalan
           </span>
         </div>

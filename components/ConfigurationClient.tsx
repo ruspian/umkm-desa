@@ -23,9 +23,9 @@ export default function ConfigurationClient({
 
   return (
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-gray-100 dark:border-gray-800 pb-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-gray-100 pb-10">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
             Konfigurasi <span className="text-brand-600">Sistem</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
@@ -41,14 +41,12 @@ export default function ConfigurationClient({
             <button
               key={item.label}
               onClick={() => setActiveTab(item.label)}
-              className={`flex items-center gap-4 px-6 py-5 rounded-3xl font-bold text-sm transition-all duration-300 ${
-                activeTab === item.label
-                  ? "bg-white dark:bg-gray-900 text-brand-600 shadow-2xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-800 scale-105"
-                  : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:translate-x-2"
+              className={`flex items-center gap-4 px-6 py-5 rounded-3xl font-bold text-sm transition-all duration-300 ${ activeTab === item.label ?"bg-white text-brand-600 shadow-2xl shadow-gray-200/50 border border-gray-100 scale-105"
+                  : "text-gray-400 hover:text-gray-600 hover:translate-x-2"
               }`}
             >
               <span
-                className={`${activeTab === item.label ? "text-brand-600" : "text-gray-400"}`}
+                className={`${activeTab === item.label ?"text-brand-600" : "text-gray-400"}`}
               >
                 {item.icon}
               </span>

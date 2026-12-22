@@ -92,11 +92,11 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+      <div className="bg-white rounded-3xl p-8 md:p-12 border border-gray-100 shadow-sm">
         <h3 className="text-2xl font-bold mb-10">Profil Pribadi</h3>
         <div className="flex flex-col md:flex-row gap-10 items-start">
           {formData.image ? (
-            <div className="relative w-40 h-40 rounded-3xl overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
+            <div className="relative w-40 h-40 rounded-3xl overflow-hidden group border-4 border-gray-50 shadow-xl">
               <Image
                 src={formData.image}
                 alt="Preview Produk"
@@ -118,7 +118,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
             </div>
           ) : (
             <div className="relative group">
-              <div className="w-40 h-40 rounded-3xl bg-brand-100 dark:bg-gray-800 flex items-center justify-center border-4 border-white dark:border-gray-950 shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
+              <div className="w-40 h-40 rounded-3xl bg-brand-100 flex items-center justify-center border-4 border-white shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
                 <User size={48} className="text-brand-600" />
               </div>
               <button className="absolute -bottom-2 -right-2 p-4 bg-gray-900 text-white rounded-2xl hover:bg-brand-600 transition-all shadow-xl active:scale-90">
@@ -143,7 +143,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
                 value={formData.name}
                 name="name"
                 onChange={(e) => handleChangeInput("name", e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none"
+                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none"
               />
             </div>
             <div className="space-y-2">
@@ -155,7 +155,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
                 value={formData.email}
                 name="email"
                 onChange={(e) => handleChangeInput("email", e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none"
+                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none"
               />
             </div>
           </div>
@@ -164,7 +164,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
 
       <button
         onClick={onSubmit}
-        className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-xl active:scale-95"
+        className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-xl active:scale-95"
       >
         <Save size={18} /> Simpan Perubahan
       </button>

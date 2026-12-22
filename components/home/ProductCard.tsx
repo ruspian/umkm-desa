@@ -23,8 +23,7 @@ export const ProductCard = ({ product: p, large, isNew }: ProductCardProps) => {
       className={`pop-card group flex h-full flex-col overflow-hidden rounded-2xl bg-card transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--pop)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink`}
     >
       <div
-        className={`relative overflow-hidden border-b-[1.5px] border-ink bg-crust ${
-          large ? "min-h-64 flex-1" : "aspect-[4/5]"
+        className={`relative overflow-hidden border-b-[1.5px] border-ink bg-crust ${ large ?"min-h-64 flex-1" : "aspect-[4/5]"
         }`}
       >
         <Image
@@ -52,21 +51,19 @@ export const ProductCard = ({ product: p, large, isNew }: ProductCardProps) => {
         </div>
       </div>
 
-      <div className={`flex flex-col gap-1 ${large ? "p-5" : "p-3"}`}>
+      <div className={`flex flex-col gap-1 ${large ?"p-5" : "p-3"}`}>
         <p className="truncate text-xs text-muted-foreground">
           {p.toko?.namaToko as string}
         </p>
         <h3
-          className={`line-clamp-2 font-sans leading-snug font-semibold text-foreground ${
-            large ? "text-lg" : "text-sm"
+          className={`line-clamp-2 font-sans leading-snug font-semibold text-foreground ${ large ?"text-lg" : "text-sm"
           }`}
         >
           {p.name as string}
         </h3>
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
           <span
-            className={`font-display font-extrabold text-brand-700 dark:text-brand-400 ${
-              large ? "text-2xl" : "text-base"
+            className={`font-display font-extrabold text-brand-700 ${ large ?"text-2xl" : "text-base"
             }`}
           >
             {formatCurrency(finalPrice)}

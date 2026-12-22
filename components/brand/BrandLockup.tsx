@@ -15,9 +15,9 @@ export const BrandLockup = ({
   <span className="inline-flex items-center gap-2">
     <BrandMark size={markSize} />
     <span
-      className={`font-display text-[1.4rem] leading-none font-extrabold tracking-tight ${tone === "dark" ? "text-cream" : "text-foreground"}`}
+      className={`font-display text-[1.4rem] leading-none font-extrabold tracking-tight ${tone ==="dark" ? "text-cream" : "text-foreground"}`}
     >
-      <SiteLogo accentClass="text-brand-600 dark:text-brand-400" />
+      <SiteLogo accentClass="text-brand-600 " />
     </span>
   </span>
 );

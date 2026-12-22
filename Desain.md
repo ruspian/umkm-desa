@@ -90,10 +90,11 @@ Gunakan `IntersectionObserver` untuk memicu animasi kemunculan berurutan (stagge
 
 1. **Navbar ringkas:** logo AsliSini di kiri, navigasi bersih di tengah (Jelajah Produk, Kisah Desa, Mitra UMKM), dan 1 tombol CTA "Belanja Sekarang" di kanan.
 2. **Hero section:** judul kuat di kiri + deskripsi singkat + tombol eksplorasi. Di kanan, komposisi dinamis makanan lokal dengan animasi spring dan floating dari Anime.js.
-3. **Marquee kategori:** pita berjalan halus (Makanan Tradisional, Kopi dan Minuman, Kerajinan Tangan, Hasil Kebun, Oleh-oleh).
-4. **Etalase produk pilihan (asymmetric / bento grid):** produk unggulan lengkap dengan nama penjual/desa, harga, dan indikator kesegaran.
-5. **Kisah di balik dapur desa:** split layout menampilkan pelaku UMKM asli dengan kutipan singkat yang autentik.
-6. **Footer bersih:** informasi kontak, tautan cepat, dan ajakan bergabung bagi pelaku UMKM desa.
+3. **Etalase produk pilihan (asymmetric / bento grid):** produk unggulan lengkap dengan nama penjual/desa, harga, dan indikator kesegaran.
+4. **Kisah di balik dapur desa:** split layout menampilkan pelaku UMKM asli dengan kutipan singkat yang autentik.
+5. **Footer bersih:** informasi kontak, tautan cepat, dan ajakan bergabung bagi pelaku UMKM desa.
+
+> Marquee kategori yang sebelumnya ada di antara hero dan etalase sudah dihapus (lihat bagian 8).
 
 ## 7. Standar implementasi teknis
 
@@ -114,9 +115,9 @@ Semua warna ada di `app/globals.css`.
 - `brand-50` sampai `brand-950`: skala oranye. `brand-500` = `#F28C28`. Untuk teks dan tautan di atas krem pakai `brand-600` atau `brand-700` supaya kontrasnya cukup.
 - `cabai-100/500/600`: merah aksen (`cabai-500` = `#C92A2A`).
 - `cream`, `crust`: krem `#FFF8EB` dan `#FFF3DB`.
-- `ink`: arang untuk garis dan bayangan. Di mode gelap berbalik menjadi krem. `ink-fixed` adalah arang yang tidak berbalik, dipakai untuk teks di atas tombol oranye.
+- `ink`: arang untuk garis dan bayangan. `ink-fixed` bernilai sama dan dipakai untuk teks di atas tombol oranye (dan latar arang), supaya maksudnya jelas di kode.
 - Utilitas `pop-card` (border 1.5px + bayangan datar bergeser 4px) dan `pop-btn` (3px, bergeser saat hover dan ditekan).
-- Mode gelap tetap tersedia: latar `#181513`, teks krem, bayangan datar berwarna oranye redup.
+- Hanya ada mode terang. Mode gelap dan tombol pengalihnya sudah dihapus (lihat di bawah), jadi tidak perlu menulis varian `dark:`.
 
 ### Tipografi
 
@@ -135,7 +136,9 @@ Proyek memakai `animejs` v5, yang API-nya berbeda dari contoh v3 di bagian 5:
 | `anime.stagger(120)` | `stagger(120)` |
 | `anime.remove(...)` di cleanup | `scope.revert()` dan `animation.revert()` |
 
-Letaknya di `components/home/Hero.tsx`: judul naik per kata, makanan masuk dengan pegas dan stagger 120 ms, lalu tiap kartu mengambang (`data-anim="float"`, stagger 400 ms) dan strip bergeser pelan sendiri. Geseran berhenti saat disentuh atau di-hover dan berhenti juga saat hero keluar layar. Pengguna dengan `prefers-reduced-motion` melihat halaman statis. Hover kartu (scale 1.05-1.1 dan rotate 2 derajat) memakai CSS transform.
+Letaknya di `components/home/Hero.tsx`: judul naik per kata, tiga kartu makanan masuk dengan pegas dan stagger 120 ms, lalu tiap kartu mengambang (`data-anim="float"`, stagger 400 ms). Mengambang berhenti saat hero keluar layar. Pengguna dengan `prefers-reduced-motion` melihat halaman statis. Hover kartu (scale 1.1 dan rotate 2 derajat) memakai CSS transform.
+
+Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai maskot logo yang melenggang pelan (`animate-bob`) dan kerangka kartu yang bentuknya sama dengan kartu produk asli.
 
 ### Peta bagian landing page ke komponen
 
@@ -143,7 +146,6 @@ Letaknya di `components/home/Hero.tsx`: judul naik per kata, makanan masuk denga
 | --- | --- |
 | Navbar | `components/Navbar.tsx` (tautan: `/#produk`, `/#kisah`, `/#gabung`) |
 | Hero | `components/home/Hero.tsx`, ilustrasi cadangan di `components/home/FoodArt.tsx` |
-| Marquee kategori | `components/home/CategoryMarquee.tsx` |
 | Etalase bento | `components/HomeClient.tsx` + `components/home/ProductCard.tsx` |
 | Kisah di balik dapur desa | `components/home/KisahToko.tsx` |
 | Ajakan bergabung | bagian `#gabung` di `components/HomeClient.tsx` |
@@ -151,7 +153,9 @@ Letaknya di `components/home/Hero.tsx`: judul naik per kata, makanan masuk denga
 
 ### Hal yang sengaja berbeda dari panduan
 
-- **Isi hero:** foto produk asli penjual dipakai kalau ada minimal 5 produk unggulan berfoto. Kalau belum, tampil 6 ilustrasi makanan bergaris arang buatan sendiri.
+- **Isi hero:** tiga kartu bertumpuk tanpa latar tambahan. Foto produk asli penjual dipakai kalau ada minimal 3 produk unggulan berfoto. Kalau belum, tampil ilustrasi makanan bergaris arang buatan sendiri.
+- **Tanpa marquee dan tanpa galeri geser:** keduanya sempat dibuat, lalu dihapus karena terasa ramai dan tidak menambah informasi.
+- **Tanpa mode gelap:** palet krem, garis arang, dan bayangan datar dirancang untuk latar terang. Satu tema berarti satu tampilan yang diuji.
 - **Kisah di balik dapur desa:** belum ada foto pelaku UMKM dan kutipan resmi, jadi bagian ini menampilkan satu toko terverifikasi sungguhan (logo dan deskripsi yang ditulis penjualnya sendiri). Tidak ada kutipan karangan. Kalau belum ada toko yang memenuhi syarat, bagian ini tidak tampil.
 - **Indikator kesegaran:** belum ada data tanggal panen atau produksi di database. Sementara dipakai label "Baru masuk" pada produk terbaru. Kalau kolom itu ditambahkan, ganti label di `ProductCard`.
 - **Scroll reveal (bagian 5C):** belum diterapkan. Etalase dibiarkan statis supaya hanya hero yang punya satu adegan animasi utama.

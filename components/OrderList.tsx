@@ -62,14 +62,12 @@ export default function OrderList({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2 p-1 bg-gray-100 dark:bg-gray-800 rounded-2xl w-fit">
+      <div className="flex flex-wrap gap-2 p-1 bg-gray-100 rounded-2xl w-fit">
         {TABS.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
-              activeTab === tab.key
-                ? `bg-white shadow-sm ${tab.active}`
+            className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${ activeTab === tab.key ?`bg-white shadow-sm ${tab.active}`
                 : "text-gray-500"
             }`}
           >
@@ -91,7 +89,7 @@ export default function OrderList({
           filteredOrders.map((order) => (
             <div
               key={order.id}
-              className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all"
+              className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all"
             >
               <div className="flex flex-col md:flex-row justify-between gap-6">
                 <div className="space-y-4 flex-1">
@@ -106,7 +104,7 @@ export default function OrderList({
 
                   {/* Data pembeli */}
                   <div className="flex flex-wrap items-center gap-3">
-                    <p className="text-sm font-bold text-gray-900 dark:text-white">
+                    <p className="text-sm font-bold text-gray-900">
                       {order.buyerName ?? "Pembeli"}
                     </p>
                     {order.buyerWhatsapp && (
@@ -128,9 +126,9 @@ export default function OrderList({
                         key={item.id}
                         className="flex justify-between text-sm font-medium"
                       >
-                        <span className="text-gray-600 dark:text-gray-400">
+                        <span className="text-gray-600">
                           {item.name}{" "}
-                          <b className="text-gray-900 dark:text-white">
+                          <b className="text-gray-900">
                             x{item.quantity}
                           </b>
                         </span>
@@ -139,7 +137,7 @@ export default function OrderList({
                     ))}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-50 dark:border-gray-800 flex justify-between items-center">
+                  <div className="pt-4 border-t border-gray-50 flex justify-between items-center">
                     <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
                       Total Bayar
                     </p>

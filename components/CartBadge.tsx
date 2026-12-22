@@ -24,7 +24,7 @@ const CartBadge = () => {
   return (
     <Link
       href="/keranjang"
-      className="relative p-3 hover:bg-brand-50 dark:hover:bg-brand-950/30 hover:text-brand-600 rounded-2xl transition-all"
+      className="relative p-3 hover:bg-brand-50 hover:text-brand-600 rounded-2xl transition-all"
     >
       <ShoppingCart className="h-4 w-4 md:h-5 md:w-5" />
       <span className="absolute top-2 right-2 flex h-4 w-4">

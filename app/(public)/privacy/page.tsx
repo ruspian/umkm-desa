@@ -50,7 +50,7 @@ export default async function PrivacyPage() {
           </h1>
           <p className="text-gray-500 font-medium">
             Melindungi data Anda adalah prioritas utama kami di{" "}
-            <span className="font-bold text-gray-900 dark:text-white underline decoration-brand-500">
+            <span className="font-bold text-gray-900 underline decoration-brand-500">
               {siteName}
             </span>
             .
@@ -58,8 +58,8 @@ export default async function PrivacyPage() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl p-10 mb-16 shadow-sm">
-        <p className="text-gray-600 dark:text-gray-400 leading-relaxed font-medium">
+      <div className="bg-white border border-gray-100 rounded-3xl p-10 mb-16 shadow-sm">
+        <p className="text-gray-600 leading-relaxed font-medium">
           Kami menghargai privasi Anda dan berkomitmen untuk melindungi
           informasi pribadi yang Anda bagikan kepada kami. Kebijakan ini
           menjelaskan bagaimana kami mengumpulkan, menggunakan, dan menjaga
@@ -73,23 +73,23 @@ export default async function PrivacyPage() {
         {privacyPoints.map((point, index) => (
           <div
             key={index}
-            className="p-8 rounded-3xl border border-gray-50 dark:border-gray-800 bg-gray-50/30 dark:bg-gray-900/30 hover:bg-white dark:hover:bg-gray-900 hover:shadow-2xl hover:shadow-brand-200/20 transition-all duration-500 group"
+            className="p-8 rounded-3xl border border-gray-50 bg-gray-50/30 hover:bg-white hover:shadow-2xl hover:shadow-brand-200/20 transition-all duration-500 group"
           >
-            <div className="w-14 h-14 bg-white dark:bg-gray-800 rounded-2xl flex items-center justify-center mb-6 shadow-md group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white transition-all duration-500">
+            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-md group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white transition-all duration-500">
               {point.icon}
             </div>
             <h3 className="text-xl font-bold mb-3 tracking-tight">
               {point.title}
             </h3>
-            <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed font-medium">
+            <p className="text-gray-500 text-sm leading-relaxed font-medium">
               {point.content}
             </p>
           </div>
         ))}
       </div>
 
-      <section className="mt-16 p-10 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-3xl flex flex-col md:flex-row items-center gap-8">
-        <div className="shrink-0 p-5 bg-gray-100 dark:bg-gray-800 rounded-full">
+      <section className="mt-16 p-10 border-2 border-dashed border-gray-100 rounded-3xl flex flex-col md:flex-row items-center gap-8">
+        <div className="shrink-0 p-5 bg-gray-100 rounded-full">
           <ShieldCheck size={32} className="text-emerald-600" />
         </div>
         <div>

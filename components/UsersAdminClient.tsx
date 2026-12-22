@@ -138,7 +138,7 @@ const UsersAdminClient = ({
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
             Daftar <span className="text-brand-600">Pengguna</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
@@ -150,7 +150,7 @@ const UsersAdminClient = ({
       </div>
 
       {/* Toolbar: Search & Filter */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white dark:bg-gray-900 p-4 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-sm">
         <div className="relative w-full group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors w-5 h-5" />
           <input
@@ -158,14 +158,14 @@ const UsersAdminClient = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama atau email..."
-            className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 outline-none transition-all"
+            className="w-full pl-12 pr-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 outline-none transition-all"
           />
         </div>
         <div className="flex gap-2 w-full md:w-auto">
           <select
             value={searchParams?.get("role") || "semua"}
             onChange={(e) => handleFilterChange(e.target.value)}
-            className="flex-1 md:w-40 px-4 py-3 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl text-sm font-bold outline-none cursor-pointer"
+            className="flex-1 md:w-40 px-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-bold outline-none cursor-pointer"
           >
             <option value="semua">Semua Role</option>
             <option value="ADMIN">Admin</option>
@@ -176,11 +176,11 @@ const UsersAdminClient = ({
       </div>
 
       {/* Modern Table Container */}
-      <div className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-gray-50 dark:border-gray-800">
+              <tr className="border-b border-gray-50">
                 <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
                   Pengguna
                 </th>
@@ -195,20 +195,20 @@ const UsersAdminClient = ({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
+            <tbody className="divide-y divide-gray-50">
               {users.length > 0 ? (
                 users.map((user) => (
                   <tr
                     key={user.id}
-                    className="group hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-all"
+                    className="group hover:bg-gray-50/50 transition-all"
                   >
                     <td className="px-8 py-6">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center text-brand-600 font-bold text-lg shadow-inner">
+                        <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg shadow-inner">
                           {user.name?.charAt(0).toUpperCase() || <User />}
                         </div>
                         <div>
-                          <p className="font-bold text-gray-900 dark:text-white leading-none mb-1">
+                          <p className="font-bold text-gray-900 leading-none mb-1">
                             {user.name}
                           </p>
                           <p className="text-sm text-gray-400 font-medium">
@@ -219,23 +219,23 @@ const UsersAdminClient = ({
                     </td>
                     <td className="px-8 py-6">
                       {user.role === "ADMIN" && (
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 text-xs font-bold uppercase tracking-tighter border border-purple-100 dark:border-purple-800">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-purple-50 text-purple-600 text-xs font-bold uppercase tracking-tighter border border-purple-100">
                           <ShieldCheck size={14} /> Admin
                         </span>
                       )}
                       {user.role === "PENJUAL" && (
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-tighter border border-emerald-100 dark:border-emerald-800">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold uppercase tracking-tighter border border-emerald-100">
                           <Store size={14} /> Penjual
                         </span>
                       )}
                       {user.role === "USER" && (
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-tighter border border-blue-100 dark:border-blue-800">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-50 text-blue-600 text-xs font-bold uppercase tracking-tighter border border-blue-100">
                           <User size={14} /> Pembeli
                         </span>
                       )}
                     </td>
                     <td className="px-8 py-6">
-                      <p className="text-sm font-bold text-gray-500 dark:text-gray-400">
+                      <p className="text-sm font-bold text-gray-500">
                         {formatDateDisplay(
                           user.createdAt?.toLocaleString() || "",
                         )}
@@ -255,7 +255,7 @@ const UsersAdminClient = ({
                               (user.name as string) || "pengguna",
                             )
                           }
-                          className="p-3 rounded-2xl bg-gray-50 dark:bg-gray-800 text-gray-500 hover:text-brand-600 transition-colors"
+                          className="p-3 rounded-2xl bg-gray-50 text-gray-500 hover:text-brand-600 transition-colors"
                         >
                           <KeyRound size={18} />
                         </button>
@@ -273,12 +273,12 @@ const UsersAdminClient = ({
                   {/* colSpan={7} agar sel ini menempati seluruh lebar tabel */}
                   <td colSpan={7} className="p-10 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4">
-                      <div className="w-20 h-20 bg-gray-50 dark:bg-gray-800 rounded-3xl flex items-center justify-center text-gray-400">
+                      <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center text-gray-400">
                         {/* Kamu bisa tambah ikon search atau box kosong di sini */}
                         <Search size={32} />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-xl font-bold text-gray-900 dark:text-white">
+                        <p className="text-xl font-bold text-gray-900">
                           Pengguna tidak ditemukan
                         </p>
                         <p className="text-sm text-gray-500 font-medium">

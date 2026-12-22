@@ -3,7 +3,6 @@ import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "@/app/globals.css";
 import AuthProvider from "@/providers/authProvider";
 import { Toaster } from "sonner";
-import Theme from "@/providers/themeProvider";
 import { SiteProvider } from "@/providers/siteProvider";
 import { getSiteSettings } from "@/lib/site-settings";
 
@@ -40,16 +39,14 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
 
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" style={{ colorScheme: "light" }}>
       <body
         className={`${display.variable} ${body.variable} font-sans antialiased`}
       >
         <AuthProvider>
           <SiteProvider value={settings}>
-            <Theme attribute="class" defaultTheme="system" enableSystem>
-              {children}
-              <Toaster position="top-center" richColors closeButton />
-            </Theme>
+            {children}
+            <Toaster position="top-center" richColors closeButton theme="light" />
           </SiteProvider>
         </AuthProvider>
       </body>

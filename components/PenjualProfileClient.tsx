@@ -144,10 +144,10 @@ export default function PenjualProfileClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <div className="rounded-3xl p-8 md:p-10 border border-gray-100 dark:border-gray-800 shadow-sm space-y-8">
+          <div className="rounded-3xl p-8 md:p-10 border border-gray-100 shadow-sm space-y-8">
             <h3 className="text-2xl font-bold flex items-center gap-3">
               <Store className="text-brand-600" size={24} />{" "}
-              <span className="text-background dark:text-foreground">
+              <span className="text-background">
                 Informasi Toko
               </span>
             </h3>
@@ -165,7 +165,7 @@ export default function PenjualProfileClient({
                   }
                   name="namaToko"
                   placeholder="Keripik Tempe Barokah"
-                  className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                 />
               </div>
 
@@ -181,16 +181,16 @@ export default function PenjualProfileClient({
                   name="deskripsi"
                   rows={4}
                   placeholder="Ceritakan sejarah singkat atau keunggulan produk kamu..."
-                  className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 resize-none"
+                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 resize-none"
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl p-8 md:p-10 border border-gray-100 dark:border-gray-800 shadow-sm space-y-8">
+          <div className="rounded-3xl p-8 md:p-10 border border-gray-100 shadow-sm space-y-8">
             <h3 className="text-2xl font-bold flex items-center gap-3">
               <MapPin className="text-brand-600" size={24} />{" "}
-              <span className="text-background dark:text-foreground">
+              <span className="text-background">
                 Kontak & Lokasi
               </span>
             </h3>
@@ -213,7 +213,7 @@ export default function PenjualProfileClient({
                     name="whatsapp"
                     type="text"
                     placeholder="0812..."
-                    className="w-full pl-16 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none"
+                    className="w-full pl-16 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none"
                   />
                 </div>
               </div>
@@ -227,7 +227,7 @@ export default function PenjualProfileClient({
                   onChange={(e) => handleInputChange("alamat", e.target.value)}
                   type="text"
                   placeholder="Jl. Raya Utama No. 123..."
-                  className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none"
+                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none"
                 />
               </div>
             </div>
@@ -235,9 +235,9 @@ export default function PenjualProfileClient({
         </div>
 
         <div className="space-y-8">
-          <div className="rounded-3xl p-8 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col items-center text-center">
+          <div className="rounded-3xl p-8 border border-gray-100 shadow-sm flex flex-col items-center text-center">
             {formData.logo ? (
-              <div className="relative w-40 h-40 rounded-3xl overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
+              <div className="relative w-40 h-40 rounded-3xl overflow-hidden group border-4 border-gray-50 shadow-xl">
                 <Image
                   src={formData.logo}
                   alt="Preview Produk"
@@ -258,7 +258,7 @@ export default function PenjualProfileClient({
               </div>
             ) : (
               <div className="relative group">
-                <div className="w-40 h-40 rounded-3xl bg-brand-100 dark:bg-gray-800 flex items-center justify-center border-4 border-white dark:border-gray-950 shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                <div className="w-40 h-40 rounded-3xl bg-brand-100 flex items-center justify-center border-4 border-white shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
                   <Store size={48} className="text-brand-600" />
                 </div>
                 <button className="absolute -bottom-2 -right-2 p-4 bg-gray-900 text-white rounded-2xl hover:bg-brand-600 transition-all shadow-xl active:scale-90">
@@ -273,7 +273,7 @@ export default function PenjualProfileClient({
                 />
               </div>
             )}
-            <h4 className="mt-8 font-bold text-xl ">Logo UMKM</h4>
+            <h4 className="mt-8 font-bold text-xl">Logo UMKM</h4>
             <p className="text-sm text-gray-400 font-medium mt-1 px-4">
               Disarankan ukuran 1:1 (Persegi) dengan kualitas tinggi.
             </p>

@@ -57,7 +57,7 @@ const Sidebar = () => {
       {/* TOMBOL TOGGLE MOBILE */}
       <button
         onClick={() => setIsOpen(true)}
-        className={`${isOpen ? "hidden" : "block"} lg:hidden fixed top-6 left-6 z-60 p-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl text-gray-600 dark:text-gray-300 animate-in fade-in duration-300`}
+        className={`${isOpen ?"hidden" : "block"} lg:hidden fixed top-6 left-6 z-60 p-3 bg-white border border-gray-200 rounded-2xl shadow-xl text-gray-600 animate-in fade-in duration-300`}
       >
         <Menu size={24} />
       </button>
@@ -71,8 +71,7 @@ const Sidebar = () => {
 
       {/* ASIDE SIDEBAR */}
       <aside
-        className={`fixed left-0 top-0 h-full w-64 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 z-50 transition-transform duration-300 ease-in-out 
-        ${isOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`}
+        className={`fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 z-50 transition-transform duration-300 ease-in-out ${isOpen ?"translate-x-0" : "-translate-x-full"} lg:translate-x-0`}
       >
         {/* Tombol Tutup di dalam Sidebar */}
         <button
@@ -99,11 +98,8 @@ const Sidebar = () => {
                 key={item.name}
                 href={item.href}
                 onClick={() => setIsOpen(false)} // Tutup sidebar setelah klik menu (di mobile)
-                className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl transition-all duration-200 font-bold text-sm
-                ${
-                  isActive
-                    ? "bg-brand-600 text-white shadow-lg shadow-brand-600/30 rotate-0"
-                    : "text-gray-500 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-gray-900"
+                className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl transition-all duration-200 font-bold text-sm ${ isActive ?"bg-brand-600 text-white shadow-lg shadow-brand-600/30 rotate-0"
+                    : "text-gray-500 hover:bg-brand-50 hover:text-brand-600 "
                 }`}
               >
                 {item.icon}
@@ -116,7 +112,7 @@ const Sidebar = () => {
         <div className="absolute bottom-8 w-full px-4">
           <button
             onClick={() => signOut({ redirectTo: "/" })}
-            className="flex items-center gap-3 px-5 py-3.5 w-full text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-2xl transition-all font-bold text-sm"
+            className="flex items-center gap-3 px-5 py-3.5 w-full text-red-500 hover:bg-red-50 rounded-2xl transition-all font-bold text-sm"
           >
             <LogOut size={20} />
             Keluar Akun

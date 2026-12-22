@@ -13,15 +13,15 @@ const PenjualDashboardClient = ({
     <div className="p-4 md:p-10 space-y-10 max-w-400 mx-auto animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight ">
+          <h1 className="text-4xl font-bold tracking-tight">
             Statistik <span className="text-brand-600">Dagangan</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Pantau performa produk UMKM kamu secara real-time.
           </p>
         </div>
-        <div className="px-6 py-3 rounded-2xl border border-brand-500 dark:border-gray-800 shadow-sm">
-          <p className="text-[10px] font-bold text-brand-500 dark:text-gray-400 uppercase tracking-widest">
+        <div className="px-6 py-3 rounded-2xl border border-brand-500 shadow-sm">
+          <p className="text-[10px] font-bold text-brand-500 uppercase tracking-widest">
             Update Terakhir
           </p>
           <p className="text-sm font-bold">{lastUpdate}</p>
@@ -39,14 +39,14 @@ const PenjualDashboardClient = ({
             />
 
             <div className="relative">
-              <div className="w-12 h-12 rounded-2xl border hover:border-brand-500 shadow-inner flex items-center justify-center mb-6 ">
+              <div className="w-12 h-12 rounded-2xl border hover:border-brand-500 shadow-inner flex items-center justify-center mb-6">
                 {stat.icon}
               </div>
               <p className="text-gray-400 font-bold text-xs uppercase tracking-widest">
                 {stat.label}
               </p>
               <div className="flex items-end justify-between mt-2">
-                <h2 className="text-4xl font-bold ">{stat.value}</h2>
+                <h2 className="text-4xl font-bold">{stat.value}</h2>
                 <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
                   {stat.change}
                 </span>
@@ -57,7 +57,7 @@ const PenjualDashboardClient = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 rounded-3xl p-8 border border-gray-100 dark:border-gray-800 shadow-sm">
+        <div className="lg:col-span-2 rounded-3xl p-8 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-xl font-bold flex items-center gap-2">
               <AlertTriangle className="text-red-500" size={24} />
@@ -85,9 +85,9 @@ const PenjualDashboardClient = ({
                   lowStockList.map((product) => (
                     <tr
                       key={product.id}
-                      className="group bg-gray-50/50 dark:bg-gray-800/50 hover:bg-gray-50 transition-colors"
+                      className="group bg-gray-50/50 hover:bg-gray-50 transition-colors"
                     >
-                      <td className="py-4 pl-4 rounded-l-2xl border-y border-l border-gray-100 dark:border-gray-800">
+                      <td className="py-4 pl-4 rounded-l-2xl border-y border-l border-gray-100">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 relative rounded-lg overflow-hidden border border-gray-200">
                             <Image
@@ -97,26 +97,24 @@ const PenjualDashboardClient = ({
                               className="object-cover"
                             />
                           </div>
-                          <span className="font-bold text-sm text-gray-900 dark:text-white line-clamp-1">
+                          <span className="font-bold text-sm text-gray-900 line-clamp-1">
                             {product.name}
                           </span>
                         </div>
                       </td>
-                      <td className="py-4 text-center border-y border-gray-100 dark:border-gray-800">
+                      <td className="py-4 text-center border-y border-gray-100">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-bold ${
-                            product.stock <= 2
-                              ? "bg-red-100 text-red-600"
+                          className={`px-3 py-1 rounded-full text-xs font-bold ${ product.stock <= 2 ?"bg-red-100 text-red-600"
                               : "bg-brand-100 text-brand-600"
                           }`}
                         >
                           {product.stock} Unit
                         </span>
                       </td>
-                      <td className="py-4 text-right pr-4 rounded-r-2xl border-y border-r border-gray-100 dark:border-gray-800">
+                      <td className="py-4 text-right pr-4 rounded-r-2xl border-y border-r border-gray-100">
                         <Link
                           href={`/toko/produk-saya/edit/${product.slug}`}
-                          className="inline-flex items-center justify-center w-8 h-8 bg-white dark:bg-gray-700 rounded-lg text-gray-400 hover:text-brand-600 shadow-sm border border-gray-100 transition-all"
+                          className="inline-flex items-center justify-center w-8 h-8 bg-white rounded-lg text-gray-400 hover:text-brand-600 shadow-sm border border-gray-100 transition-all"
                         >
                           <ArrowUpRight size={16} />
                         </Link>

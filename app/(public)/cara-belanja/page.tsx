@@ -56,9 +56,9 @@ export default async function CaraBelanjaPage() {
         {steps.map((step, index) => (
           <div
             key={index}
-            className="relative p-10 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-brand-200/20 transition-all group overflow-hidden"
+            className="relative p-10 bg-white border border-gray-100 rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-brand-200/20 transition-all group overflow-hidden"
           >
-            <span className="absolute -top-4 -right-4 text-[120px] font-bold text-gray-50 dark:text-gray-800/30 group-hover:text-brand-500/10 transition-colors z-0">
+            <span className="absolute -top-4 -right-4 text-[120px] font-bold text-gray-50 group-hover:text-brand-500/10 transition-colors z-0">
               {index + 1}
             </span>
 
@@ -72,7 +72,7 @@ export default async function CaraBelanjaPage() {
                 <h3 className="text-2xl font-bold tracking-tight">
                   {step.title}
                 </h3>
-                <p className="text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
+                <p className="text-gray-500 font-medium leading-relaxed">
                   {step.desc}
                 </p>
               </div>
@@ -81,7 +81,7 @@ export default async function CaraBelanjaPage() {
         ))}
       </div>
 
-      <div className="mt-24 p-12 bg-gray-900 dark:bg-brand-600 rounded-3xl text-center space-y-8 relative overflow-hidden">
+      <div className="mt-24 p-12 bg-gray-900 rounded-3xl text-center space-y-8 relative overflow-hidden">
         <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
 
         <div className="relative z-10">
@@ -111,7 +111,7 @@ export default async function CaraBelanjaPage() {
       </div>
 
       <div className="mt-16 text-center">
-        <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-gray-800 rounded-full text-xs font-bold text-gray-500 uppercase tracking-widest">
+        <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 rounded-full text-xs font-bold text-gray-500 uppercase tracking-widest">
           <span className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
           Sistem kami mencatat stok secara otomatis saat Anda Checkout WA
         </div>

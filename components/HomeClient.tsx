@@ -4,7 +4,6 @@ import { SearchX } from "lucide-react";
 import KategoriFilter from "@/components/KategoriFilter";
 import Hero, { FALLBACK_ITEMS, type HeroItem } from "@/components/home/Hero";
 import { ProductCard } from "@/components/home/ProductCard";
-import { CategoryMarquee } from "@/components/home/CategoryMarquee";
 import { KisahToko, type KisahTokoData } from "@/components/home/KisahToko";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { HomeProductType } from "@/types/product";
@@ -90,7 +89,7 @@ const HomeClient = ({
   // Foto produk asli kalau sudah cukup banyak; kalau belum, ilustrasi bawaan
   const photoItems: HeroItem[] = featuredProducts
     .filter((p) => !!p.images)
-    .slice(0, 8)
+    .slice(0, 3)
     .map((p) => ({
       key: p.id,
       title: p.name as string,
@@ -98,7 +97,7 @@ const HomeClient = ({
       href: `/product/${p.slug}`,
       image: p.images,
     }));
-  const heroItems = photoItems.length >= 5 ? photoItems : FALLBACK_ITEMS;
+  const heroItems = photoItems.length >= 3 ? photoItems : FALLBACK_ITEMS;
 
   const sellerLabel =
     user?.role === "PENJUAL"
@@ -114,15 +113,12 @@ const HomeClient = ({
   return (
     <main className="w-full">
       {showLanding && (
-        <>
-          <Hero
-            items={heroItems}
-            sellerLabel={sellerLabel}
-            sellerBusy={isBecomingSeller}
-            onSellerClick={handleDaftarPenjual}
-          />
-          <CategoryMarquee />
-        </>
+        <Hero
+          items={heroItems}
+          sellerLabel={sellerLabel}
+          sellerBusy={isBecomingSeller}
+          onSellerClick={handleDaftarPenjual}
+        />
       )}
 
       <div id="produk" className="scroll-mt-20">

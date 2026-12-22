@@ -115,9 +115,9 @@ export default function GamifiedRegisterCard() {
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 flex flex-col gap-6"
+        className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 flex flex-col gap-6"
       >
-        <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-gray-100">
+        <h2 className="text-3xl font-bold text-center text-gray-900">
           {success ? "Selamat!" : "Daftar!"}
         </h2>
 
@@ -175,7 +175,7 @@ export default function GamifiedRegisterCard() {
           </Button>
         </form>
         {!success && (
-          <p className="text-center text-sm text-gray-500 dark:text-gray-300 mt-2">
+          <p className="text-center text-sm text-gray-500 mt-2">
             Sudah Punya akun?{" "}
             <Link href="/login" className="text-brand-500 hover:underline">
               Masuk

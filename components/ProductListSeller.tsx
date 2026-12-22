@@ -42,14 +42,14 @@ const ProductListSeller = ({
         <h2 className="text-3xl font-bold tracking-tight">
           Semua <span className="text-brand-600">Produk Toko</span>
         </h2>
-        <div className="h-0.5 flex-1 bg-gray-100 dark:bg-gray-800" />
+        <div className="h-0.5 flex-1 bg-gray-100" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {products.map((product) => (
           <div
             key={product?.id}
-            className="group bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 p-4 transition-all hover:shadow-2xl"
+            className="group bg-white rounded-3xl border border-gray-100 p-4 transition-all hover:shadow-2xl"
           >
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4">
               <Image
@@ -70,7 +70,7 @@ const ProductListSeller = ({
             </div>
             <h3 className="font-bold text-lg line-clamp-1">{product?.name}</h3>
             <p className="text-brand-600 font-bold mt-2 flex justify-between">
-              <span className="text-sm font-bold text-gray-900 dark:text-white">
+              <span className="text-sm font-bold text-gray-900">
                 {formatCurrency(product?.finalPrice)}
               </span>
               {product?.hasDiscount && (
@@ -81,7 +81,7 @@ const ProductListSeller = ({
             </p>
             <Link
               href={`/product/${product?.slug}`}
-              className="mt-4 block w-full py-3 text-center bg-gray-50 dark:bg-gray-800 rounded-xl font-bold text-sm hover:bg-brand-600 hover:text-white transition-all"
+              className="mt-4 block w-full py-3 text-center bg-gray-50 rounded-xl font-bold text-sm hover:bg-brand-600 hover:text-white transition-all"
             >
               Lihat Detail
             </Link>

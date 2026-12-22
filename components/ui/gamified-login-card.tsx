@@ -102,13 +102,13 @@ export default function GamifiedLoginCard() {
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 flex flex-col gap-6"
+        className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 flex flex-col gap-6"
       >
-        <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-gray-100">
+        <h2 className="text-3xl font-bold text-center text-gray-900">
           {success ? (
             "Selamat Datang!"
           ) : (
-            <p className="text-foreground dark:text-background">
+            <p className="text-foreground">
               <BrandLockup markSize={34} />
             </p>
           )}
@@ -158,7 +158,7 @@ export default function GamifiedLoginCard() {
         </Button>
 
         {!success && (
-          <p className="text-center text-sm text-gray-500 dark:text-gray-300 -mt-2">
+          <p className="text-center text-sm text-gray-500 -mt-2">
             <Link
               href="/lupa-password"
               className="text-brand-500 hover:underline"
@@ -169,7 +169,7 @@ export default function GamifiedLoginCard() {
         )}
 
         {!success && (
-          <p className="text-center text-sm text-gray-500 dark:text-gray-300 mt-2">
+          <p className="text-center text-sm text-gray-500 mt-2">
             Belum punya akun?{" "}
             <Link href="/register" className="text-brand-500 hover:underline">
               Daftar!

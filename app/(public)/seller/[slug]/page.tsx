@@ -131,19 +131,19 @@ export default async function TokoProfilePage({
   const totalPage = Math.ceil(seller.totalProducts / ITEMS_PER_PAGE);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-950">
-      <section className="bg-gray-50 dark:bg-gray-900/50 py-16 border-b border-gray-100 dark:border-gray-800">
+    <div className="min-h-screen bg-white">
+      <section className="bg-gray-50 py-16 border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
           <Image
             src={seller.image}
             alt={seller.name}
             width={200}
             height={200}
-            className="w-32 h-32 md:w-40 md:h-40 rounded-3xl shadow-2xl border-8 border-white dark:border-gray-800"
+            className="w-32 h-32 md:w-40 md:h-40 rounded-3xl shadow-2xl border-8 border-white"
           />
           <div className="flex-1 space-y-4">
             <div className="space-y-1">
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white tracking-tighter">
+              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tighter">
                 {seller.name}
               </h1>
               <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm font-bold text-gray-500">
@@ -155,7 +155,7 @@ export default async function TokoProfilePage({
                 </span>
               </div>
             </div>
-            <p className="max-w-2xl text-gray-500 dark:text-gray-400 font-medium italic">
+            <p className="max-w-2xl text-gray-500 font-medium italic">
               &quot;{seller.bio}&quot;
             </p>
             <ShareToko

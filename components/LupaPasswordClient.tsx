@@ -19,13 +19,13 @@ const LupaPasswordClient = () => {
   }`;
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-16 bg-gray-50 dark:bg-gray-950">
-      <div className="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 flex flex-col gap-6">
-        <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
+    <main className="min-h-screen flex items-center justify-center px-4 py-16 bg-gray-50">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 flex flex-col gap-6">
+        <h1 className="text-2xl font-bold text-center text-gray-900">
           Lupa Password
         </h1>
 
-        <p className="text-sm text-center text-gray-500 dark:text-gray-300">
+        <p className="text-sm text-center text-gray-500">
           Hubungi admin {siteName} lewat WhatsApp. Admin akan mengirim link
           untuk membuat password baru. Link berlaku 1 jam dan hanya bisa dipakai
           sekali.

@@ -25,18 +25,18 @@ export default function ModalDelete({ onConfirm, name }: ModalDeleteProps) {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 shadow-2xl space-y-6 scale-in-center">
-            <div className="w-20 h-20 bg-red-100 dark:bg-red-900/30 text-red-600 rounded-3xl flex items-center justify-center mx-auto mb-4">
+          <div className="bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl space-y-6 scale-in-center">
+            <div className="w-20 h-20 bg-red-100 text-red-600 rounded-3xl flex items-center justify-center mx-auto mb-4">
               <AlertCircle size={40} />
             </div>
 
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-gray-900">
                 Hapus Produk?
               </h2>
               <p className="text-gray-500 text-sm">
                 Kamu yakin ingin menghapus{" "}
-                <span className="font-bold text-gray-900 dark:text-white">
+                <span className="font-bold text-gray-900">
                   &quot;{name}&quot;
                 </span>
                 ? Data yang dihapus tidak bisa dikembalikan.
@@ -47,14 +47,14 @@ export default function ModalDelete({ onConfirm, name }: ModalDeleteProps) {
               <button
                 onClick={() => setIsOpen(false)}
                 disabled={loading}
-                className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl font-bold hover:bg-gray-200 transition-all disabled:opacity-50"
+                className="flex-1 py-4 bg-gray-100 text-gray-900 rounded-2xl font-bold hover:bg-gray-200 transition-all disabled:opacity-50"
               >
                 Batal
               </button>
               <button
                 onClick={handleDelete}
                 disabled={loading}
-                className="flex-1 py-4 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 shadow-lg shadow-red-200 dark:shadow-none transition-all disabled:bg-red-400"
+                className="flex-1 py-4 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 shadow-lg shadow-red-200 transition-all disabled:bg-red-400"
               >
                 {loading ? "Menghapus..." : "Ya, Hapus"}
               </button>

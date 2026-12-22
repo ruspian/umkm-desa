@@ -45,20 +45,20 @@ const TokoStatusCard = ({
   return (
     <section className="space-y-4">
       {expired && (
-        <div className="flex gap-4 items-start p-6 rounded-3xl bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900">
+        <div className="flex gap-4 items-start p-6 rounded-3xl bg-red-50 border border-red-100">
           <AlertTriangle className="text-red-600 shrink-0" />
           <div className="space-y-1">
-            <p className="font-bold text-red-700 dark:text-red-400">
+            <p className="font-bold text-red-700">
               Masa aktif toko sudah habis
             </p>
-            <p className="text-sm text-red-600/80 dark:text-red-300/80">
+            <p className="text-sm text-red-600/80">
               Toko dan produkmu disembunyikan dari pembeli sampai diperpanjang.
             </p>
             {contactHref && (
               <Link
                 href={contactHref}
                 target="_blank"
-                className="inline-block mt-2 text-sm font-bold text-red-700 dark:text-red-300 underline"
+                className="inline-block mt-2 text-sm font-bold text-red-700 underline"
               >
                 Hubungi admin untuk perpanjang
               </Link>
@@ -68,17 +68,17 @@ const TokoStatusCard = ({
       )}
 
       {endingSoon && (
-        <div className="flex gap-4 items-start p-6 rounded-3xl bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900">
+        <div className="flex gap-4 items-start p-6 rounded-3xl bg-amber-50 border border-amber-100">
           <CalendarClock className="text-amber-600 shrink-0" />
           <div className="space-y-1">
-            <p className="font-bold text-amber-700 dark:text-amber-400">
+            <p className="font-bold text-amber-700">
               Masa aktif tinggal {left} hari
             </p>
             {contactHref && (
               <Link
                 href={contactHref}
                 target="_blank"
-                className="inline-block text-sm font-bold text-amber-700 dark:text-amber-300 underline"
+                className="inline-block text-sm font-bold text-amber-700 underline"
               >
                 Hubungi admin untuk perpanjang
               </Link>
@@ -88,11 +88,11 @@ const TokoStatusCard = ({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 space-y-3">
+        <div className="lg:col-span-2 p-6 rounded-3xl bg-white border border-gray-100 space-y-3">
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
             <Link2 size={14} /> Link tokomu
           </p>
-          <p className="font-bold text-lg text-gray-900 dark:text-white break-all">
+          <p className="font-bold text-lg text-gray-900 break-all">
             /{slug}
           </p>
           {isVerified && !expired ? (
@@ -104,12 +104,12 @@ const TokoStatusCard = ({
           )}
         </div>
 
-        <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 space-y-4">
+        <div className="p-6 rounded-3xl bg-white border border-gray-100 space-y-4">
           <div>
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
               <CalendarClock size={14} /> Masa aktif
             </p>
-            <p className="font-bold text-gray-900 dark:text-white mt-1">
+            <p className="font-bold text-gray-900 mt-1">
               {activeUntil
                 ? expired
                   ? "Sudah habis"
@@ -123,7 +123,7 @@ const TokoStatusCard = ({
               <PackageCheck size={14} /> Kuota produk
             </p>
             <p
-              className={`font-bold mt-1 ${limitReached ? "text-red-600" : "text-gray-900 dark:text-white"}`}
+              className={`font-bold mt-1 ${limitReached ?"text-red-600" : "text-gray-900 "}`}
             >
               {productLimit === null
                 ? `${productCount} produk (tanpa batas)`
