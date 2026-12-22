@@ -192,11 +192,6 @@ const Hero = ({ items, sellerLabel, sellerBusy, onSellerClick }: HeroProps) => {
 
         <div className="px-6 lg:pr-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
           <div className="relative mx-auto aspect-square w-full max-w-[36rem]">
-            {/* Piringan datar di belakang kartu */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-[7%] rounded-full border-[1.5px] border-ink bg-brand-300"
-            />
             {items.slice(0, 3).map((item, i) => (
               <Link
                 key={item.key}

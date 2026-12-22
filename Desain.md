@@ -153,7 +153,7 @@ Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai 
 
 ### Hal yang sengaja berbeda dari panduan
 
-- **Isi hero:** tiga kartu bertumpuk di atas piringan oranye. Foto produk asli penjual dipakai kalau ada minimal 3 produk unggulan berfoto. Kalau belum, tampil ilustrasi makanan bergaris arang buatan sendiri.
+- **Isi hero:** tiga kartu bertumpuk tanpa latar tambahan. Foto produk asli penjual dipakai kalau ada minimal 3 produk unggulan berfoto. Kalau belum, tampil ilustrasi makanan bergaris arang buatan sendiri.
 - **Tanpa marquee dan tanpa galeri geser:** keduanya sempat dibuat, lalu dihapus karena terasa ramai dan tidak menambah informasi.
 - **Tanpa mode gelap:** palet krem, garis arang, dan bayangan datar dirancang untuk latar terang. Satu tema berarti satu tampilan yang diuji.
 - **Kisah di balik dapur desa:** belum ada foto pelaku UMKM dan kutipan resmi, jadi bagian ini menampilkan satu toko terverifikasi sungguhan (logo dan deskripsi yang ditulis penjualnya sendiri). Tidak ada kutipan karangan. Kalau belum ada toko yang memenuhi syarat, bagian ini tidak tampil.
