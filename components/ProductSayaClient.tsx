@@ -106,7 +106,7 @@ export default function ProductSayaClient({
         <Link href="/toko/produk-saya/tambah">
           <button
             disabled={!verified}
-            className="flex items-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold shadow-xl hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold shadow-xl hover:bg-brand-600 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus size={20} />
             Tambah Produk
@@ -114,7 +114,7 @@ export default function ProductSayaClient({
         </Link>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4 p-4 rounded-3xl border border-gray-200 dark:border-gray-200 shadow-sm">
+      <div className="flex flex-col md:flex-row gap-4 p-4 rounded-3xl border border-gray-200 shadow-sm">
         <div className="relative flex-1 group">
           <Search
             className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors"
@@ -145,9 +145,9 @@ export default function ProductSayaClient({
           products.map((product) => (
             <div
               key={product.id}
-              className="group p-6 rounded-3xl border border-gray-100 dark:border-brand-500 hover:shadow-2xl hover:shadow-gray-200/50 dark:hover:shadow-none transition-all flex flex-col md:flex-row items-center gap-6"
+              className="group p-6 rounded-3xl border border-gray-100 hover:shadow-2xl hover:shadow-gray-200/50 transition-all flex flex-col md:flex-row items-center gap-6"
             >
-              <div className="w-full md:w-32 h-32 rounded-3xl overflow-hidden bg-gray-100 shrink-0 border-4 border-gray-50 dark:border-gray-800">
+              <div className="w-full md:w-32 h-32 rounded-3xl overflow-hidden bg-gray-100 shrink-0 border-4 border-gray-50">
                 <Image
                   src={product.images}
                   alt={product.nama as string}
@@ -158,7 +158,7 @@ export default function ProductSayaClient({
               </div>
 
               <div className="flex-1 space-y-1 text-center md:text-left">
-                <h3 className="text-xl font-bold ">{product.nama}</h3>
+                <h3 className="text-xl font-bold">{product.nama}</h3>
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm font-bold">
                   <p className="text-brand-600">
                     Rp {product.price.toLocaleString("id-ID")}
@@ -186,7 +186,7 @@ export default function ProductSayaClient({
                 )}
               </div>
 
-              <div className="flex items-center gap-2 border-t md:border-t-0 md:border-l border-gray-100 dark:border-gray-800 pt-4 md:pt-0 md:pl-6 w-full md:w-auto justify-center">
+              <div className="flex items-center gap-2 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6 w-full md:w-auto justify-center">
                 <Link
                   href={`/product/${product.slug}`}
                   title="Lihat detail"
@@ -209,7 +209,7 @@ export default function ProductSayaClient({
             </div>
           ))
         ) : (
-          <div className="group p-6 rounded-3xl border border-gray-100 dark:border-gray-800 hover:shadow-2xl hover:shadow-gray-200/50 dark:hover:shadow-none transition-all flex flex-col md:flex-row items-center gap-6">
+          <div className="group p-6 rounded-3xl border border-gray-100 hover:shadow-2xl hover:shadow-gray-200/50 transition-all flex flex-col md:flex-row items-center gap-6">
             <p className="text-gray-500 font-medium text-center w-full">
               Tidak ada produk ditemukan.
             </p>

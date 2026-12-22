@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import ProfilDropdown from "./ProfilDropdown";
-import { ThemeToggle } from "./ThemeToggle";
 import CartBadge from "./CartBadge";
 import { useDebounce } from "use-debounce";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -67,7 +66,7 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-brand-200/60 focus-visible:outline-2 focus-visible:outline-ink dark:hover:bg-brand-500/20"
+                className="rounded-full px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-brand-200/60 focus-visible:outline-2 focus-visible:outline-ink"
               >
                 {item.label}
               </Link>
@@ -80,12 +79,10 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
               aria-label="Cari produk"
               aria-expanded={openSearch}
               onClick={() => setOpenSearch(!openSearch)}
-              className={`rounded-full p-2.5 text-foreground transition-colors hover:bg-brand-200/60 active:scale-95 dark:hover:bg-brand-500/20 ${openSearch ? "bg-brand-200/60 dark:bg-brand-500/20" : ""}`}
+              className={`rounded-full p-2.5 text-foreground transition-colors hover:bg-brand-200/60 active:scale-95 ${openSearch ?"bg-brand-200/60 " : ""}`}
             >
               <Search className="size-[1.15rem]" aria-hidden="true" />
             </button>
-
-            <ThemeToggle />
 
             {isAuthenticated ? (
               <div className="flex items-center">
@@ -95,7 +92,7 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
             ) : (
               <Link
                 href="/login"
-                className="rounded-full px-3.5 py-2.5 text-sm font-bold text-foreground hover:bg-brand-200/60 dark:hover:bg-brand-500/20"
+                className="rounded-full px-3.5 py-2.5 text-sm font-bold text-foreground hover:bg-brand-200/60"
               >
                 Masuk
               </Link>
@@ -111,8 +108,7 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
         </div>
 
         <div
-          className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${
-            openSearch ? "max-h-24 opacity-100" : "max-h-0 opacity-0"
+          className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${ openSearch ?"max-h-24 opacity-100" : "max-h-0 opacity-0"
           }`}
         >
           <form

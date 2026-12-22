@@ -60,7 +60,7 @@ const TokoPlanControls = ({
   return (
     <div className="space-y-3 min-w-64">
       <p
-        className={`text-sm font-bold ${expired ? "text-red-600" : left !== null && left <= 7 ? "text-amber-600" : "text-gray-700 dark:text-gray-200"}`}
+        className={`text-sm font-bold ${expired ?"text-red-600" : left !== null && left <= 7 ? "text-amber-600" : "text-gray-700 "}`}
       >
         {activeUntil
           ? expired
@@ -75,7 +75,7 @@ const TokoPlanControls = ({
           onChange={(e) => setDays(Number(e.target.value))}
           disabled={isPending}
           aria-label="Durasi perpanjangan"
-          className="px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 text-sm font-bold outline-none"
+          className="px-3 py-2 rounded-xl bg-gray-50 text-sm font-bold outline-none"
         >
           {EXTEND_DAY_OPTIONS.map((d) => (
             <option key={d} value={d}>
@@ -100,7 +100,7 @@ const TokoPlanControls = ({
                 run(() => SetTokoUnlimited(tokoId));
               }
             }}
-            className="px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-sm font-bold disabled:opacity-50"
+            className="px-3 py-2 rounded-xl bg-gray-100 text-sm font-bold disabled:opacity-50"
           >
             Tanpa batas
           </button>
@@ -117,13 +117,13 @@ const TokoPlanControls = ({
           disabled={isPending}
           placeholder={`Bawaan (${defaultLimit ?? "tanpa batas"})`}
           aria-label="Batas produk toko"
-          className="w-36 px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 text-sm font-bold outline-none"
+          className="w-36 px-3 py-2 rounded-xl bg-gray-50 text-sm font-bold outline-none"
         />
         <button
           type="button"
           disabled={isPending}
           onClick={handleLimit}
-          className="px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-sm font-bold disabled:opacity-50"
+          className="px-3 py-2 rounded-xl bg-gray-100 text-sm font-bold disabled:opacity-50"
         >
           Atur kuota
         </button>

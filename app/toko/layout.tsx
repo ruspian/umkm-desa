@@ -54,7 +54,7 @@ export default async function PenjualLayout({
   ];
 
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-black">
+    <div className="flex min-h-screen bg-gray-50">
       <SidebarToko menuItems={menuItems} />
 
       <main className="flex-1 ml-0 lg:ml-72 w-full min-h-screen transition-all duration-300">

@@ -295,7 +295,7 @@ export function DropdownContent({
           animate="visible"
           exit="exit"
           style={{ transformOrigin: getTransformOrigin() }}
-          className={`absolute z-9999 min-w-32 overflow-hidden rounded-md border border-border bg-card text-card-foreground p-1 shadow-md dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] ${positionClasses} ${alignmentClasses} ${className}`}
+          className={`absolute z-9999 min-w-32 overflow-hidden rounded-md border border-border bg-card text-card-foreground p-1 shadow-md ${positionClasses} ${alignmentClasses} ${className}`}
           role="menu"
           aria-orientation="vertical"
           tabIndex={-1}
@@ -325,9 +325,7 @@ export function DropdownItem({
 
   return (
     <button
-      className={`relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-2 text-sm outline-none transition-colors ${
-        disabled
-          ? "pointer-events-none opacity-50 text-muted-foreground"
+      className={`relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-2 text-sm outline-none transition-colors ${ disabled ?"pointer-events-none opacity-50 text-muted-foreground"
           : destructive
             ? "text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
             : "text-muted-foreground hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"

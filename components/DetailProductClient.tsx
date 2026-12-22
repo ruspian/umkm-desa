@@ -65,7 +65,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         <div className="space-y-4">
-          <div className="aspect-square rounded-3xl overflow-hidden bg-gray-100 border border-gray-100 dark:border-gray-800 shadow-2xl">
+          <div className="aspect-square rounded-3xl overflow-hidden bg-gray-100 border border-gray-100 shadow-2xl">
             <Image
               src={product?.images as string}
               alt={product?.name as string}
@@ -78,7 +78,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
 
         <div className="space-y-8">
           <div className="space-y-2">
-            <h1 className="text-5xl font-bold text-gray-900 dark:text-white tracking-tighter">
+            <h1 className="text-5xl font-bold text-gray-900 tracking-tighter">
               {product?.name}
             </h1>
             <div className="flex items-center gap-4">
@@ -87,7 +87,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
               </p>
 
               {isDiscount && (
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400 line-through">
+                <p className="text-sm font-medium text-gray-500 line-through">
                   {formatCurrency(price)}
                 </p>
               )}
@@ -95,7 +95,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
 
             <div className="flex items-center gap-2">
               <span
-                className={`h-2 w-2 rounded-full ${isOutOfStock ? "bg-red-500" : "bg-emerald-500"}`}
+                className={`h-2 w-2 rounded-full ${isOutOfStock ?"bg-red-500" : "bg-emerald-500"}`}
               />
               <p className="text-xs font-bold text-gray-500">
                 {isOutOfStock ? "Stok Habis" : `Tersisa ${product.stock} unit`}
@@ -103,18 +103,18 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
             </div>
           </div>
 
-          <div className="p-6 bg-gray-50 dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800">
-            <h3 className="font-bold text-gray-900 dark:text-white mb-2 uppercase text-xs tracking-widest">
+          <div className="p-6 bg-gray-50 rounded-3xl border border-gray-100">
+            <h3 className="font-bold text-gray-900 mb-2 uppercase text-xs tracking-widest">
               Deskripsi Produk
             </h3>
-            <p className="text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+            <p className="text-gray-500 leading-relaxed font-medium">
               {product?.description}
             </p>
           </div>
 
           <Link
             href={`/seller/${product?.toko?.slug}`}
-            className="flex items-center justify-between p-6 border-2 border-gray-100 dark:border-gray-800 rounded-3xl hover:border-brand-500 transition-all group"
+            className="flex items-center justify-between p-6 border-2 border-gray-100 rounded-3xl hover:border-brand-500 transition-all group"
           >
             <div className="flex items-center gap-4">
               <Image
@@ -128,7 +128,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                   Penjual
                 </p>
-                <h4 className="font-bold text-gray-900 dark:text-white group-hover:text-brand-600 transition-colors">
+                <h4 className="font-bold text-gray-900 group-hover:text-brand-600 transition-colors">
                   {product?.toko?.namaToko}
                 </h4>
                 <p className="text-xs text-gray-500 font-medium">
@@ -143,9 +143,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
             <button
               disabled={isOutOfStock}
               onClick={handleAddToCart}
-              className={`flex-1 py-5 bg-gray-900  rounded-3xl font-bold text-lg transition-all flex items-center justify-center gap-3 ${
-                isOutOfStock || !user
-                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+              className={`flex-1 py-5 bg-gray-900 rounded-3xl font-bold text-lg transition-all flex items-center justify-center gap-3 ${ isOutOfStock || !user ?"bg-gray-100 text-gray-400 cursor-not-allowed"
                   : "bg-gray-900 text-white hover:bg-brand-600 shadow-xl"
               }`}
             >
@@ -168,7 +166,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
             </button>
           </div>
 
-          <div className="flex items-center gap-4 py-4 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex items-center gap-4 py-4 border-t border-gray-100">
             <ShieldCheck className="text-emerald-500" size={24} />
             <p className="text-sm font-bold text-gray-500 italic">
               Produk ini telah melewati verifikasi kurasi tim ASLISINI.

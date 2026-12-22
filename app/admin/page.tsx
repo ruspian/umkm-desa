@@ -56,7 +56,7 @@ export default async function AdminDashboard() {
     <div className="p-4 md:p-10 space-y-10 max-w-400 mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
             Ringkasan <span className="text-brand-600">Platform</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
@@ -64,7 +64,7 @@ export default async function AdminDashboard() {
             hari ini.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-white dark:bg-gray-900 p-2 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
+        <div className="flex items-center gap-2 bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
           <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold">
             {session.user.name.charAt(0).toUpperCase()}
           </div>
@@ -72,7 +72,7 @@ export default async function AdminDashboard() {
             <p className="text-xs font-bold text-gray-400 uppercase tracking-tighter">
               Status
             </p>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">
+            <p className="text-sm font-bold text-gray-900">
               {session.user.role}
             </p>
           </div>
@@ -83,21 +83,21 @@ export default async function AdminDashboard() {
         {stats.map((stat, i) => (
           <div
             key={i}
-            className="group relative bg-white dark:bg-gray-900 p-8 rounded-3xl border border-gray-100 dark:border-gray-800 hover:border-brand-200 transition-all duration-500 shadow-sm hover:shadow-2xl hover:-translate-y-2 overflow-hidden"
+            className="group relative bg-white p-8 rounded-3xl border border-gray-100 hover:border-brand-200 transition-all duration-500 shadow-sm hover:shadow-2xl hover:-translate-y-2 overflow-hidden"
           >
             <div
               className={`absolute top-0 right-0 w-32 h-32 ${stat.color} opacity-20 rounded-bl-full -mr-10 -mt-10 group-hover:scale-110 transition-transform duration-500`}
             />
 
             <div className="relative">
-              <div className="w-14 h-14 rounded-2xl bg-white dark:bg-gray-800 shadow-inner flex items-center justify-center mb-6">
+              <div className="w-14 h-14 rounded-2xl bg-white shadow-inner flex items-center justify-center mb-6">
                 {stat.icon}
               </div>
               <p className="text-gray-500 font-bold text-sm uppercase tracking-widest">
                 {stat.label}
               </p>
               <div className="flex items-baseline gap-2 mt-2">
-                <h2 className="text-5xl font-bold text-gray-900 dark:text-white">
+                <h2 className="text-5xl font-bold text-gray-900">
                   {stat.value}
                 </h2>
                 <span className="text-xs font-bold text-gray-400">
@@ -114,7 +114,7 @@ export default async function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 bg-white dark:bg-gray-900 rounded-3xl p-8 border border-gray-100 dark:border-gray-800 shadow-sm">
+        <div className="lg:col-span-2 bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-2xl font-bold flex items-center gap-3">
               <Activity className="text-brand-600" /> Konfirmasi Toko
@@ -131,7 +131,7 @@ export default async function AdminDashboard() {
             {toko?.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between p-4 rounded-3xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors border border-transparent hover:border-gray-100 dark:hover:border-gray-700"
+                className="flex items-center justify-between p-4 rounded-3xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100"
               >
                 <div className="flex items-center gap-4">
                   {item.logo ? (
@@ -143,12 +143,12 @@ export default async function AdminDashboard() {
                       className="w-10 h-10 rounded-xl"
                     />
                   ) : (
-                    <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center text-gray-400">
+                    <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400">
                       <Store size={24} />
                     </div>
                   )}
                   <div>
-                    <p className="font-bold text-gray-900 dark:text-white">
+                    <p className="font-bold text-gray-900">
                       {item.namaToko}
                     </p>
                     <p className="text-xs font-medium text-gray-400">
@@ -169,7 +169,7 @@ export default async function AdminDashboard() {
           </div>
         </div>
 
-        <div className="bg-brand-600 rounded-3xl p-8 text-white shadow-2xl shadow-brand-200 dark:shadow-none flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-brand-600 rounded-3xl p-8 text-white shadow-2xl shadow-brand-200 flex flex-col justify-between relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full -mr-32 -mt-32" />
           <div className="relative">
             <h3 className="text-2xl font-bold leading-tight">

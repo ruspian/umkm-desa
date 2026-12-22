@@ -1,8 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 /* Palet merek, mengikuti Desain.md. Satu-satunya tempat warna utama
    didefinisikan: ubah di sini untuk mengganti tampilan seluruh situs.
    brand = oranye hangat (500 = #F28C28 untuk tombol utama; 600-700 untuk teks
@@ -76,7 +74,7 @@
   --color-ink: var(--ink);
   --shadow-pop: 4px 4px 0 0 var(--pop);
   --shadow-pop-sm: 3px 3px 0 0 var(--pop);
-  --animate-marquee: marquee 38s linear infinite;
+  --animate-bob: bob 1.4s ease-in-out infinite;
   --animate-spin-slow: spin 5s linear infinite;
 
   --animate-spin-very-slow: spin 10s linear infinite;
@@ -117,42 +115,6 @@
   --sidebar-accent: #ffebcb;
   --sidebar-accent-foreground: #1f1d1b;
   --sidebar-border: rgb(31 29 27 / 14%);
-  --sidebar-ring: #f28c28;
-}
-
-.dark {
-  --ink: #fff8eb;
-  --pop: rgb(242 140 40 / 0.55);
-  --background: #181513;
-  --foreground: #fff8eb;
-  --card: #231f1c;
-  --card-foreground: #fff8eb;
-  --popover: #231f1c;
-  --popover-foreground: #fff8eb;
-  --primary: #f28c28;
-  --primary-foreground: #1f1d1b;
-  --secondary: #2e2823;
-  --secondary-foreground: #fff8eb;
-  --muted: #2e2823;
-  --muted-foreground: #b9ada0;
-  --accent: #2e2823;
-  --accent-foreground: #fff8eb;
-  --destructive: #ef6a62;
-  --border: rgb(255 248 235 / 14%);
-  --input: rgb(255 248 235 / 18%);
-  --ring: #f28c28;
-  --chart-1: #f6a043;
-  --chart-2: #ef6a62;
-  --chart-3: #fab868;
-  --chart-4: #fdd29b;
-  --chart-5: #fff8eb;
-  --sidebar: #231f1c;
-  --sidebar-foreground: #fff8eb;
-  --sidebar-primary: #f28c28;
-  --sidebar-primary-foreground: #1f1d1b;
-  --sidebar-accent: #2e2823;
-  --sidebar-accent-foreground: #fff8eb;
-  --sidebar-border: rgb(255 248 235 / 14%);
   --sidebar-ring: #f28c28;
 }
 
@@ -216,13 +178,17 @@
   }
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none !important;
+  .animate-bob {
+    animation: none;
   }
 }

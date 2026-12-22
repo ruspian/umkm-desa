@@ -42,7 +42,7 @@ export default async function DetailKurasiProdukPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-white dark:bg-gray-900 rounded-3xl p-4 border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden group">
+          <div className="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm overflow-hidden group">
             <div className="aspect-square rounded-3xl overflow-hidden bg-gray-50 relative">
               {product.images ? (
                 <Image
@@ -60,8 +60,7 @@ export default async function DetailKurasiProdukPage({
 
               <div className="absolute top-6 left-6">
                 <span
-                  className={`px-4 py-2 rounded-2xl text-[10px] font-bold uppercase tracking-widest shadow-lg ${
-                    product.status === "Approved"
+                  className={`px-4 py-2 rounded-2xl text-[10px] font-bold uppercase tracking-widest shadow-lg ${ product.status ==="Approved"
                       ? "bg-green-500 text-white"
                       : product.status === "Rejected"
                         ? "bg-red-500 text-white"
@@ -76,17 +75,17 @@ export default async function DetailKurasiProdukPage({
         </div>
 
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 border border-gray-100 dark:border-gray-800 shadow-sm space-y-6">
+          <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm space-y-6">
             <div>
               <p className="text-brand-600 font-bold text-xs uppercase tracking-widest mb-1">
                 {product.category}
               </p>
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white leading-tight">
+              <h2 className="text-3xl font-bold text-gray-900 leading-tight">
                 {product.name}
               </h2>
             </div>
 
-            <div className="flex items-center gap-6 py-4 border-y border-gray-50 dark:border-gray-800">
+            <div className="flex items-center gap-6 py-4 border-y border-gray-50">
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                   Harga Jual
@@ -95,12 +94,12 @@ export default async function DetailKurasiProdukPage({
                   Rp {product.price.toLocaleString("id-ID")}
                 </p>
               </div>
-              <div className="w-px h-10 bg-gray-100 dark:bg-gray-800" />
+              <div className="w-px h-10 bg-gray-100" />
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                   Stok Tersedia
                 </p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                <p className="text-2xl font-bold text-gray-900">
                   {product.stock}{" "}
                   <span className="text-sm font-medium text-gray-400">
                     Unit
@@ -110,7 +109,7 @@ export default async function DetailKurasiProdukPage({
             </div>
 
             <div className="space-y-3">
-              <p className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <p className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <Layers size={18} className="text-brand-600" /> Deskripsi
                 Produk
               </p>
@@ -120,16 +119,16 @@ export default async function DetailKurasiProdukPage({
             </div>
           </div>
 
-          <div className="bg-brand-50 dark:bg-brand-900/10 rounded-3xl p-6 border border-brand-100 dark:border-brand-900/20 flex items-center justify-between">
+          <div className="bg-brand-50 rounded-3xl p-6 border border-brand-100 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-2xl flex items-center justify-center shadow-sm text-brand-600">
+              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm text-brand-600">
                 <Store size={24} />
               </div>
               <div>
                 <p className="text-[10px] font-bold text-brand-400 uppercase tracking-widest leading-none mb-1">
                   Produk Dari Toko
                 </p>
-                <p className="font-bold text-gray-900 dark:text-white leading-none">
+                <p className="font-bold text-gray-900 leading-none">
                   {product.toko.namaToko}
                 </p>
               </div>

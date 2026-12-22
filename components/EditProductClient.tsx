@@ -153,14 +153,14 @@ export default function EditProductClient({
         onSubmit={handleSubmit}
         className={!verified ? "opacity-60 grayscale-[0.5]" : ""}
       >
-        <div className=" rounded-3xl p-10 shadow-sm border border-gray-100 dark:border-gray-800 space-y-8">
+        <div className=" rounded-3xl p-10 shadow-sm border border-gray-100 space-y-8">
           <div className="space-y-4">
             <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
               Foto Produk
             </label>
 
             {formData.images ? (
-              <div className="relative aspect-video md:aspect-2/1 rounded-3xl overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
+              <div className="relative aspect-video md:aspect-2/1 rounded-3xl overflow-hidden group border-4 border-gray-50 shadow-xl">
                 <Image
                   src={formData?.images}
                   alt="Preview Produk"
@@ -181,11 +181,11 @@ export default function EditProductClient({
                 </div>
               </div>
             ) : (
-              <label className="border-4 border-dashed border-gray-100 dark:border-gray-800 rounded-3xl p-12 flex flex-col items-center justify-center group hover:border-brand-200 transition-colors cursor-pointer bg-gray-50/50 dark:bg-gray-800/30">
-                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-2xl flex items-center justify-center text-brand-600 shadow-xl group-hover:scale-110 transition-transform mb-4">
+              <label className="border-4 border-dashed border-gray-100 rounded-3xl p-12 flex flex-col items-center justify-center group hover:border-brand-200 transition-colors cursor-pointer bg-gray-50/50">
+                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-brand-600 shadow-xl group-hover:scale-110 transition-transform mb-4">
                   <ImagePlus size={32} />
                 </div>
-                <p className="font-bold text-gray-900 dark:text-white text-center">
+                <p className="font-bold text-gray-900 text-center">
                   Klik untuk upload foto utama
                 </p>
                 <p className="text-sm text-gray-400">
@@ -219,7 +219,7 @@ export default function EditProductClient({
                   onChange={(e) => handleChangeInput("nama", e.target.value)}
                   placeholder="Keripik Singkong Pedas"
                   disabled={isSubmitting || !verified}
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                 />
               </div>
             </div>
@@ -238,7 +238,7 @@ export default function EditProductClient({
                   onChange={(e) => handleChangeInput("price", e.target.value)}
                   placeholder="15000"
                   name="price"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={isSubmitting || !verified}
                 />
               </div>
@@ -259,7 +259,7 @@ export default function EditProductClient({
                   onChange={(e) => handleChangeInput("stock", e.target.value)}
                   placeholder="10"
                   name="stock"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={isSubmitting || !verified}
                 />
               </div>
@@ -282,7 +282,7 @@ export default function EditProductClient({
                   }
                   name="discount"
                   placeholder="10"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={isSubmitting || !verified}
                 />
               </div>
@@ -303,7 +303,7 @@ export default function EditProductClient({
                     handleChangeInput("category", e.target.value)
                   }
                   name="category"
-                  className="w-full pl-14 pr-10 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 appearance-none cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full pl-14 pr-10 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 appearance-none cursor-pointer transition-all hover:bg-gray-100 text-gray-900"
                   disabled={isSubmitting || !verified}
                 >
                   {KategoriIcon.map((item) => (
@@ -335,7 +335,7 @@ export default function EditProductClient({
                 name="description"
                 rows={5}
                 placeholder="Jelaskan bahan baku, berat, atau keunikan produk kamu..."
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-3xl font-bold outline-none focus:ring-2 ring-brand-500/20 resize-none"
+                className="w-full px-6 py-4 bg-gray-50 border-none rounded-3xl font-bold outline-none focus:ring-2 ring-brand-500/20 resize-none"
                 disabled={isSubmitting || !verified}
               />
             </div>
@@ -343,7 +343,7 @@ export default function EditProductClient({
 
           <button
             type="submit"
-            className="w-full py-5 bg-brand-600 text-white rounded-3xl font-bold text-lg  dark:shadow-none hover:bg-brand-700 transition-all active:scale-95 disabled:bg-brand-600/50 disabled:cursor-not-allowed"
+            className="w-full py-5 bg-brand-600 text-white rounded-3xl font-bold text-lg  hover:bg-brand-700 transition-all active:scale-95 disabled:bg-brand-600/50 disabled:cursor-not-allowed"
             disabled={isSubmitting || !verified}
           >
             {!verified ? "Toko Belum Terverifikasi" : "Simpan Perubahan"}

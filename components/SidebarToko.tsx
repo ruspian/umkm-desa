@@ -38,7 +38,7 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
       {/* TOMBOL TOGGLE MOBILE */}
       <button
         onClick={() => setIsOpen(true)}
-        className={`${isOpen ? "hidden" : "block"} lg:hidden fixed top-6 left-6 z-60 p-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl text-gray-600 dark:text-gray-300 animate-in fade-in duration-300`}
+        className={`${isOpen ?"hidden" : "block"} lg:hidden fixed top-6 left-6 z-60 p-3 bg-white border border-gray-200 rounded-2xl shadow-xl text-gray-600 animate-in fade-in duration-300`}
       >
         <Menu size={24} />
       </button>
@@ -51,8 +51,7 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
       )}
 
       <aside
-        className={`fixed left-0 top-0 h-full w-72 bg-white dark:bg-gray-950 border-r border-gray-100 dark:border-gray-800 z-50 transition-transform duration-300 ease-in-out 
-        ${isOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 p-6 flex flex-col`}
+        className={`fixed left-0 top-0 h-full w-72 bg-white border-r border-gray-100 z-50 transition-transform duration-300 ease-in-out ${isOpen ?"translate-x-0" : "-translate-x-full"} lg:translate-x-0 p-6 flex flex-col`}
       >
         {/* Tombol Close Mobile */}
         <button
@@ -82,15 +81,12 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
                 key={item.name}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
-                className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 font-bold group
-                ${
-                  isActive
-                    ? "bg-brand-600 text-white shadow-lg shadow-brand-600/20"
-                    : "text-gray-500 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-gray-800"
+                className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 font-bold group ${ isActive ?"bg-brand-600 text-white shadow-lg shadow-brand-600/20"
+                    : "text-gray-500 hover:bg-brand-50 hover:text-brand-600 "
                 }`}
               >
                 <span
-                  className={`${isActive ? "" : "group-hover:scale-110"} transition-transform`}
+                  className={`${isActive ?"" : "group-hover:scale-110"} transition-transform`}
                 >
                   {item.icon}
                 </span>
@@ -101,7 +97,7 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
         </nav>
 
         <div className="mt-auto space-y-4">
-          <div className="px-5 py-2 bg-brand-600 rounded-3xl text-white shadow-xl dark:shadow-none relative overflow-hidden group">
+          <div className="px-5 py-2 bg-brand-600 rounded-3xl text-white shadow-xl relative overflow-hidden group">
             <div className="absolute -right-4 -top-4 w-16 h-16 bg-white/10 rounded-full group-hover:scale-150 transition-transform duration-700" />
 
             <p className="text-[10px] font-bold opacity-70 uppercase tracking-widest mb-1">
@@ -120,7 +116,7 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
 
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex items-center gap-4 px-5 py-4 w-full text-red-500 font-bold hover:bg-red-50 dark:hover:bg-red-500/10 rounded-2xl transition-all"
+            className="flex items-center gap-4 px-5 py-4 w-full text-red-500 font-bold hover:bg-red-50 rounded-2xl transition-all"
           >
             <LogOut size={22} /> Keluar
           </button>

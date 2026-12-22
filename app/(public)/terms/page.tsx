@@ -35,7 +35,7 @@ export default async function TermsPage() {
   return (
     <main className="max-w-4xl mx-auto px-4 py-16">
       <div className="text-center space-y-4 mb-20">
-        <div className="inline-flex p-4 bg-brand-100 dark:bg-brand-950/30 text-brand-600 rounded-3xl mb-4">
+        <div className="inline-flex p-4 bg-brand-100 text-brand-600 rounded-3xl mb-4">
           <Scale size={40} />
         </div>
         <h1 className="text-5xl font-bold italic tracking-tighter">
@@ -51,16 +51,16 @@ export default async function TermsPage() {
         {sections.map((section, index) => (
           <section
             key={index}
-            className="group flex flex-col md:flex-row gap-8 p-8 rounded-3xl border border-gray-100 dark:border-gray-800 hover:border-brand-200 dark:hover:border-brand-900 transition-all hover:bg-brand-50/30 dark:hover:bg-brand-950/10"
+            className="group flex flex-col md:flex-row gap-8 p-8 rounded-3xl border border-gray-100 hover:border-brand-200 transition-all hover:bg-brand-50/30"
           >
-            <div className="shrink-0 w-16 h-16 bg-white dark:bg-gray-900 rounded-2xl flex items-center justify-center shadow-xl shadow-gray-200/50 dark:shadow-none group-hover:scale-110 transition-transform">
+            <div className="shrink-0 w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-xl shadow-gray-200/50 group-hover:scale-110 transition-transform">
               {section.icon}
             </div>
             <div className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+              <h2 className="text-xl font-bold tracking-tight text-gray-900">
                 {section.title}
               </h2>
-              <p className="text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+              <p className="text-gray-500 leading-relaxed font-medium">
                 {section.content}
               </p>
             </div>

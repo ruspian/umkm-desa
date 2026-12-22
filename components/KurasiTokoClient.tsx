@@ -19,13 +19,13 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800">
+        <div className="bg-white p-6 rounded-3xl border border-gray-100">
           <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
             Total Toko
           </p>
           <p className="text-3xl font-bold">{daftarToko.length}</p>
         </div>
-        <div className="bg-brand-50 dark:bg-brand-900/20 p-6 rounded-3xl border border-brand-100 dark:border-brand-900/30 text-brand-600">
+        <div className="bg-brand-50 p-6 rounded-3xl border border-brand-100 text-brand-600">
           <p className="text-xs font-bold uppercase tracking-widest opacity-70">
             Menunggu Verifikasi
           </p>
@@ -35,10 +35,10 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-gray-900 rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800">
+      <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-gray-50 dark:bg-gray-800/50">
+            <tr className="bg-gray-50">
               <th className="p-6 text-xs font-bold text-gray-400 uppercase tracking-widest">
                 Toko & Pemilik
               </th>
@@ -50,21 +50,21 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          <tbody className="divide-y divide-gray-100">
             {daftarToko
               .filter((t) => !t.isVerified)
               .map((toko) => (
                 <tr
                   key={toko.id}
-                  className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors"
+                  className="hover:bg-gray-50/50 transition-colors"
                 >
                   <td className="p-6">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-brand-100 dark:bg-brand-900/30 rounded-2xl flex items-center justify-center text-brand-600">
+                      <div className="w-12 h-12 bg-brand-100 rounded-2xl flex items-center justify-center text-brand-600">
                         <Store size={24} />
                       </div>
                       <div>
-                        <p className="font-bold text-gray-900 dark:text-white">
+                        <p className="font-bold text-gray-900">
                           {toko.namaToko}
                         </p>
                         <p className="text-xs text-gray-500 font-medium">
@@ -75,7 +75,7 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
                   </td>
                   <td className="p-6 text-center">
                     {toko.isVerified === false && (
-                      <span className="px-4 py-1.5 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 rounded-full text-xs font-bold uppercase tracking-tighter">
+                      <span className="px-4 py-1.5 bg-amber-100 text-amber-700 rounded-full text-xs font-bold uppercase tracking-tighter">
                         Menunggu
                       </span>
                     )}
@@ -84,7 +84,7 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
                     <div className="flex justify-end gap-2">
                       <Link
                         href={`/admin/kurasi-toko/${toko.slug as string}`}
-                        className="p-3 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-brand-600 hover:text-white transition-all"
+                        className="p-3 bg-gray-100 rounded-xl hover:bg-brand-600 hover:text-white transition-all"
                       >
                         <Eye size={18} />
                       </Link>

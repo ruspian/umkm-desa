@@ -39,7 +39,7 @@ export default function PusatBantuanPage() {
   return (
     <main className="max-w-4xl mx-auto px-4 py-16">
       <div className="text-center space-y-4 mb-20">
-        <div className="inline-flex p-4 bg-brand-100 dark:bg-brand-950/30 text-brand-600 rounded-3xl mb-4">
+        <div className="inline-flex p-4 bg-brand-100 text-brand-600 rounded-3xl mb-4">
           <HelpCircle size={40} />
         </div>
         <h1 className="text-5xl font-bold italic tracking-tighter">
@@ -68,24 +68,24 @@ export default function PusatBantuanPage() {
                 return (
                   <div
                     key={qIdx}
-                    className={`border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden transition-all ${isOpen ? "bg-brand-50/30 dark:bg-brand-950/10 border-brand-200" : "bg-white dark:bg-gray-900"}`}
+                    className={`border border-gray-100 rounded-3xl overflow-hidden transition-all ${isOpen ?"bg-brand-50/30 border-brand-200" : "bg-white "}`}
                   >
                     <button
                       onClick={() => setOpenIndex(isOpen ? null : globalIdx)}
                       className="w-full px-8 py-6 flex items-center justify-between text-left"
                     >
-                      <span className="font-bold text-gray-900 dark:text-white">
+                      <span className="font-bold text-gray-900">
                         {item.q}
                       </span>
                       <ChevronDown
                         size={20}
-                        className={`text-gray-400 transition-transform duration-300 ${isOpen ? "rotate-180 text-brand-600" : ""}`}
+                        className={`text-gray-400 transition-transform duration-300 ${isOpen ?"rotate-180 text-brand-600" : ""}`}
                       />
                     </button>
 
                     {isOpen && (
                       <div className="px-8 pb-6 animate-in slide-in-from-top-2 duration-300">
-                        <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed font-medium">
+                        <p className="text-gray-500 text-sm leading-relaxed font-medium">
                           {item.a}
                         </p>
                       </div>

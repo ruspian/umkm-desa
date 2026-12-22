@@ -93,13 +93,13 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       <form onSubmit={handleSubmit}>
-        <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+        <div className="bg-white rounded-3xl p-8 md:p-12 border border-gray-100 shadow-sm">
           <h3 className="text-2xl font-bold mb-10">Profil Pribadi</h3>
           <div className="flex flex-col md:flex-row gap-10 items-center md:items-start w-full">
             {/* Bagian Foto Profil */}
             <div className="shrink-0">
               {formData.image ? (
-                <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-3xl md:rounded-3xl overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
+                <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-3xl md:rounded-3xl overflow-hidden group border-4 border-gray-50 shadow-xl">
                   <Image
                     src={formData.image}
                     alt="Preview Produk"
@@ -121,7 +121,7 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
                 </div>
               ) : (
                 <div className="relative group">
-                  <div className="w-32 h-32 md:w-40 md:h-40 rounded-3xl md:rounded-3xl bg-brand-100 dark:bg-gray-800 flex items-center justify-center border-4 border-white dark:border-gray-950 shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                  <div className="w-32 h-32 md:w-40 md:h-40 rounded-3xl md:rounded-3xl bg-brand-100 flex items-center justify-center border-4 border-white shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
                     <User className="text-brand-600 w-10 h-10 md:w-12 md:h-12" />
                   </div>
                   <div className="absolute -bottom-2 -right-2 p-3 md:p-4 bg-gray-900 text-white rounded-2xl hover:bg-brand-600 transition-all shadow-xl active:scale-90 pointer-events-none">
@@ -149,7 +149,7 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
                   value={formData.name}
                   name="name"
                   onChange={(e) => handleChangeInput("name", e.target.value)}
-                  className="w-full px-5 py-4 md:px-6 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+                  className="w-full px-5 py-4 md:px-6 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 focus:ring-brand-500 transition-all"
                 />
               </div>
 
@@ -162,13 +162,13 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
                   value={formData.email}
                   name="email"
                   onChange={(e) => handleChangeInput("email", e.target.value)}
-                  className="w-full px-5 py-4 md:px-6 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+                  className="w-full px-5 py-4 md:px-6 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 focus:ring-brand-500 transition-all"
                 />
               </div>
 
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 px-8 py-4 mt-2 md:mt-0 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-3xl md:rounded-2xl font-bold text-sm hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-xl active:scale-95 md:col-span-2 w-full"
+                className="flex items-center justify-center gap-2 px-8 py-4 mt-2 md:mt-0 bg-gray-900 text-white rounded-3xl md:rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-xl active:scale-95 md:col-span-2 w-full"
               >
                 <Save size={18} /> Simpan Perubahan
               </button>

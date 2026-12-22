@@ -28,7 +28,7 @@ const KurasiProductClient = ({
     <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
             Kurasi <span className="text-brand-600">Produk</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
@@ -36,16 +36,16 @@ const KurasiProductClient = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 bg-white dark:bg-gray-900 px-6 py-3 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
+        <div className="flex items-center gap-3 bg-white px-6 py-3 rounded-2xl border border-gray-100 shadow-sm">
           <Clock className="text-brand-500" size={20} />
-          <span className="font-bold text-gray-900 dark:text-white">
+          <span className="font-bold text-gray-900">
             {pendingProducts.length} Menunggu Antrean
           </span>
         </div>
       </div>
 
       {pendingProducts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-gray-900 rounded-3xl border-2 border-dashed border-gray-100 dark:border-gray-800">
+        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-100">
           <ShoppingBag size={64} className="text-gray-200 mb-4" />
           <p className="text-gray-400 font-bold italic">
             Semua produk sudah dikurasi. Belum ada produk baru.
@@ -56,7 +56,7 @@ const KurasiProductClient = ({
           {pendingProducts.map((product) => (
             <div
               key={product.id}
-              className="group bg-white dark:bg-gray-900 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col"
+              className="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col"
             >
               <div className="relative h-64 w-full bg-gray-100 overflow-hidden">
                 <Image
@@ -75,7 +75,7 @@ const KurasiProductClient = ({
               <div className="p-8 flex-1 space-y-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white leading-tight">
+                    <h3 className="text-xl font-bold text-gray-900 leading-tight">
                       {product.name}
                     </h3>
                     <p className="text-brand-600 font-bold text-lg mt-1">
@@ -84,13 +84,13 @@ const KurasiProductClient = ({
                   </div>
                   <Link
                     href={`/admin/kurasi-products/${product.slug}`}
-                    className="p-3 bg-gray-50 dark:bg-gray-800 rounded-2xl text-gray-400 hover:text-brand-600 transition-colors"
+                    className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-brand-600 transition-colors"
                   >
                     <Eye size={20} />
                   </Link>
                 </div>
 
-                <div className="flex items-center gap-3 py-4 border-y border-gray-50 dark:border-gray-800">
+                <div className="flex items-center gap-3 py-4 border-y border-gray-50">
                   <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-[10px] font-bold">
                     {product.toko?.user?.name?.charAt(0)}
                   </div>
@@ -98,7 +98,7 @@ const KurasiProductClient = ({
                     <p className="text-gray-400 font-medium tracking-tight">
                       Penjual:
                     </p>
-                    <p className="text-gray-900 dark:text-white font-bold">
+                    <p className="text-gray-900 font-bold">
                       {product.toko?.user?.name as string}
                     </p>
                   </div>
@@ -112,13 +112,13 @@ const KurasiProductClient = ({
               <div className="p-6 pt-0 grid grid-cols-2 gap-4">
                 <button
                   onClick={() => handleVerify(product.id, "Rejected")}
-                  className="flex items-center justify-center gap-2 py-4 bg-gray-50 dark:bg-gray-800 text-red-500 rounded-2xl font-bold text-sm hover:bg-red-50 transition-all active:scale-95"
+                  className="flex items-center justify-center gap-2 py-4 bg-gray-50 text-red-500 rounded-2xl font-bold text-sm hover:bg-red-50 transition-all active:scale-95"
                 >
                   <XCircle size={18} /> Tolak
                 </button>
                 <button
                   onClick={() => handleVerify(product.id, "Approved")}
-                  className="flex items-center justify-center gap-2 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-lg active:scale-95"
+                  className="flex items-center justify-center gap-2 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-lg active:scale-95"
                 >
                   <CheckCircle size={18} /> Setujui
                 </button>

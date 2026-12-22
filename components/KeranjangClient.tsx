@@ -130,9 +130,9 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
         {Object.entries(groupedItems).map(([tokoId, products]) => (
           <div
             key={tokoId}
-            className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 p-8 shadow-sm"
+            className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm"
           >
-            <div className="flex items-center justify-between mb-8 border-b border-gray-50 dark:border-gray-800 pb-5">
+            <div className="flex items-center justify-between mb-8 border-b border-gray-50 pb-5">
               <div>
                 <p className="text-[10px] font-bold text-brand-600 uppercase tracking-widest">
                   Penjual
@@ -160,7 +160,7 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
                   </div>
 
                   <div className="flex-1">
-                    <h4 className="font-bold text-gray-900 dark:text-white line-clamp-1">
+                    <h4 className="font-bold text-gray-900 line-clamp-1">
                       {item.name}
                     </h4>
                     <p className="text-brand-600 font-bold">
@@ -168,7 +168,7 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
                     </p>
 
                     <div className="flex items-center gap-4 mt-3">
-                      <div className="flex items-center gap-3 bg-gray-50 dark:bg-gray-800 p-1 rounded-xl border border-gray-100 dark:border-gray-700">
+                      <div className="flex items-center gap-3 bg-gray-50 p-1 rounded-xl border border-gray-100">
                         <button
                           onClick={() => updateQuantity(item.id, "minus")}
                           className="p-1 hover:text-brand-600"
@@ -180,9 +180,7 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
                         </span>
                         <button
                           onClick={() => updateQuantity(item.id, "plus")}
-                          className={`p-1 transition-colors ${
-                            item.quantity >= item.stock
-                              ? "text-gray-300 cursor-not-allowed"
+                          className={`p-1 transition-colors ${ item.quantity >= item.stock ?"text-gray-300 cursor-not-allowed"
                               : "hover:text-brand-600"
                           }`}
                           disabled={item.quantity >= item.stock}
