@@ -90,8 +90,8 @@ const UsersAdminClient = ({
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
-            Daftar <span className="text-brand-600">Pengguna</span>
+          <h1 data-reveal className="font-display text-4xl font-bold tracking-tight text-gray-900">
+            Daftar Pengguna
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Daftar semua pengguna yang terdaftar di ekosistem {siteName}.
@@ -102,7 +102,7 @@ const UsersAdminClient = ({
       </div>
 
       {/* Toolbar: Search & Filter */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-sm">
+      <div data-reveal className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl pop-card">
         <div className="relative w-full group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors w-5 h-5" />
           <input
@@ -128,21 +128,21 @@ const UsersAdminClient = ({
       </div>
 
       {/* Modern Table Container */}
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+      <div data-reveal className="bg-white rounded-3xl overflow-hidden pop-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-gray-50">
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Pengguna
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Akses Role
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400">
                   Tanggal Gabung
                 </th>
-                <th className="px-8 py-6 text-sm font-bold uppercase tracking-widest text-gray-400 text-right">
+                <th className="px-8 py-6 text-sm font-bold text-gray-400 text-right">
                   Aksi
                 </th>
               </tr>
@@ -152,11 +152,11 @@ const UsersAdminClient = ({
                 users.map((user) => (
                   <tr
                     key={user.id}
-                    className="group hover:bg-gray-50/50 transition-all"
+                    data-reveal className="group hover:bg-gray-50/50 transition-all"
                   >
                     <td className="px-8 py-6">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg shadow-inner">
+                        <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg">
                           {user.name?.charAt(0).toUpperCase() || <User />}
                         </div>
                         <div>
@@ -171,17 +171,17 @@ const UsersAdminClient = ({
                     </td>
                     <td className="px-8 py-6">
                       {user.role === "ADMIN" && (
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-purple-50 text-purple-600 text-xs font-bold uppercase tracking-tighter border border-purple-100">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-purple-50 text-purple-600 text-xs font-bold border border-purple-100">
                           <ShieldCheck size={14} /> Admin
                         </span>
                       )}
                       {user.role === "PENJUAL" && (
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold uppercase tracking-tighter border border-emerald-100">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-50 text-emerald-600 text-xs font-bold border border-emerald-100">
                           <Store size={14} /> Penjual
                         </span>
                       )}
                       {user.role === "USER" && (
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-50 text-blue-600 text-xs font-bold uppercase tracking-tighter border border-blue-100">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-50 text-blue-600 text-xs font-bold border border-blue-100">
                           <User size={14} /> Pembeli
                         </span>
                       )}

@@ -64,7 +64,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
 
         <div className="space-y-8">
           <div className="space-y-2">
-            <h1 className="text-5xl font-bold text-gray-900 tracking-tighter">
+            <h1 data-reveal className="font-display text-5xl font-bold text-gray-900">
               {product?.name}
             </h1>
             <div className="flex items-center gap-4">
@@ -90,7 +90,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
           </div>
 
           <div className="p-6 bg-gray-50 rounded-3xl border border-gray-100">
-            <h3 className="font-bold text-gray-900 mb-2 uppercase text-xs tracking-widest">
+            <h3 className="font-bold text-gray-900 mb-2 text-xs">
               Deskripsi Produk
             </h3>
             <p className="text-gray-500 leading-relaxed font-medium">
@@ -111,7 +111,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
                 className="w-14 h-14 rounded-2xl shadow-lg"
               />
               <div>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <p className="text-xs font-bold text-gray-400">
                   Penjual
                 </p>
                 <h4 className="font-bold text-gray-900 group-hover:text-brand-600 transition-colors">
@@ -147,7 +147,7 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
 
           <div className="flex items-center gap-4 py-4 border-t border-gray-100">
             <ShieldCheck className="text-emerald-500" size={24} />
-            <p className="text-sm font-bold text-gray-500 italic">
+            <p className="text-sm font-bold text-gray-500">
               Produk ini telah melewati verifikasi kurasi tim ASLISINI.
             </p>
           </div>

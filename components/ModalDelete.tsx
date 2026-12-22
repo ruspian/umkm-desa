@@ -18,7 +18,7 @@ export default function ModalDelete({ onConfirm, name }: ModalDeleteProps) {
       <button
         title="Hapus"
         onClick={() => setIsOpen(true)}
-        className="w-10 h-10 flex items-center justify-center  text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all"
+        className="w-10 h-10 flex items-center justify-center text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all"
       >
         <Trash2 size={18} />
       </button>
@@ -31,7 +31,7 @@ export default function ModalDelete({ onConfirm, name }: ModalDeleteProps) {
             </div>
 
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="font-display text-2xl font-bold text-gray-900">
                 Hapus Produk?
               </h2>
               <p className="text-gray-500 text-sm">
@@ -54,7 +54,7 @@ export default function ModalDelete({ onConfirm, name }: ModalDeleteProps) {
               <button
                 onClick={handleDelete}
                 disabled={loading}
-                className="flex-1 py-4 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 shadow-lg shadow-red-200 transition-all disabled:bg-red-400"
+                className="flex-1 py-4 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 shadow-lg transition-all disabled:bg-red-400"
               >
                 {loading ? "Menghapus..." : "Ya, Hapus"}
               </button>

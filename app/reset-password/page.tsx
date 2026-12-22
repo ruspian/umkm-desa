@@ -19,7 +19,7 @@ const ResetPasswordPage = async ({
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-16 bg-gray-50">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 flex flex-col gap-6">
-        <h1 className="text-2xl font-bold text-center text-gray-900">
+        <h1 data-reveal className="font-display text-2xl font-bold text-center text-gray-900">
           Buat Password Baru
         </h1>
 

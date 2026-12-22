@@ -143,7 +143,7 @@ export default async function TokoProfilePage({
           />
           <div className="flex-1 space-y-4">
             <div className="space-y-1">
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tighter">
+              <h1 data-reveal className="font-display text-4xl md:text-5xl font-bold text-gray-900">
                 {seller.name}
               </h1>
               <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm font-bold text-gray-500">
@@ -155,7 +155,7 @@ export default async function TokoProfilePage({
                 </span>
               </div>
             </div>
-            <p className="max-w-2xl text-gray-500 font-medium italic">
+            <p className="max-w-2xl text-gray-500 font-medium">
               &quot;{seller.bio}&quot;
             </p>
             <ShareToko

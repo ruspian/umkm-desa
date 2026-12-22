@@ -192,3 +192,57 @@
     animation: none;
   }
 }
+
+/* Animasi: dimatikan otomatis untuk yang memilih gerak dikurangi */
+@media (prefers-reduced-motion: no-preference) {
+  /* Elemen data-reveal tersembunyi sampai RevealObserver menampilkannya.
+     Aturan cadangan memunculkannya setelah 4 detik kalau JavaScript gagal. */
+  [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    animation: hero-failsafe 0s 4s forwards;
+  }
+  .page-in {
+    animation: page-in 0.35s ease-out backwards;
+  }
+  .animate-bump {
+    animation: bump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .animate-slide-in {
+    animation: slide-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+  .animate-wobble {
+    animation: wobble 3.6s ease-in-out infinite;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-8px);
+  }
+}

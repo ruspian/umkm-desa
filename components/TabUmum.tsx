@@ -61,13 +61,13 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
   return (
     <form onSubmit={handleSubmit}>
       <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-        <div className="bg-white rounded-3xl p-8 md:p-12 border border-gray-100 shadow-sm">
+        <div data-reveal className="bg-white rounded-3xl p-8 md:p-12 pop-card">
           <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
             <Globe className="text-brand-600" /> Identitas Platform
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-3">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 ml-1">
                 Nama Platform
               </label>
               <input
@@ -78,7 +78,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
               />
             </div>
             <div className="space-y-3">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 ml-1">
                 Slogan
               </label>
               <input
@@ -89,7 +89,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
               />
             </div>
             <div className="md:col-span-2 space-y-3">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
+              <label className="text-xs font-bold text-gray-400 ml-1">
                 WhatsApp Admin
               </label>
               <p className="text-xs text-gray-400 ml-1 -mt-1">
@@ -112,7 +112,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-8 md:p-12 border border-gray-100 shadow-sm">
+        <div data-reveal className="bg-white rounded-3xl p-8 md:p-12 pop-card">
           <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
             <Shield className="text-brand-600" /> Pengaturan Publik
           </h3>
@@ -176,7 +176,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-3xl p-8 md:p-12 border border-gray-100 shadow-sm">
+        <div data-reveal className="bg-white rounded-3xl p-8 md:p-12 pop-card">
           <h3 className="text-2xl font-bold mb-2 flex items-center gap-3">
             <Store className="text-brand-600" /> Paket Toko
           </h3>
@@ -188,7 +188,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             <div className="space-y-3">
               <label
                 htmlFor="trialDays"
-                className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1"
+                className="text-xs font-bold text-gray-400 ml-1"
               >
                 Masa percobaan (hari)
               </label>
@@ -211,7 +211,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             <div className="space-y-3">
               <label
                 htmlFor="productLimit"
-                className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1"
+                className="text-xs font-bold text-gray-400 ml-1"
               >
                 Batas produk per toko
               </label>

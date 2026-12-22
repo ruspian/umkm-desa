@@ -24,15 +24,18 @@ const CartBadge = () => {
   return (
     <Link
       href="/keranjang"
-      className="relative p-3 hover:bg-brand-50 hover:text-brand-600 rounded-2xl transition-all"
+      aria-label={`Keranjang, ${totalItems} produk`}
+      className="relative rounded-2xl p-3 transition-colors hover:bg-brand-50 hover:text-brand-600"
     >
       <ShoppingCart className="h-4 w-4 md:h-5 md:w-5" />
-      <span className="absolute top-2 right-2 flex h-4 w-4">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
-        <span className="relative inline-flex rounded-full h-4 w-4 bg-brand-600 text-[10px] font-bold text-white items-center justify-center">
-          {totalItems > 0 && totalItems > 9 ? "9+" : totalItems}
+      {totalItems > 0 && (
+        <span
+          key={totalItems}
+          className="animate-bump absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-[1.5px] border-ink bg-brand-500 px-1 text-[10px] font-bold text-ink-fixed"
+        >
+          {totalItems > 9 ? "9+" : totalItems}
         </span>
-      </span>
+      )}
     </Link>
   );
 };

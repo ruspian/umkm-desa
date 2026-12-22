@@ -1,128 +1,48 @@
 "use client";
 
-import { LogOut, MessageCircle, Menu, X } from "lucide-react";
-import { signOut } from "next-auth/react";
-import Link from "next/link";
-import React, { useState } from "react";
-import { usePathname } from "next/navigation";
+import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useSite } from "@/providers/siteProvider";
 import { buildWaLink } from "@/lib/wa";
-import { BrandLockup } from "@/components/brand/BrandLockup";
+import PanelSidebar, { type PanelMenuItem } from "@/components/PanelSidebar";
 
-type MenuItems = {
-  name: string;
-  icon: React.ReactNode;
-  href: string;
-};
-
-const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
+const SidebarToko = ({ menuItems }: { menuItems: PanelMenuItem[] }) => {
   const { siteName, adminWa } = useSite();
-  const [isOpen, setIsOpen] = useState(false);
-  const pathname = usePathname();
 
-  const handleClickHubungi = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
+  const handleClickHubungi = () => {
     if (!adminWa) {
       toast.error("Kontak admin belum diatur.");
       return;
     }
     window.open(
-      buildWaLink(adminWa, `Halo Admin ${siteName}, saya seller ingin bertanya...`),
+      buildWaLink(
+        adminWa,
+        `Halo Admin ${siteName}, saya seller ingin bertanya...`,
+      ),
       "_blank",
     );
   };
 
   return (
-    <>
-      {/* TOMBOL TOGGLE MOBILE */}
-      <button
-        onClick={() => setIsOpen(true)}
-        className={`${isOpen ?"hidden" : "block"} lg:hidden fixed top-6 left-6 z-60 p-3 bg-white border border-gray-200 rounded-2xl shadow-xl text-gray-600 animate-in fade-in duration-300`}
-      >
-        <Menu size={24} />
-      </button>
-
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 lg:hidden"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-
-      <aside
-        className={`fixed left-0 top-0 h-full w-72 bg-white border-r border-gray-100 z-50 transition-transform duration-300 ease-in-out ${isOpen ?"translate-x-0" : "-translate-x-full"} lg:translate-x-0 p-6 flex flex-col`}
-      >
-        {/* Tombol Close Mobile */}
-        <button
-          onClick={() => setIsOpen(false)}
-          className="lg:hidden absolute top-6 right-6 p-2 text-gray-400"
-        >
-          <X size={20} />
-        </button>
-
-        <div className="mb-10 px-2">
-          <Link
-            href="/"
-            className="text-2xl font-bold text-brand-600 tracking-tighter"
-          >
-            <BrandLockup markSize={30} />
-          </Link>
-          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mt-1">
-            Seller Center
+    <PanelSidebar
+      label="Pusat penjual"
+      items={menuItems}
+      footer={
+        <div className="pop-card rounded-2xl bg-brand-100 p-4">
+          <p className="text-sm font-bold text-foreground">Butuh bantuan?</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Ada kendala dengan toko? Hubungi admin {siteName}.
           </p>
-        </div>
-
-        <nav className="space-y-2 flex-1 overflow-y-auto">
-          {menuItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 font-bold group ${ isActive ?"bg-brand-600 text-white shadow-lg shadow-brand-600/20"
-                    : "text-gray-500 hover:bg-brand-50 hover:text-brand-600 "
-                }`}
-              >
-                <span
-                  className={`${isActive ?"" : "group-hover:scale-110"} transition-transform`}
-                >
-                  {item.icon}
-                </span>
-                {item.name}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="mt-auto space-y-4">
-          <div className="px-5 py-2 bg-brand-600 rounded-3xl text-white shadow-xl relative overflow-hidden group">
-            <div className="absolute -right-4 -top-4 w-16 h-16 bg-white/10 rounded-full group-hover:scale-150 transition-transform duration-700" />
-
-            <p className="text-[10px] font-bold opacity-70 uppercase tracking-widest mb-1">
-              Butuh Bantuan?
-            </p>
-            <p className="text-xs font-medium mb-3 leading-relaxed">
-              Ada kendala dengan toko? Hubungi admin {siteName}.
-            </p>
-            <button
-              onClick={handleClickHubungi}
-              className="flex items-center gap-2 text-[10px] bg-white text-brand-600 px-4 py-2 rounded-xl font-bold uppercase tracking-wider hover:bg-brand-50 transition-colors"
-            >
-              <MessageCircle size={14} /> Chat Admin
-            </button>
-          </div>
-
           <button
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex items-center gap-4 px-5 py-4 w-full text-red-500 font-bold hover:bg-red-50 rounded-2xl transition-all"
+            type="button"
+            onClick={handleClickHubungi}
+            className="pop-btn mt-3 inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-xs font-bold text-ink-fixed"
           >
-            <LogOut size={22} /> Keluar
+            <MessageCircle size={14} /> Chat admin
           </button>
         </div>
-      </aside>
-    </>
+      }
+    />
   );
 };
 

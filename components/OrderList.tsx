@@ -89,12 +89,12 @@ export default function OrderList({
           filteredOrders.map((order) => (
             <div
               key={order.id}
-              className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all"
+              data-reveal className="bg-white rounded-3xl p-6 hover:shadow-md transition-all pop-card"
             >
               <div className="flex flex-col md:flex-row justify-between gap-6">
                 <div className="space-y-4 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-[10px] font-bold bg-gray-100 px-3 py-1 rounded-full uppercase tracking-widest text-gray-500">
+                    <span className="text-xs font-bold bg-gray-100 px-3 py-1 rounded-full text-gray-500">
                       ID: {order.id.slice(-6)}
                     </span>
                     <span className="text-xs font-bold text-gray-400">
@@ -138,7 +138,7 @@ export default function OrderList({
                   </div>
 
                   <div className="pt-4 border-t border-gray-50 flex justify-between items-center">
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                    <p className="text-xs font-bold text-gray-400">
                       Total Bayar
                     </p>
                     <p className="text-xl font-bold text-brand-600">

@@ -42,13 +42,13 @@ export default async function CaraBelanjaPage() {
   return (
     <main className="max-w-5xl mx-auto px-4 py-16">
       <div className="text-center mb-20 space-y-4">
-        <h1 className="text-5xl font-bold italic tracking-tighter">
+        <h1 data-reveal className="font-display text-5xl font-bold">
           Gampang Banget <br />
-          <span className="text-brand-600">Cara Belanjanya!</span>
+          Cara Belanjanya!
         </h1>
         <p className="text-gray-500 font-medium max-w-lg mx-auto">
           Ikuti 4 langkah mudah berikut untuk mendapatkan produk UMKM terbaik
-          dari desa langsung ke rumah Anda.
+          langsung dari pembuatnya ke rumah Anda.
         </p>
       </div>
 
@@ -56,7 +56,7 @@ export default async function CaraBelanjaPage() {
         {steps.map((step, index) => (
           <div
             key={index}
-            className="relative p-10 bg-white border border-gray-100 rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-brand-200/20 transition-all group overflow-hidden"
+            data-reveal className="relative p-10 bg-white rounded-3xl hover:shadow-2xl transition-all group overflow-hidden pop-card"
           >
             <span className="absolute -top-4 -right-4 text-[120px] font-bold text-gray-50 group-hover:text-brand-500/10 transition-colors z-0">
               {index + 1}
@@ -85,7 +85,7 @@ export default async function CaraBelanjaPage() {
         <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
 
         <div className="relative z-10">
-          <h2 className="text-3xl md:text-4xl font-bold text-white italic tracking-tight">
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-white tracking-tight">
             Sudah Paham Caranya? <br /> Yuk, Mulai Belanja Sekarang!
           </h2>
           <div className="flex flex-col md:flex-row gap-4 justify-center mt-10">
@@ -111,7 +111,7 @@ export default async function CaraBelanjaPage() {
       </div>
 
       <div className="mt-16 text-center">
-        <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 rounded-full text-xs font-bold text-gray-500 uppercase tracking-widest">
+        <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 rounded-full text-xs font-bold text-gray-500">
           <span className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
           Sistem kami mencatat stok secara otomatis saat Anda Checkout WA
         </div>

@@ -126,8 +126,8 @@ export default function PenjualProfileClient({
     <div className="p-4 md:p-10 max-w-300 mx-auto space-y-10 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight">
-            Profil <span className="text-brand-600">Toko UMKM</span>
+          <h1 data-reveal className="font-display text-4xl font-bold tracking-tight">
+            Profil Toko UMKM
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Lengkapi data toko kamu agar pembeli lebih percaya.
@@ -136,7 +136,7 @@ export default function PenjualProfileClient({
 
         <button
           onClick={onSaveProfile}
-          className="flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 text-white rounded-2xl font-bold text-sm hover:bg-brand-700 transition-all shadow-sm shadow-brand-200 active:scale-95 cursor-pointer"
+          className="flex items-center justify-center gap-2 px-8 py-4 bg-brand-500 text-ink-fixed rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-sm active:scale-95 cursor-pointer pop-btn"
         >
           <Save size={18} /> Simpan Profil
         </button>
@@ -154,7 +154,7 @@ export default function PenjualProfileClient({
 
             <div className="space-y-6">
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest ml-1">
+                <label className="text-xs font-bold ml-1">
                   Nama Toko / UMKM
                 </label>
                 <input
@@ -170,7 +170,7 @@ export default function PenjualProfileClient({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest ml-1">
+                <label className="text-xs font-bold ml-1">
                   Deskripsi Singkat Toko
                 </label>
                 <textarea
@@ -197,7 +197,7 @@ export default function PenjualProfileClient({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2 md:col-span-2">
-                <label className="text-xs font-bold uppercase tracking-widest ml-1">
+                <label className="text-xs font-bold ml-1">
                   No. WhatsApp
                 </label>
                 <div className="relative">
@@ -219,7 +219,7 @@ export default function PenjualProfileClient({
               </div>
 
               <div className="md:col-span-2 space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest ml-1">
+                <label className="text-xs font-bold ml-1">
                   Alamat Lengkap
                 </label>
                 <input
@@ -280,25 +280,25 @@ export default function PenjualProfileClient({
           </div>
 
           {verified ? (
-            <div className="bg-emerald-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-emerald-200">
+            <div className="bg-emerald-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16" />
               <CheckCircle className="mb-4 opacity-50" size={32} />
               <h4 className="text-xl font-bold leading-tight">
                 Status Toko Terverifikasi
               </h4>
-              <p className="text-emerald-100 text-xs font-medium mt-2 leading-relaxed italic">
+              <p className="text-emerald-100 text-xs font-medium mt-2 leading-relaxed">
                 Toko kamu sudah melewati proses kurasi oleh admin. Produk kamu
                 akan diprioritaskan di halaman depan.
               </p>
             </div>
           ) : (
-            <div className="bg-red-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-red-200">
+            <div className="bg-red-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16" />
               <X className="mb-4 opacity-50" size={32} />
               <h4 className="text-xl font-bold leading-tight">
                 Status Toko Belum Terverifikasi
               </h4>
-              <p className="text-emerald-100 text-xs font-medium mt-2 leading-relaxed italic">
+              <p className="text-emerald-100 text-xs font-medium mt-2 leading-relaxed">
                 Silahkan tunggu proses verifikasi dari admin. Hubungi admin jika
                 verifikasi memakan waktu lama.
               </p>

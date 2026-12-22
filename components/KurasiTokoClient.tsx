@@ -10,8 +10,8 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
   return (
     <div className="p-8 space-y-10">
       <header>
-        <h1 className="text-4xl font-bold tracking-tight">
-          Kurasi <span className="text-brand-600">Toko UMKM</span>
+        <h1 data-reveal className="font-display text-4xl font-bold tracking-tight">
+          Kurasi Toko UMKM
         </h1>
         <p className="text-gray-500 font-medium">
           Tinjau dan verifikasi toko baru agar bisa mulai berjualan di {siteName}.
@@ -19,14 +19,14 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-3xl border border-gray-100">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+        <div data-reveal className="bg-white p-6 rounded-3xl pop-card">
+          <p className="text-xs font-bold text-gray-400">
             Total Toko
           </p>
           <p className="text-3xl font-bold">{daftarToko.length}</p>
         </div>
         <div className="bg-brand-50 p-6 rounded-3xl border border-brand-100 text-brand-600">
-          <p className="text-xs font-bold uppercase tracking-widest opacity-70">
+          <p className="text-xs font-bold opacity-70">
             Menunggu Verifikasi
           </p>
           <p className="text-3xl font-bold">
@@ -35,17 +35,17 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
+      <div data-reveal className="bg-white rounded-3xl overflow-hidden pop-card">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-gray-50">
-              <th className="p-6 text-xs font-bold text-gray-400 uppercase tracking-widest">
+              <th className="p-6 text-xs font-bold text-gray-400">
                 Toko & Pemilik
               </th>
-              <th className="p-6 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">
+              <th className="p-6 text-xs font-bold text-gray-400 text-center">
                 Status
               </th>
-              <th className="p-6 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">
+              <th className="p-6 text-xs font-bold text-gray-400 text-right">
                 Aksi
               </th>
             </tr>
@@ -56,7 +56,7 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
               .map((toko) => (
                 <tr
                   key={toko.id}
-                  className="hover:bg-gray-50/50 transition-colors"
+                  data-reveal className="hover:bg-gray-50/50 transition-colors"
                 >
                   <td className="p-6">
                     <div className="flex items-center gap-4">
@@ -75,7 +75,7 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
                   </td>
                   <td className="p-6 text-center">
                     {toko.isVerified === false && (
-                      <span className="px-4 py-1.5 bg-amber-100 text-amber-700 rounded-full text-xs font-bold uppercase tracking-tighter">
+                      <span className="px-4 py-1.5 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">
                         Menunggu
                       </span>
                     )}
@@ -97,7 +97,7 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
               <tr>
                 <td
                   colSpan={3}
-                  className="p-10 text-center text-gray-500 font-medium italic"
+                  className="p-10 text-center text-gray-500 font-medium"
                 >
                   Yess! Semua toko sudah terverifikasi. Tidak ada antrean baru.
                 </td>

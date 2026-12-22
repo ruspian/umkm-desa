@@ -41,12 +41,12 @@ export default async function PrivacyPage() {
   return (
     <main className="max-w-4xl mx-auto px-4 py-16">
       <div className="flex flex-col items-center text-center space-y-6 mb-20">
-        <div className="w-20 h-20 bg-brand-600/10 text-brand-600 rounded-3xl flex items-center justify-center shadow-inner">
+        <div className="w-20 h-20 bg-brand-600/10 text-brand-600 rounded-3xl flex items-center justify-center">
           <Lock size={40} />
         </div>
         <div className="space-y-2">
-          <h1 className="text-5xl font-bold italic tracking-tighter">
-            Kebijakan <span className="text-brand-600">Privasi</span>
+          <h1 data-reveal className="font-display text-5xl font-bold">
+            Kebijakan Privasi
           </h1>
           <p className="text-gray-500 font-medium">
             Melindungi data Anda adalah prioritas utama kami di{" "}
@@ -58,7 +58,7 @@ export default async function PrivacyPage() {
         </div>
       </div>
 
-      <div className="bg-white border border-gray-100 rounded-3xl p-10 mb-16 shadow-sm">
+      <div data-reveal className="bg-white rounded-3xl p-10 mb-16 pop-card">
         <p className="text-gray-600 leading-relaxed font-medium">
           Kami menghargai privasi Anda dan berkomitmen untuk melindungi
           informasi pribadi yang Anda bagikan kepada kami. Kebijakan ini
@@ -73,7 +73,7 @@ export default async function PrivacyPage() {
         {privacyPoints.map((point, index) => (
           <div
             key={index}
-            className="p-8 rounded-3xl border border-gray-50 bg-gray-50/30 hover:bg-white hover:shadow-2xl hover:shadow-brand-200/20 transition-all duration-500 group"
+            className="p-8 rounded-3xl border border-gray-50 bg-gray-50/30 hover:bg-white hover:shadow-2xl transition-all duration-500 group"
           >
             <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-md group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white transition-all duration-500">
               {point.icon}

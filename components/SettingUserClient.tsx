@@ -23,8 +23,8 @@ const SettingUserClient = ({ user }: { user: Users }) => {
       
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-gray-100 pb-10">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900">
-            Konfigurasi <span className="text-brand-600">Sistem</span>
+          <h1 data-reveal className="font-display text-4xl font-bold tracking-tight text-gray-900">
+            Konfigurasi Sistem
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Atur pengaturan sistem {siteName}.

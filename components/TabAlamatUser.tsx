@@ -35,12 +35,12 @@ const TabAlamatUser = ({ data }: { data: SettingAlamatUser }) => {
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       <form onSubmit={handleSubmit}>
-        <div className="bg-white rounded-3xl p-8 md:p-12 border border-gray-100 shadow-sm">
+        <div data-reveal className="bg-white rounded-3xl p-8 md:p-12 pop-card">
           <h3 className="text-2xl font-bold mb-10">Profil Pribadi</h3>
           <div className="flex flex-col md:flex-row gap-10 items-start">
-            <div className="flex-1 grid grid-cols-1  gap-6 w-full">
+            <div className="flex-1 grid grid-cols-1 gap-6 w-full">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                <label className="text-xs font-bold text-gray-400">
                   Alamat Lengkap
                 </label>
                 <textarea
@@ -51,7 +51,7 @@ const TabAlamatUser = ({ data }: { data: SettingAlamatUser }) => {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                <label className="text-xs font-bold text-gray-400">
                   No WhatsApp
                 </label>
                 <input

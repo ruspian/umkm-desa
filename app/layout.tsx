@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "@/app/globals.css";
 import AuthProvider from "@/providers/authProvider";
 import { Toaster } from "sonner";
+import RevealObserver from "@/components/motion/RevealObserver";
 import { SiteProvider } from "@/providers/siteProvider";
 import { getSiteSettings } from "@/lib/site-settings";
 
@@ -27,7 +28,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
     title: siteName,
     description:
       slogan ||
-      "Web UMKM yang dibangun untuk membantu para pelaku UMKM yang ada didesa untuk memasarkan produknya",
+      "Marketplace UMKM: temukan produk usaha lokal dan pesan langsung lewat WhatsApp.",
   };
 };
 
@@ -46,6 +47,7 @@ export default async function RootLayout({
         <AuthProvider>
           <SiteProvider value={settings}>
             {children}
+            <RevealObserver />
             <Toaster position="top-center" richColors closeButton theme="light" />
           </SiteProvider>
         </AuthProvider>

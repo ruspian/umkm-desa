@@ -32,9 +32,9 @@ const HomeClient = ({ featuredProducts, user, kisahToko }: HomeTypeProps) => {
 
       {featuredProducts.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-14 pb-4">
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div data-reveal className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-xl">
-              <h2 className="text-3xl font-extrabold sm:text-4xl">
+              <h2 className="font-display text-3xl font-extrabold sm:text-4xl">
                 Etalase pilihan
               </h2>
               <p className="mt-2 text-muted-foreground">
@@ -71,11 +71,11 @@ const HomeClient = ({ featuredProducts, user, kisahToko }: HomeTypeProps) => {
       {kisahToko && <KisahToko toko={kisahToko} />}
 
       <section id="gabung" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14">
-        <div className="pop-card relative overflow-hidden rounded-3xl bg-ink-fixed text-cream">
+        <div data-reveal className="pop-card relative overflow-hidden rounded-3xl bg-ink-fixed text-cream">
           <div className="grid items-center gap-8 p-7 sm:p-12 md:grid-cols-[1fr_auto]">
             <div className="max-w-xl">
-              <h2 className="text-3xl font-extrabold text-balance sm:text-4xl">
-                Dari dapur desa, langsung ke meja makanmu.
+              <h2 className="font-display text-3xl font-extrabold text-balance sm:text-4xl">
+                Dari tangan pembuatnya, langsung ke tanganmu.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-cream/75">
                 Punya usaha di rumah? Buka toko di sini. Admin memeriksa
