@@ -1,6 +1,6 @@
 import { SaveGeneralConfig } from "@/lib/action";
 import { UmumType } from "@/types/web.config";
-import { Globe, Save, Shield, Smartphone } from "lucide-react";
+import { Globe, Save, Shield, Smartphone, Store } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +13,13 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
   });
   const [isMaintenance, setIsMaintenance] = useState(webConfig?.isMaintenance);
   const [isRegister, setIsRegister] = useState(webConfig?.isOpenRegistration);
+  const [isSellerRegister, setIsSellerRegister] = useState(
+    webConfig?.isOpenSellerRegistration ?? true,
+  );
+  const [trialDays, setTrialDays] = useState(String(webConfig?.trialDays ?? 0));
+  const [productLimit, setProductLimit] = useState(
+    webConfig?.defaultProductLimit ? String(webConfig.defaultProductLimit) : "",
+  );
 
   const handleChangeInput = (name: string, value: string) => {
     setFormData((prev) => ({
@@ -24,6 +31,14 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    const trial = Number(trialDays.trim() === "" ? 0 : trialDays);
+    const limit = productLimit.trim() === "" ? null : Number(productLimit);
+
+    if (!Number.isFinite(trial) || (limit !== null && !Number.isFinite(limit))) {
+      toast.error("Masa percobaan dan batas produk harus berupa angka.");
+      return;
+    }
+
     const payload = {
       id: formData.id,
       siteName: formData.name,
@@ -31,6 +46,9 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
       contactWa: formData.phone,
       isMaintenance: isMaintenance,
       isOpenRegistration: isRegister,
+      isOpenSellerRegistration: isSellerRegister,
+      trialDays: trial,
+      defaultProductLimit: limit,
     };
 
     toast.promise(SaveGeneralConfig(payload), {
@@ -102,10 +120,10 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             <div className="flex items-center justify-between p-6 rounded-3xl border border-gray-50 dark:border-gray-800">
               <div>
                 <p className="font-black text-gray-900 dark:text-white">
-                  Pendaftaran Penjual
+                  Pendaftaran Akun Baru
                 </p>
                 <p className="text-sm text-gray-400 font-medium">
-                  Izinkan UMKM mendaftar akun baru.
+                  Izinkan orang membuat akun di situs ini.
                 </p>
               </div>
               <div
@@ -114,6 +132,26 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
               >
                 <div
                   className={`w-6 h-6 bg-white rounded-full transition-all ${isRegister ? "translate-x-6" : "translate-x-0"}`}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between p-6 rounded-3xl border border-gray-50 dark:border-gray-800">
+              <div>
+                <p className="font-black text-gray-900 dark:text-white">
+                  Daftar Penjual Mandiri
+                </p>
+                <p className="text-sm text-gray-400 font-medium">
+                  Pengguna bisa langsung mendaftar jadi penjual. Toko tetap
+                  perlu kamu verifikasi sebelum bisa berjualan.
+                </p>
+              </div>
+              <div
+                onClick={() => setIsSellerRegister(!isSellerRegister)}
+                className={`w-14 h-8 rounded-full p-1 transition-all cursor-pointer shrink-0 ${isSellerRegister ? "bg-orange-600" : "bg-gray-200 dark:bg-gray-700"}`}
+              >
+                <div
+                  className={`w-6 h-6 bg-white rounded-full transition-all ${isSellerRegister ? "translate-x-6" : "translate-x-0"}`}
                 />
               </div>
             </div>
@@ -138,6 +176,63 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             </div>
           </div>
         </div>
+        <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <h3 className="text-2xl font-black mb-2 flex items-center gap-3">
+            <Store className="text-orange-600" /> Paket Toko
+          </h3>
+          <p className="text-sm text-gray-400 font-medium mb-8">
+            Berlaku untuk toko yang diverifikasi setelah ini. Masa aktif dan
+            kuota tiap toko bisa diatur sendiri-sendiri di menu Toko.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-3">
+              <label
+                htmlFor="trialDays"
+                className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1"
+              >
+                Masa percobaan (hari)
+              </label>
+              <input
+                id="trialDays"
+                type="number"
+                min={0}
+                max={365}
+                inputMode="numeric"
+                value={trialDays}
+                onChange={(e) => setTrialDays(e.target.value)}
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+              />
+              <p className="text-xs text-gray-400 ml-1">
+                Isi 0 agar toko tanpa batas waktu. Kalau diisi, toko aktif
+                sekian hari sejak diverifikasi lalu disembunyikan sampai
+                diperpanjang.
+              </p>
+            </div>
+            <div className="space-y-3">
+              <label
+                htmlFor="productLimit"
+                className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1"
+              >
+                Batas produk per toko
+              </label>
+              <input
+                id="productLimit"
+                type="number"
+                min={1}
+                inputMode="numeric"
+                placeholder="Kosong = tanpa batas"
+                value={productLimit}
+                onChange={(e) => setProductLimit(e.target.value)}
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+              />
+              <p className="text-xs text-gray-400 ml-1">
+                Batas bawaan untuk paket gratis. Toko tertentu bisa diberi
+                kuota lebih besar dari menu Toko.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <button
           type="submit"
           className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-[1.5rem] font-black text-sm hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-xl active:scale-95"

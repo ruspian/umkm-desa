@@ -25,12 +25,16 @@ import { useSite } from "@/providers/siteProvider";
 
 type TambahProductClientProps = {
   isVerified: boolean | undefined;
+  // alasan upload dikunci selain belum diverifikasi (masa aktif habis / kuota penuh)
+  blockedMessage?: string;
 };
 
 export default function TambahPoductClient({
   isVerified,
+  blockedMessage,
 }: TambahProductClientProps) {
   const { siteName } = useSite();
+  const canSubmit = !!isVerified && !blockedMessage;
   const [formData, setFormData] = useState<ProductType>({
     id: "",
     nama: "",
@@ -168,6 +172,17 @@ export default function TambahPoductClient({
         </div>
       )}
 
+      {isVerified && blockedMessage && (
+        <div className="bg-amber-100 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 p-6 rounded-[2rem]">
+          <p className="font-black text-amber-800 dark:text-amber-300">
+            Upload produk dikunci
+          </p>
+          <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
+            {blockedMessage}
+          </p>
+        </div>
+      )}
+
       <header>
         <h1 className="text-4xl font-black tracking-tight">
           Upload <span className="text-orange-600">Produk Baru</span>
@@ -179,7 +194,7 @@ export default function TambahPoductClient({
 
       <form
         onSubmit={handleSubmit}
-        className={!isVerified ? "opacity-60 grayscale-[0.5]" : ""}
+        className={!canSubmit ? "opacity-60 grayscale-[0.5]" : ""}
       >
         <div className="rounded-[3rem] p-10 shadow-sm border border-gray-100 dark:border-gray-800 space-y-8">
           {/*  Foto */}
@@ -227,7 +242,7 @@ export default function TambahPoductClient({
                   className="hidden"
                   accept="image/*"
                   onChange={handleUploadImage}
-                  disabled={!isVerified}
+                  disabled={!canSubmit}
                 />
               </label>
             )}
@@ -251,7 +266,7 @@ export default function TambahPoductClient({
                   onChange={(e) => handleChangeInput("nama", e.target.value)}
                   placeholder="Contoh: Keripik Singkong Pedas"
                   className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
-                  disabled={!isVerified}
+                  disabled={!canSubmit}
                 />
               </div>
             </div>
@@ -271,7 +286,7 @@ export default function TambahPoductClient({
                   placeholder="15000"
                   name="price"
                   className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
-                  disabled={!isVerified}
+                  disabled={!canSubmit}
                 />
               </div>
             </div>
@@ -292,7 +307,7 @@ export default function TambahPoductClient({
                   placeholder="10"
                   name="stock"
                   className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
-                  disabled={!isVerified}
+                  disabled={!canSubmit}
                 />
               </div>
             </div>
@@ -315,7 +330,7 @@ export default function TambahPoductClient({
                   name="discount"
                   placeholder="10"
                   className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
-                  disabled={!isVerified}
+                  disabled={!canSubmit}
                 />
               </div>
             </div>
@@ -336,7 +351,7 @@ export default function TambahPoductClient({
                   }
                   name="category"
                   className="w-full pl-14 pr-10 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-black outline-none focus:ring-2 ring-orange-500/20 appearance-none cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white"
-                  disabled={!isVerified}
+                  disabled={!canSubmit}
                 >
                   {KategoriIcon.map((item) => (
                     <option
@@ -369,7 +384,7 @@ export default function TambahPoductClient({
                 rows={5}
                 placeholder="Jelaskan bahan baku, berat, atau keunikan produk kamu..."
                 className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-3xl font-bold outline-none focus:ring-2 ring-orange-500/20 resize-none"
-                disabled={!isVerified}
+                disabled={!canSubmit}
               />
             </div>
           </div>
@@ -377,11 +392,13 @@ export default function TambahPoductClient({
           <button
             type="submit"
             className="w-full py-5 bg-orange-600 text-white rounded-[2rem] font-black text-lg shadow-2xl  hover:bg-orange-700 transition-all active:scale-95 disabled:bg-orange-600/50 disabled:cursor-not-allowed"
-            disabled={!isVerified || isSubmitting}
+            disabled={!canSubmit || isSubmitting}
           >
             {!isVerified
               ? "Akun Menunggu Verifikasi Admin"
-              : "Daftarkan Produk Sekarang"}
+              : blockedMessage
+                ? "Upload Dikunci"
+                : "Daftarkan Produk Sekarang"}
           </button>
         </div>
       </form>

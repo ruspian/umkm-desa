@@ -85,6 +85,19 @@
    npm run dev
    ```
 
+## 🏪 Penjual, Masa Aktif, dan Kuota
+
+- **Daftar mandiri**: pengguna menekan "Daftar Sebagai Penjual" di beranda, langsung jadi
+  penjual, lalu mengisi profil toko. Toko belum bisa berjualan sebelum admin memverifikasinya.
+  Fitur ini bisa dimatikan di Admin > Konfigurasi > Umum (pendaftaran kembali lewat WhatsApp).
+- **Masa aktif**: isi "Masa percobaan (hari)" di Konfigurasi untuk toko yang baru diverifikasi,
+  lalu perpanjang per toko dari Admin > Toko (+30/90/180/365 hari atau tanpa batas).
+  Toko yang habis masa aktifnya disembunyikan dari publik dan tidak bisa menerima pesanan atau
+  produk baru. Isi 0 (bawaan) agar tidak ada batas waktu. Toko lama tidak terpengaruh.
+- **Kuota produk**: batas bawaan di Konfigurasi (kosong = tanpa batas), bisa diganti per toko.
+- **Link toko**: setiap toko punya alamat `domain/nama-toko` dan tombol bagikan ke WhatsApp
+  di dashboard penjual. Toko lama tetap bisa dibuka lewat slug lamanya.
+
 ## 🧪 Pengecekan
 
 ```bash

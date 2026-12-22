@@ -5,6 +5,9 @@ export type UmumType = {
   contactWa: string | null;
   isMaintenance: boolean;
   isOpenRegistration: boolean;
+  isOpenSellerRegistration?: boolean;
+  trialDays?: number;
+  defaultProductLimit?: number | null;
 };
 
 export type ProfilAdminType = {

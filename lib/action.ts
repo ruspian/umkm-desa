@@ -19,6 +19,7 @@ import {
   addressSchema,
   createOrderSchema,
   createUserSchema,
+  EXTEND_DAY_OPTIONS,
   editProductSchema,
   loginSchema,
   productSchema,
@@ -28,6 +29,7 @@ import {
   securitySchema,
   STATUS_PRODUCT_VALUES,
   storedOrderItemsSchema,
+  tokoLimitSchema,
   tokoSchema,
   webConfigSchema,
 } from "./zod";
@@ -35,6 +37,12 @@ import { AuthError } from "next-auth";
 import { getWebConfig, WEB_CONFIG_ID } from "./config";
 import { hargaAkhir } from "./discount";
 import { normalizeWa } from "./wa";
+import { uniqueTokoSlug } from "./toko-slug";
+import {
+  effectiveProductLimit,
+  extendFrom,
+  publicTokoWhere,
+} from "./toko-status";
 import {
   destroyByPublicId,
   destroyByUrlQuietly,
@@ -969,10 +977,19 @@ export const AddProduct = async (data: ProductType) => {
     const { nama, description, images, stock, discount, price, category } =
       validateFields.data;
 
-    const tokoId = await checkTokoVerified(session.user.id);
+    const toko = await prisma.toko.findUnique({
+      where: { userId: session.user.id },
+      select: {
+        id: true,
+        isVerified: true,
+        activeUntil: true,
+        productLimit: true,
+        _count: { select: { products: true } },
+      },
+    });
 
     // jika belum terverifikasi, tidak dapat menambahkan produk
-    if (!tokoId) {
+    if (!toko?.isVerified) {
       // hapus gambar yang baru diupload (kalau belum dipakai data lain)
       await deleteImageIfUnreferenced(images);
 
@@ -981,6 +998,29 @@ export const AddProduct = async (data: ProductType) => {
         success: false,
       };
     }
+
+    if (toko.activeUntil && toko.activeUntil <= new Date()) {
+      await deleteImageIfUnreferenced(images);
+
+      return {
+        message: "Masa aktif toko sudah habis. Hubungi admin untuk perpanjangan.",
+        success: false,
+      };
+    }
+
+    const { defaultProductLimit } = await getWebConfig();
+    const limit = effectiveProductLimit(toko.productLimit, defaultProductLimit);
+
+    if (limit !== null && toko._count.products >= limit) {
+      await deleteImageIfUnreferenced(images);
+
+      return {
+        message: `Batas ${limit} produk sudah tercapai. Hapus produk lama atau hubungi admin untuk menambah batas.`,
+        success: false,
+      };
+    }
+
+    const tokoId = toko.id;
 
     const newProduct = await prisma.product.create({
       data: {
@@ -1278,7 +1318,20 @@ export const CreateToko = async (data: TokoType) => {
       select: { logo: true },
     });
 
-    // Upsert. Slug hanya dibuat untuk toko baru.
+    // Slug hanya dibuat untuk toko baru dan tidak berubah lagi (link yang
+    // sudah dibagikan tetap jalan). Hasilnya bersih: /nama-toko
+    const newSlug = existingToko
+      ? ""
+      : await uniqueTokoSlug(
+          namaToko,
+          async (candidate) =>
+            !!(await prisma.toko.findUnique({
+              where: { slug: candidate },
+              select: { id: true },
+            })),
+        );
+
+    // Upsert.
     const toko = await prisma.toko.upsert({
       where: { userId: session.user.id },
       update: {
@@ -1294,7 +1347,7 @@ export const CreateToko = async (data: TokoType) => {
         logo,
         alamat,
         noWhatsapp,
-        slug: makeSlug(namaToko),
+        slug: newSlug,
         userId: session.user.id,
         isVerified: false,
       },
@@ -1393,15 +1446,25 @@ export const VerifyToko = async (id: string) => {
     // Cari data toko sekarang
     const toko = await prisma.toko.findUnique({
       where: { id },
-      select: { isVerified: true, namaToko: true },
+      select: { isVerified: true, namaToko: true, activeUntil: true },
     });
 
     if (!toko) return { message: "Toko tidak ditemukan!", success: false };
 
+    const { trialDays } = await getWebConfig();
+
+    // Saat pertama kali diverifikasi, mulai masa percobaan (kalau diaktifkan
+    // di konfigurasi). Toko yang sudah punya masa aktif tidak diubah.
+    const startTrial =
+      !toko.isVerified && !toko.activeUntil && trialDays > 0;
+
     // Update dengan nilai kebalikannya
     const updatedToko = await prisma.toko.update({
       where: { id },
-      data: { isVerified: !toko.isVerified },
+      data: {
+        isVerified: !toko.isVerified,
+        ...(startTrial ? { activeUntil: extendFrom(null, trialDays) } : {}),
+      },
     });
 
     revalidatePath("/admin/toko");
@@ -1417,6 +1480,153 @@ export const VerifyToko = async (id: string) => {
   } catch (error) {
     console.error("Gagal update verify:", error);
     return { success: false, message: SERVER_ERROR };
+  }
+};
+
+// User biasa mendaftar jadi penjual sendiri. Toko tetap harus diisi dan
+// diverifikasi admin sebelum bisa menjual, jadi ini bukan jalan pintas.
+export const BecomeSeller = async () => {
+  try {
+    const session = await auth();
+
+    if (!session?.user) {
+      return { success: false, message: "Silakan login terlebih dahulu." };
+    }
+
+    if (session.user.role === "PENJUAL") {
+      return { success: true, message: "Kamu sudah terdaftar sebagai penjual." };
+    }
+
+    if (session.user.role !== "USER") {
+      return {
+        success: false,
+        message: "Akun admin tidak bisa mendaftar sebagai penjual.",
+      };
+    }
+
+    const { isOpenSellerRegistration } = await getWebConfig();
+
+    if (!isOpenSellerRegistration) {
+      return {
+        success: false,
+        message: "Pendaftaran penjual mandiri sedang ditutup. Hubungi admin.",
+      };
+    }
+
+    // updateMany + syarat role USER: tidak menurunkan admin atau menimpa role lain
+    await prisma.user.updateMany({
+      where: { id: session.user.id, role: "USER" },
+      data: { role: "PENJUAL" },
+    });
+
+    revalidatePath("/admin/users");
+
+    return {
+      success: true,
+      message: "Berhasil! Lengkapi profil tokomu untuk mulai berjualan.",
+    };
+  } catch (error) {
+    console.log("gagal daftar jadi penjual:", error);
+    return { success: false, message: SERVER_ERROR };
+  }
+};
+
+const requireAdmin = async () => {
+  const session = await auth();
+  return session?.user && session.user.role === "ADMIN" ? session.user : null;
+};
+
+// Admin memperpanjang masa aktif toko (dihitung dari tanggal yang lebih akhir:
+// sekarang atau masa aktif saat ini)
+export const ExtendTokoPeriod = async (tokoId: string, days: number) => {
+  try {
+    if (!(await requireAdmin())) {
+      return { message: "Akses ditolak!", success: false };
+    }
+
+    if (!(EXTEND_DAY_OPTIONS as readonly number[]).includes(days)) {
+      return { message: "Pilihan durasi tidak valid.", success: false };
+    }
+
+    const toko = await prisma.toko.findUnique({
+      where: { id: tokoId },
+      select: { namaToko: true, activeUntil: true },
+    });
+
+    if (!toko) return { message: "Toko tidak ditemukan!", success: false };
+
+    const activeUntil = extendFrom(toko.activeUntil, days);
+
+    await prisma.toko.update({ where: { id: tokoId }, data: { activeUntil } });
+
+    revalidatePath("/admin/toko");
+    revalidatePath("/");
+
+    return {
+      message: `Masa aktif ${toko.namaToko} diperpanjang ${days} hari.`,
+      success: true,
+    };
+  } catch (error) {
+    console.log("gagal perpanjang toko:", error);
+    return { message: SERVER_ERROR, success: false };
+  }
+};
+
+// Admin menjadikan toko tanpa batas waktu
+export const SetTokoUnlimited = async (tokoId: string) => {
+  try {
+    if (!(await requireAdmin())) {
+      return { message: "Akses ditolak!", success: false };
+    }
+
+    await prisma.toko.update({
+      where: { id: tokoId },
+      data: { activeUntil: null },
+    });
+
+    revalidatePath("/admin/toko");
+    revalidatePath("/");
+
+    return { message: "Toko sekarang tanpa batas waktu.", success: true };
+  } catch (error) {
+    console.log("gagal set toko tanpa batas:", error);
+    return { message: SERVER_ERROR, success: false };
+  }
+};
+
+// Admin mengatur batas produk satu toko (null = ikut batas bawaan)
+export const SetTokoProductLimit = async (
+  tokoId: string,
+  limit: number | null,
+) => {
+  try {
+    if (!(await requireAdmin())) {
+      return { message: "Akses ditolak!", success: false };
+    }
+
+    const validated = tokoLimitSchema.safeParse(limit);
+
+    if (!validated.success) {
+      return { message: validated.error.issues[0].message, success: false };
+    }
+
+    await prisma.toko.update({
+      where: { id: tokoId },
+      data: { productLimit: validated.data },
+    });
+
+    revalidatePath("/admin/toko");
+
+    return {
+      message:
+        validated.data === null
+          ? "Batas produk toko mengikuti batas bawaan."
+          : `Batas produk toko diatur ke ${validated.data}.`,
+      success: true,
+    };
+  } catch (error) {
+    console.log("gagal atur batas produk:", error);
+    return { message: SERVER_ERROR, success: false };
   }
 };
 
@@ -1587,7 +1797,7 @@ export const createOrder = async (data: {
         id: { in: [...quantityById.keys()] },
         tokoId,
         status: "Approved",
-        toko: { isVerified: true },
+        toko: publicTokoWhere(),
       },
       select: {
         id: true,

@@ -1,6 +1,7 @@
 import HomeClient from "@/components/HomeClient";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { publicTokoWhere } from "@/lib/toko-status";
 import { PRODUCT_CATEGORIES } from "@/lib/zod";
 import { Category, Prisma, StatusProduct } from "@prisma/client";
 
@@ -28,7 +29,7 @@ export default async function HomePage({
   const baseWhere = {
     status: "Approved" as StatusProduct,
     stock: { gt: 0 },
-    toko: { isVerified: true },
+    toko: publicTokoWhere(),
   };
 
   const whereClause = {

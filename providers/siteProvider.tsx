@@ -7,6 +7,7 @@ const SiteContext = createContext<SiteSettings>({
   siteName: "UMKM Desa",
   slogan: "",
   adminWa: "",
+  isOpenSellerRegistration: true,
 });
 
 export const SiteProvider = ({
