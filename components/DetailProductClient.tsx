@@ -1,17 +1,11 @@
 "use client";
 
-import {
-  MessageCircle,
-  ShieldCheck,
-  ChevronLeft,
-  ShoppingBag,
-} from "lucide-react";
+import { ShieldCheck, ChevronLeft, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/store/cart";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { hargaAkhir } from "@/lib/discount";
-import { buildOrderMessage, buildWaLink } from "@/lib/wa";
 import { toast } from "sonner";
 import { HomeProductType } from "@/types/product";
 import { NavbarUser } from "@/types/navbar";
@@ -25,16 +19,6 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
   const addItem = useCart((state) => state.addItem);
 
   const isOutOfStock = product.stock <= 0;
-
-  const handleWhatsAppDirect = () => {
-    const message = buildOrderMessage([
-      { name: product?.name as string, quantity: 1 },
-    ]);
-    window.open(
-      buildWaLink(product?.toko?.noWhatsapp ?? "", message),
-      "_blank",
-    );
-  };
 
   const handleAddToCart = () => {
     addItem({
@@ -158,13 +142,6 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
                   <ShoppingBag size={24} /> Masukkan Keranjang
                 </>
               )}
-            </button>
-
-            <button
-              onClick={handleWhatsAppDirect}
-              className="flex-1 py-5 bg-green-600 text-white rounded-3xl font-bold text-lg hover:bg-green-700 transition-all flex items-center justify-center gap-3"
-            >
-              <MessageCircle size={24} /> Tanya Penjual
             </button>
           </div>
 

@@ -158,7 +158,7 @@ const Hero = ({ sellerLabel, sellerBusy, onSellerClick }: HeroProps) => {
           </ul>
         </div>
 
-        <div className="hidden justify-center px-6 lg:flex lg:pr-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
+        <div className="flex justify-center px-6 pb-4 lg:pb-0 lg:pr-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
           <div data-anim="phone" className="-rotate-2 py-2">
             <div data-anim="float">
               <PhoneDemo />

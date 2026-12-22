@@ -142,7 +142,7 @@ Proyek memakai `animejs` v5, yang API-nya berbeda dari contoh v3 di bagian 5:
 | `anime.stagger(120)` | `stagger(120)` |
 | `anime.remove(...)` di cleanup | `scope.revert()` dan `animation.revert()` |
 
-Letaknya di `components/home/Hero.tsx`: judul naik per kata, HP masuk dengan pegas, lalu HP mengambang pelan (`data-anim="float"`). Isi layar HP (`PhoneDemo.tsx`) berputar dalam satu timeline Anime.js sekitar 12 detik. Mengambang berhenti saat hero keluar layar. Pengguna dengan `prefers-reduced-motion` melihat halaman statis. Hover kartu (scale 1.1 dan rotate 2 derajat) memakai CSS transform.
+Letaknya di `components/home/Hero.tsx`: judul naik per kata, HP masuk dengan pegas, lalu HP mengambang pelan (`data-anim="float"`). Isi layar HP (`PhoneDemo.tsx`) berputar dalam satu timeline Anime.js sekitar 12 detik. Mengambang berhenti saat hero keluar layar. HP tampil di semua ukuran layar (di bawah judul pada layar kecil). Pengguna dengan `prefers-reduced-motion` melihat layar HP bergantian pelan (tanpa jari dan gerakan) setiap 3,5 detik. Hover kartu (scale 1.1 dan rotate 2 derajat) memakai CSS transform.
 
 Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai maskot logo yang melenggang pelan (`animate-bob`) dan kerangka kartu yang bentuknya sama dengan kartu produk asli.
 

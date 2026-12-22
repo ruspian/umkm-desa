@@ -1,5 +1,6 @@
 export type TokoType = {
   id?: string;
+  userId?: string;
   namaToko: string;
   deskripsi: string | null;
   logo: string | null;
