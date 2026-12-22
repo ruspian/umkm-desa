@@ -39,8 +39,8 @@ const ProductListSeller = ({
   return (
     <section className="max-w-7xl mx-auto px-4 py-16">
       <div className="flex items-center gap-4 mb-10">
-        <h2 className="text-3xl font-black tracking-tight">
-          Semua <span className="text-orange-600">Produk Toko</span>
+        <h2 className="text-3xl font-bold tracking-tight">
+          Semua <span className="text-brand-600">Produk Toko</span>
         </h2>
         <div className="h-0.5 flex-1 bg-gray-100 dark:bg-gray-800" />
       </div>
@@ -49,9 +49,9 @@ const ProductListSeller = ({
         {products.map((product) => (
           <div
             key={product?.id}
-            className="group bg-white dark:bg-gray-900 rounded-[2rem] border border-gray-100 dark:border-gray-800 p-4 transition-all hover:shadow-2xl"
+            className="group bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 p-4 transition-all hover:shadow-2xl"
           >
-            <div className="relative aspect-square rounded-[1.5rem] overflow-hidden bg-gray-100 mb-4">
+            <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4">
               <Image
                 src={product?.images}
                 alt="Produk"
@@ -62,15 +62,15 @@ const ProductListSeller = ({
 
               {product?.hasDiscount && (
                 <div className="absolute top-2 right-2">
-                  <span className="bg-orange-600 text-white px-3 py-1 rounded-full text-[10px] font-black shadow-lg">
+                  <span className="bg-brand-600 text-white px-3 py-1 rounded-full text-[10px] font-bold shadow-lg">
                     -{product.discount}%
                   </span>
                 </div>
               )}
             </div>
-            <h3 className="font-black text-lg line-clamp-1">{product?.name}</h3>
-            <p className="text-orange-600 font-black mt-2 flex justify-between">
-              <span className="text-sm font-black text-gray-900 dark:text-white">
+            <h3 className="font-bold text-lg line-clamp-1">{product?.name}</h3>
+            <p className="text-brand-600 font-bold mt-2 flex justify-between">
+              <span className="text-sm font-bold text-gray-900 dark:text-white">
                 {formatCurrency(product?.finalPrice)}
               </span>
               {product?.hasDiscount && (
@@ -81,7 +81,7 @@ const ProductListSeller = ({
             </p>
             <Link
               href={`/product/${product?.slug}`}
-              className="mt-4 block w-full py-3 text-center bg-gray-50 dark:bg-gray-800 rounded-xl font-black text-sm hover:bg-orange-600 hover:text-white transition-all"
+              className="mt-4 block w-full py-3 text-center bg-gray-50 dark:bg-gray-800 rounded-xl font-bold text-sm hover:bg-brand-600 hover:text-white transition-all"
             >
               Lihat Detail
             </Link>

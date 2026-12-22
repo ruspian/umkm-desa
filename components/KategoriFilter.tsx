@@ -12,34 +12,37 @@ const KategoriFilter = () => {
 
   const handleFilter = (name: KategoriType) => {
     if (name === "Semua") {
-      router.push("/");
+      router.push("/#produk");
     } else {
-      router.push(`?kategori=${name}`);
+      router.push(`/?kategori=${name}#produk`);
     }
   };
 
   return (
-    <div className="grid grid-cols-3 md:flex items-center  gap-3 overflow-x-auto py-6 no-scrollbar">
+    <div
+      role="tablist"
+      aria-label="Kategori produk"
+      className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pt-1 pb-3"
+    >
       {KategoriIcon.map((category) => {
-        const IconComponent = category.icon; // ambil iconnya
-        const isActive = activeCategory === category.name; // kategori yang aktif
+        const Icon = category.icon;
+        const isActive = activeCategory === category.name;
+
         return (
           <button
             key={category.name}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => handleFilter(category.name)}
-            className={`mx-1 px-4 py-2 rounded-full whitespace-nowrap text-xs md:text-sm  font-medium transition-all flex gap-2 items-center justify-center hover:scale-105 duration-100 cursor-pointer
-            ${
+            className={`pop-btn flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${
               isActive
-                ? "bg-orange-500 text-white shadow-md"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                ? "bg-brand-500 text-ink-fixed"
+                : "bg-card text-foreground"
             }`}
-          >
-            <IconComponent
-              size={18}
-              strokeWidth={isActive ? 2.5 : 2}
-              className="hidden md:block"
-            />
-            <span>{category.name}</span>
+>
+            <Icon size={16} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
+            {category.name}
           </button>
         );
       })}

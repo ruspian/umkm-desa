@@ -10,8 +10,8 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
   return (
     <div className="p-8 space-y-10">
       <header>
-        <h1 className="text-4xl font-black tracking-tight">
-          Kurasi <span className="text-orange-600">Toko UMKM</span>
+        <h1 className="text-4xl font-bold tracking-tight">
+          Kurasi <span className="text-brand-600">Toko UMKM</span>
         </h1>
         <p className="text-gray-500 font-medium">
           Tinjau dan verifikasi toko baru agar bisa mulai berjualan di {siteName}.
@@ -19,33 +19,33 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-gray-900 p-6 rounded-[2rem] border border-gray-100 dark:border-gray-800">
-          <p className="text-xs font-black text-gray-400 uppercase tracking-widest">
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
             Total Toko
           </p>
-          <p className="text-3xl font-black">{daftarToko.length}</p>
+          <p className="text-3xl font-bold">{daftarToko.length}</p>
         </div>
-        <div className="bg-orange-50 dark:bg-orange-900/20 p-6 rounded-[2rem] border border-orange-100 dark:border-orange-900/30 text-orange-600">
-          <p className="text-xs font-black uppercase tracking-widest opacity-70">
+        <div className="bg-brand-50 dark:bg-brand-900/20 p-6 rounded-3xl border border-brand-100 dark:border-brand-900/30 text-brand-600">
+          <p className="text-xs font-bold uppercase tracking-widest opacity-70">
             Menunggu Verifikasi
           </p>
-          <p className="text-3xl font-black">
+          <p className="text-3xl font-bold">
             {daftarToko.filter((t) => !t.isVerified).length}
           </p>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-gray-900 rounded-[3rem] overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800">
+      <div className="bg-white dark:bg-gray-900 rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-gray-50 dark:bg-gray-800/50">
-              <th className="p-6 text-xs font-black text-gray-400 uppercase tracking-widest">
+              <th className="p-6 text-xs font-bold text-gray-400 uppercase tracking-widest">
                 Toko & Pemilik
               </th>
-              <th className="p-6 text-xs font-black text-gray-400 uppercase tracking-widest text-center">
+              <th className="p-6 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">
                 Status
               </th>
-              <th className="p-6 text-xs font-black text-gray-400 uppercase tracking-widest text-right">
+              <th className="p-6 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">
                 Aksi
               </th>
             </tr>
@@ -60,11 +60,11 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
                 >
                   <td className="p-6">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-2xl flex items-center justify-center text-orange-600">
+                      <div className="w-12 h-12 bg-brand-100 dark:bg-brand-900/30 rounded-2xl flex items-center justify-center text-brand-600">
                         <Store size={24} />
                       </div>
                       <div>
-                        <p className="font-black text-gray-900 dark:text-white">
+                        <p className="font-bold text-gray-900 dark:text-white">
                           {toko.namaToko}
                         </p>
                         <p className="text-xs text-gray-500 font-medium">
@@ -75,7 +75,7 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
                   </td>
                   <td className="p-6 text-center">
                     {toko.isVerified === false && (
-                      <span className="px-4 py-1.5 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 rounded-full text-xs font-black uppercase tracking-tighter">
+                      <span className="px-4 py-1.5 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 rounded-full text-xs font-bold uppercase tracking-tighter">
                         Menunggu
                       </span>
                     )}
@@ -84,7 +84,7 @@ const KurasiTokoClient = ({ daftarToko }: KurasiTokoProps) => {
                     <div className="flex justify-end gap-2">
                       <Link
                         href={`/admin/kurasi-toko/${toko.slug as string}`}
-                        className="p-3 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-orange-600 hover:text-white transition-all"
+                        className="p-3 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-brand-600 hover:text-white transition-all"
                       >
                         <Eye size={18} />
                       </Link>

@@ -17,7 +17,7 @@ const TABS: { key: OrderTab; label: string; icon: React.ReactNode; active: strin
     key: "PENDING",
     label: "Pesanan Masuk",
     icon: <Clock size={16} />,
-    active: "text-orange-600",
+    active: "text-brand-600",
   },
   {
     key: "COMPLETED",
@@ -67,7 +67,7 @@ export default function OrderList({
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`px-6 py-2.5 rounded-xl text-sm font-black transition-all ${
+            className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
               activeTab === tab.key
                 ? `bg-white shadow-sm ${tab.active}`
                 : "text-gray-500"
@@ -83,7 +83,7 @@ export default function OrderList({
       {/* List Orders */}
       <div className="grid gap-4">
         {filteredOrders.length === 0 ? (
-          <div className="py-20 text-center border-2 border-dashed rounded-[3rem] text-gray-400">
+          <div className="py-20 text-center border-2 border-dashed rounded-3xl text-gray-400">
             <Package className="mx-auto mb-4 opacity-20" size={48} />
             <p className="font-bold">Belum ada pesanan di kategori ini</p>
           </div>
@@ -91,12 +91,12 @@ export default function OrderList({
           filteredOrders.map((order) => (
             <div
               key={order.id}
-              className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-[2.5rem] p-6 shadow-sm hover:shadow-md transition-all"
+              className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all"
             >
               <div className="flex flex-col md:flex-row justify-between gap-6">
                 <div className="space-y-4 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-[10px] font-black bg-gray-100 px-3 py-1 rounded-full uppercase tracking-widest text-gray-500">
+                    <span className="text-[10px] font-bold bg-gray-100 px-3 py-1 rounded-full uppercase tracking-widest text-gray-500">
                       ID: {order.id.slice(-6)}
                     </span>
                     <span className="text-xs font-bold text-gray-400">
@@ -114,7 +114,7 @@ export default function OrderList({
                         href={buildWaLink(order.buyerWhatsapp)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-black text-green-600 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-green-600 hover:underline"
                       >
                         <MessageCircle size={14} /> Hubungi
                       </a>
@@ -143,7 +143,7 @@ export default function OrderList({
                     <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
                       Total Bayar
                     </p>
-                    <p className="text-xl font-black text-orange-600">
+                    <p className="text-xl font-bold text-brand-600">
                       {formatCurrency(order.totalPrice)}
                     </p>
                   </div>
@@ -155,14 +155,14 @@ export default function OrderList({
                     <button
                       disabled={isPending}
                       onClick={() => runAction(confirmOrder, order.id)}
-                      className="px-8 py-4 bg-gray-900 text-white rounded-2xl font-black text-sm hover:bg-orange-600 transition-all flex items-center gap-2 disabled:opacity-50"
+                      className="px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all flex items-center gap-2 disabled:opacity-50"
                     >
                       Konfirmasi Terjual
                     </button>
                     <button
                       disabled={isPending}
                       onClick={() => runAction(cancelOrder, order.id)}
-                      className="px-8 py-4 bg-gray-100 text-gray-600 rounded-2xl font-black text-sm hover:bg-red-100 hover:text-red-600 transition-all disabled:opacity-50"
+                      className="px-8 py-4 bg-gray-100 text-gray-600 rounded-2xl font-bold text-sm hover:bg-red-100 hover:text-red-600 transition-all disabled:opacity-50"
                     >
                       Batalkan
                     </button>

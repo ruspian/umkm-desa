@@ -13,15 +13,15 @@ const PenjualDashboardClient = ({
     <div className="p-4 md:p-10 space-y-10 max-w-400 mx-auto animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-4xl font-black tracking-tight ">
-            Statistik <span className="text-orange-600">Dagangan</span>
+          <h1 className="text-4xl font-bold tracking-tight ">
+            Statistik <span className="text-brand-600">Dagangan</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Pantau performa produk UMKM kamu secara real-time.
           </p>
         </div>
-        <div className="px-6 py-3 rounded-2xl border border-orange-500 dark:border-gray-800 shadow-sm">
-          <p className="text-[10px] font-black text-orange-500 dark:text-gray-400 uppercase tracking-widest">
+        <div className="px-6 py-3 rounded-2xl border border-brand-500 dark:border-gray-800 shadow-sm">
+          <p className="text-[10px] font-bold text-brand-500 dark:text-gray-400 uppercase tracking-widest">
             Update Terakhir
           </p>
           <p className="text-sm font-bold">{lastUpdate}</p>
@@ -32,22 +32,22 @@ const PenjualDashboardClient = ({
         {stats.map((stat, i) => (
           <div
             key={i}
-            className="group p-8 rounded-[2.5rem] border border-gray-800  hover:border-orange-500 transition-all duration-300 shadow-sm relative overflow-hidden"
+            className="group p-8 rounded-3xl border border-gray-800  hover:border-brand-500 transition-all duration-300 shadow-sm relative overflow-hidden"
           >
             <div
               className={`absolute top-0 right-0 w-24 h-24 ${stat.color} opacity-30 rounded-bl-full -mr-8 -mt-8`}
             />
 
             <div className="relative">
-              <div className="w-12 h-12 rounded-2xl border hover:border-orange-500 shadow-inner flex items-center justify-center mb-6 ">
+              <div className="w-12 h-12 rounded-2xl border hover:border-brand-500 shadow-inner flex items-center justify-center mb-6 ">
                 {stat.icon}
               </div>
-              <p className="text-gray-400 font-black text-xs uppercase tracking-widest">
+              <p className="text-gray-400 font-bold text-xs uppercase tracking-widest">
                 {stat.label}
               </p>
               <div className="flex items-end justify-between mt-2">
-                <h2 className="text-4xl font-black ">{stat.value}</h2>
-                <span className="text-xs font-black text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
+                <h2 className="text-4xl font-bold ">{stat.value}</h2>
+                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
                   {stat.change}
                 </span>
               </div>
@@ -57,15 +57,15 @@ const PenjualDashboardClient = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 rounded-[2.5rem] p-8 border border-gray-100 dark:border-gray-800 shadow-sm">
+        <div className="lg:col-span-2 rounded-3xl p-8 border border-gray-100 dark:border-gray-800 shadow-sm">
           <div className="flex items-center justify-between mb-8">
-            <h3 className="text-xl font-black flex items-center gap-2">
+            <h3 className="text-xl font-bold flex items-center gap-2">
               <AlertTriangle className="text-red-500" size={24} />
               <span className="text-red-500">Stok Hampir Habis</span>
             </h3>
             <Link
               href="/toko/produk-saya"
-              className="text-xs font-bold text-orange-600 hover:underline"
+              className="text-xs font-bold text-brand-600 hover:underline"
             >
               Lihat Semua
             </Link>
@@ -74,7 +74,7 @@ const PenjualDashboardClient = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-separate border-spacing-y-3">
               <thead>
-                <tr className="text-[10px] font-black uppercase tracking-widest px-4">
+                <tr className="text-[10px] font-bold uppercase tracking-widest px-4">
                   <th className="pb-2 pl-4">Produk</th>
                   <th className="pb-2 text-center">Sisa Stok</th>
                   <th className="pb-2 text-right pr-4">Aksi</th>
@@ -104,10 +104,10 @@ const PenjualDashboardClient = ({
                       </td>
                       <td className="py-4 text-center border-y border-gray-100 dark:border-gray-800">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-black ${
+                          className={`px-3 py-1 rounded-full text-xs font-bold ${
                             product.stock <= 2
                               ? "bg-red-100 text-red-600"
-                              : "bg-orange-100 text-orange-600"
+                              : "bg-brand-100 text-brand-600"
                           }`}
                         >
                           {product.stock} Unit
@@ -116,7 +116,7 @@ const PenjualDashboardClient = ({
                       <td className="py-4 text-right pr-4 rounded-r-2xl border-y border-r border-gray-100 dark:border-gray-800">
                         <Link
                           href={`/toko/produk-saya/edit/${product.slug}`}
-                          className="inline-flex items-center justify-center w-8 h-8 bg-white dark:bg-gray-700 rounded-lg text-gray-400 hover:text-orange-600 shadow-sm border border-gray-100 transition-all"
+                          className="inline-flex items-center justify-center w-8 h-8 bg-white dark:bg-gray-700 rounded-lg text-gray-400 hover:text-brand-600 shadow-sm border border-gray-100 transition-all"
                         >
                           <ArrowUpRight size={16} />
                         </Link>
@@ -138,9 +138,9 @@ const PenjualDashboardClient = ({
           </div>
         </div>
 
-        <div className="bg-gray-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-40 h-40 bg-orange-600 opacity-20 rounded-full -mr-20 -mt-20" />
-          <h3 className="text-2xl font-black leading-tight mb-4">
+        <div className="bg-gray-900 rounded-3xl p-8 text-white relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-40 h-40 bg-brand-600 opacity-20 rounded-full -mr-20 -mt-20" />
+          <h3 className="text-2xl font-bold leading-tight mb-4">
             Tips Jualan <br /> Pekan Ini
           </h3>
           <p className="text-gray-400 text-sm leading-relaxed mb-8">{tip}</p>

@@ -139,15 +139,15 @@ export default async function TokoProfilePage({
             alt={seller.name}
             width={200}
             height={200}
-            className="w-32 h-32 md:w-40 md:h-40 rounded-[3rem] shadow-2xl border-8 border-white dark:border-gray-800"
+            className="w-32 h-32 md:w-40 md:h-40 rounded-3xl shadow-2xl border-8 border-white dark:border-gray-800"
           />
           <div className="flex-1 space-y-4">
             <div className="space-y-1">
-              <h1 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tighter">
+              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white tracking-tighter">
                 {seller.name}
               </h1>
               <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm font-bold text-gray-500">
-                <span className="flex items-center gap-1 text-orange-600">
+                <span className="flex items-center gap-1 text-brand-600">
                   <MapPin size={16} /> {seller.location}
                 </span>
                 <span className="flex items-center gap-1">

@@ -16,7 +16,7 @@ import {
   X, // Icon tutup
 } from "lucide-react";
 import { signOut } from "next-auth/react";
-import { SiteLogo } from "@/components/SiteLogo";
+import { BrandLockup } from "@/components/brand/BrandLockup";
 
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -77,16 +77,16 @@ const Sidebar = () => {
         {/* Tombol Tutup di dalam Sidebar */}
         <button
           onClick={() => setIsOpen(false)}
-          className="lg:hidden absolute top-6 right-6 p-2 text-gray-400 hover:text-orange-500"
+          className="lg:hidden absolute top-6 right-6 p-2 text-gray-400 hover:text-brand-500"
         >
           <X size={20} />
         </button>
 
         <div className="p-8">
-          <Link href="/" className="text-2xl font-black tracking-tighter">
-            <SiteLogo accentClass="text-orange-500" />
+          <Link href="/" className="text-2xl font-bold tracking-tighter">
+            <BrandLockup markSize={30} />
           </Link>
-          <p className="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mt-1">
+          <p className="text-[10px] text-gray-500 font-bold uppercase tracking-[0.2em] mt-1">
             Admin Panel
           </p>
         </div>
@@ -102,8 +102,8 @@ const Sidebar = () => {
                 className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl transition-all duration-200 font-bold text-sm
                 ${
                   isActive
-                    ? "bg-orange-600 text-white shadow-lg shadow-orange-600/30 rotate-0"
-                    : "text-gray-500 hover:bg-orange-50 hover:text-orange-600 dark:hover:bg-gray-900"
+                    ? "bg-brand-600 text-white shadow-lg shadow-brand-600/30 rotate-0"
+                    : "text-gray-500 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-gray-900"
                 }`}
               >
                 {item.icon}

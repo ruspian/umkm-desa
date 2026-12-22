@@ -25,13 +25,13 @@ export default function ModalDelete({ onConfirm, name }: ModalDeleteProps) {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl space-y-6 scale-in-center">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 shadow-2xl space-y-6 scale-in-center">
             <div className="w-20 h-20 bg-red-100 dark:bg-red-900/30 text-red-600 rounded-3xl flex items-center justify-center mx-auto mb-4">
               <AlertCircle size={40} />
             </div>
 
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 Hapus Produk?
               </h2>
               <p className="text-gray-500 text-sm">

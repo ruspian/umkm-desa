@@ -53,7 +53,7 @@ export default function ModaltambahUser() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-black text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
+        className="flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-xl active:scale-95"
       >
         <UserPlus size={18} />
         Tambah Pengguna
@@ -61,11 +61,11 @@ export default function ModaltambahUser() {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-[3rem] p-8 shadow-2xl relative overflow-hidden">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-3xl p-8 shadow-2xl relative overflow-hidden">
             <div className="flex justify-between items-center mb-8">
               <div>
-                <h2 className="text-2xl font-black">
-                  Tambah <span className="text-orange-600">User</span>
+                <h2 className="text-2xl font-bold">
+                  Tambah <span className="text-brand-600">User</span>
                 </h2>
                 <p className="text-gray-400 text-sm font-medium">
                   Daftarkan pengguna baru ke sistem.
@@ -81,7 +81,7 @@ export default function ModaltambahUser() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest text-gray-400 ml-2">
+                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 ml-2">
                   Nama Lengkap
                 </label>
                 <div className="relative">
@@ -94,13 +94,13 @@ export default function ModaltambahUser() {
                     type="text"
                     required
                     placeholder="Contoh: Ruspian Majid"
-                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500/20 font-medium"
+                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-medium"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest text-gray-400 ml-2">
+                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 ml-2">
                   Email Address
                 </label>
                 <div className="relative">
@@ -113,13 +113,13 @@ export default function ModaltambahUser() {
                     type="email"
                     required
                     placeholder="nama@email.com"
-                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500/20 font-medium"
+                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-medium"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest text-gray-400 ml-2">
+                <label className="text-xs font-bold uppercase tracking-widest text-gray-400 ml-2">
                   Akses Role
                 </label>
                 <div className="relative">
@@ -130,7 +130,7 @@ export default function ModaltambahUser() {
                   <select
                     name="role"
                     required
-                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500/20 font-bold appearance-none"
+                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-bold appearance-none"
                   >
                     <option value="USER">User</option>
                     <option value="PENJUAL">Penjual</option>
@@ -139,11 +139,11 @@ export default function ModaltambahUser() {
                 </div>
               </div>
 
-              <div className="p-4 bg-orange-50 dark:bg-orange-900/10 rounded-2xl border border-orange-100 dark:border-orange-900/30">
-                <p className="text-[10px] font-black text-orange-600 uppercase tracking-widest mb-1">
+              <div className="p-4 bg-brand-50 dark:bg-brand-900/10 rounded-2xl border border-brand-100 dark:border-brand-900/30">
+                <p className="text-[10px] font-bold text-brand-600 uppercase tracking-widest mb-1">
                   Catatan
                 </p>
-                <p className="text-xs text-orange-700 dark:text-orange-400 font-medium italic">
+                <p className="text-xs text-brand-700 dark:text-brand-400 font-medium italic">
                   Password sementara dibuat otomatis dan ditampilkan{" "}
                   <span className="font-bold">sekali</span> setelah disimpan.
                   Minta pengguna menggantinya lewat menu Pengaturan.
@@ -153,7 +153,7 @@ export default function ModaltambahUser() {
               <button
                 disabled={loading}
                 type="submit"
-                className="w-full py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-[2rem] font-black hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-xl disabled:opacity-50"
+                className="w-full py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-3xl font-bold hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-xl disabled:opacity-50"
               >
                 {loading ? "Menyimpan..." : "Simpan Pengguna"}
               </button>

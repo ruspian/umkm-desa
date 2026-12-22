@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { useSite } from "@/providers/siteProvider";
 import { buildWaLink } from "@/lib/wa";
-import { SiteLogo } from "@/components/SiteLogo";
+import { BrandLockup } from "@/components/brand/BrandLockup";
 
 type MenuItems = {
   name: string;
@@ -65,11 +65,11 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
         <div className="mb-10 px-2">
           <Link
             href="/"
-            className="text-2xl font-black text-orange-600 tracking-tighter"
+            className="text-2xl font-bold text-brand-600 tracking-tighter"
           >
-            <SiteLogo accentClass="text-orange-600" firstClass="text-gray-900 dark:text-white" />
+            <BrandLockup markSize={30} />
           </Link>
-          <p className="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em] mt-1">
+          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mt-1">
             Seller Center
           </p>
         </div>
@@ -82,11 +82,11 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
                 key={item.name}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
-                className={`flex items-center gap-4 px-5 py-4 rounded-[1.5rem] transition-all duration-300 font-bold group
+                className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 font-bold group
                 ${
                   isActive
-                    ? "bg-orange-600 text-white shadow-lg shadow-orange-600/20"
-                    : "text-gray-500 hover:bg-orange-50 hover:text-orange-600 dark:hover:bg-gray-800"
+                    ? "bg-brand-600 text-white shadow-lg shadow-brand-600/20"
+                    : "text-gray-500 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-gray-800"
                 }`}
               >
                 <span
@@ -101,10 +101,10 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
         </nav>
 
         <div className="mt-auto space-y-4">
-          <div className="px-5 py-2 bg-orange-600 rounded-3xl text-white shadow-xl dark:shadow-none relative overflow-hidden group">
+          <div className="px-5 py-2 bg-brand-600 rounded-3xl text-white shadow-xl dark:shadow-none relative overflow-hidden group">
             <div className="absolute -right-4 -top-4 w-16 h-16 bg-white/10 rounded-full group-hover:scale-150 transition-transform duration-700" />
 
-            <p className="text-[10px] font-black opacity-70 uppercase tracking-widest mb-1">
+            <p className="text-[10px] font-bold opacity-70 uppercase tracking-widest mb-1">
               Butuh Bantuan?
             </p>
             <p className="text-xs font-medium mb-3 leading-relaxed">
@@ -112,7 +112,7 @@ const SidebarToko = ({ menuItems }: { menuItems: MenuItems[] }) => {
             </p>
             <button
               onClick={handleClickHubungi}
-              className="flex items-center gap-2 text-[10px] bg-white text-orange-600 px-4 py-2 rounded-xl font-black uppercase tracking-wider hover:bg-orange-50 transition-colors"
+              className="flex items-center gap-2 text-[10px] bg-white text-brand-600 px-4 py-2 rounded-xl font-bold uppercase tracking-wider hover:bg-brand-50 transition-colors"
             >
               <MessageCircle size={14} /> Chat Admin
             </button>

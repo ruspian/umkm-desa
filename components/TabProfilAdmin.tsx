@@ -92,11 +92,11 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
-        <h3 className="text-2xl font-black mb-10">Profil Pribadi</h3>
+      <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 shadow-sm">
+        <h3 className="text-2xl font-bold mb-10">Profil Pribadi</h3>
         <div className="flex flex-col md:flex-row gap-10 items-start">
           {formData.image ? (
-            <div className="relative w-40 h-40 rounded-[2.5rem] overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
+            <div className="relative w-40 h-40 rounded-3xl overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
               <Image
                 src={formData.image}
                 alt="Preview Produk"
@@ -110,7 +110,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
                 <button
                   type="button"
                   onClick={handleDeleteImage}
-                  className="bg-red-500 text-white flex p-2 text-center justify-center rounded-xl font-black text-sm hover:bg-red-600 transition-all"
+                  className="bg-red-500 text-white flex p-2 text-center justify-center rounded-xl font-bold text-sm hover:bg-red-600 transition-all"
                 >
                   <Trash2 size={16} className="inline-block" />
                 </button>
@@ -118,10 +118,10 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
             </div>
           ) : (
             <div className="relative group">
-              <div className="w-40 h-40 rounded-[2.5rem] bg-orange-100 dark:bg-gray-800 flex items-center justify-center border-4 border-white dark:border-gray-950 shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
-                <User size={48} className="text-orange-600" />
+              <div className="w-40 h-40 rounded-3xl bg-brand-100 dark:bg-gray-800 flex items-center justify-center border-4 border-white dark:border-gray-950 shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                <User size={48} className="text-brand-600" />
               </div>
-              <button className="absolute -bottom-2 -right-2 p-4 bg-gray-900 text-white rounded-2xl hover:bg-orange-600 transition-all shadow-xl active:scale-90">
+              <button className="absolute -bottom-2 -right-2 p-4 bg-gray-900 text-white rounded-2xl hover:bg-brand-600 transition-all shadow-xl active:scale-90">
                 <Camera size={20} />
               </button>
 
@@ -135,7 +135,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
           )}
           <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">
                 Nama Lengkap
               </label>
               <input
@@ -147,7 +147,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">
                 Email Admin
               </label>
               <input
@@ -164,7 +164,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
 
       <button
         onClick={onSubmit}
-        className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-[1.5rem] font-black text-sm hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-xl active:scale-95"
+        className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm hover:bg-brand-600 dark:hover:bg-brand-600 dark:hover:text-white transition-all shadow-xl active:scale-95"
       >
         <Save size={18} /> Simpan Perubahan
       </button>

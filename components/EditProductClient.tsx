@@ -141,8 +141,8 @@ export default function EditProductClient({
   return (
     <div className="p-8 md:p-12 max-w-4xl mx-auto space-y-10">
       <header>
-        <h1 className="text-4xl font-black tracking-tight">
-          Edit <span className="text-orange-600">Produk Saya</span>
+        <h1 className="text-4xl font-bold tracking-tight">
+          Edit <span className="text-brand-600">Produk Saya</span>
         </h1>
         <p className="text-gray-500 font-medium mt-1">
           Pastikan foto produk cerah agar menarik minat pembeli.
@@ -153,14 +153,14 @@ export default function EditProductClient({
         onSubmit={handleSubmit}
         className={!verified ? "opacity-60 grayscale-[0.5]" : ""}
       >
-        <div className=" rounded-[3rem] p-10 shadow-sm border border-gray-100 dark:border-gray-800 space-y-8">
+        <div className=" rounded-3xl p-10 shadow-sm border border-gray-100 dark:border-gray-800 space-y-8">
           <div className="space-y-4">
-            <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-2">
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
               Foto Produk
             </label>
 
             {formData.images ? (
-              <div className="relative aspect-video md:aspect-2/1 rounded-[2.5rem] overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
+              <div className="relative aspect-video md:aspect-2/1 rounded-3xl overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
                 <Image
                   src={formData?.images}
                   alt="Preview Produk"
@@ -173,7 +173,7 @@ export default function EditProductClient({
                   <button
                     type="button"
                     onClick={handleDeleteImage}
-                    className="bg-red-500 text-white px-6 py-2 rounded-2xl font-black text-sm hover:bg-red-600 transition-all"
+                    className="bg-red-500 text-white px-6 py-2 rounded-2xl font-bold text-sm hover:bg-red-600 transition-all"
                     disabled={isSubmitting || !verified}
                   >
                     Hapus
@@ -181,8 +181,8 @@ export default function EditProductClient({
                 </div>
               </div>
             ) : (
-              <label className="border-4 border-dashed border-gray-100 dark:border-gray-800 rounded-[2.5rem] p-12 flex flex-col items-center justify-center group hover:border-orange-200 transition-colors cursor-pointer bg-gray-50/50 dark:bg-gray-800/30">
-                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-2xl flex items-center justify-center text-orange-600 shadow-xl group-hover:scale-110 transition-transform mb-4">
+              <label className="border-4 border-dashed border-gray-100 dark:border-gray-800 rounded-3xl p-12 flex flex-col items-center justify-center group hover:border-brand-200 transition-colors cursor-pointer bg-gray-50/50 dark:bg-gray-800/30">
+                <div className="w-16 h-16 bg-white dark:bg-gray-700 rounded-2xl flex items-center justify-center text-brand-600 shadow-xl group-hover:scale-110 transition-transform mb-4">
                   <ImagePlus size={32} />
                 </div>
                 <p className="font-bold text-gray-900 dark:text-white text-center">
@@ -204,7 +204,7 @@ export default function EditProductClient({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
                 Nama Produk
               </label>
               <div className="relative">
@@ -219,12 +219,12 @@ export default function EditProductClient({
                   onChange={(e) => handleChangeInput("nama", e.target.value)}
                   placeholder="Keripik Singkong Pedas"
                   disabled={isSubmitting || !verified}
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
                 Harga (Rp)
               </label>
               <div className="relative">
@@ -238,14 +238,14 @@ export default function EditProductClient({
                   onChange={(e) => handleChangeInput("price", e.target.value)}
                   placeholder="15000"
                   name="price"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={isSubmitting || !verified}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
                 Stok
               </label>
               <div className="relative">
@@ -259,14 +259,14 @@ export default function EditProductClient({
                   onChange={(e) => handleChangeInput("stock", e.target.value)}
                   placeholder="10"
                   name="stock"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={isSubmitting || !verified}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
                 Diskon
               </label>
               <div className="relative">
@@ -282,14 +282,14 @@ export default function EditProductClient({
                   }
                   name="discount"
                   placeholder="10"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={isSubmitting || !verified}
                 />
               </div>
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
                 Kategori Produk
               </label>
               <div className="relative group">
@@ -303,7 +303,7 @@ export default function EditProductClient({
                     handleChangeInput("category", e.target.value)
                   }
                   name="category"
-                  className="w-full pl-14 pr-10 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-black outline-none focus:ring-2 ring-orange-500/20 appearance-none cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full pl-14 pr-10 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 appearance-none cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white"
                   disabled={isSubmitting || !verified}
                 >
                   {KategoriIcon.map((item) => (
@@ -324,7 +324,7 @@ export default function EditProductClient({
             </div>
 
             <div className="md:col-span-2 space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-2">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-2">
                 Deskripsi Produk
               </label>
               <textarea
@@ -335,7 +335,7 @@ export default function EditProductClient({
                 name="description"
                 rows={5}
                 placeholder="Jelaskan bahan baku, berat, atau keunikan produk kamu..."
-                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-3xl font-bold outline-none focus:ring-2 ring-orange-500/20 resize-none"
+                className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-3xl font-bold outline-none focus:ring-2 ring-brand-500/20 resize-none"
                 disabled={isSubmitting || !verified}
               />
             </div>
@@ -343,7 +343,7 @@ export default function EditProductClient({
 
           <button
             type="submit"
-            className="w-full py-5 bg-orange-600 text-white rounded-[2rem] font-black text-lg  dark:shadow-none hover:bg-orange-700 transition-all active:scale-95 disabled:bg-orange-600/50 disabled:cursor-not-allowed"
+            className="w-full py-5 bg-brand-600 text-white rounded-3xl font-bold text-lg  dark:shadow-none hover:bg-brand-700 transition-all active:scale-95 disabled:bg-brand-600/50 disabled:cursor-not-allowed"
             disabled={isSubmitting || !verified}
           >
             {!verified ? "Toko Belum Terverifikasi" : "Simpan Perubahan"}

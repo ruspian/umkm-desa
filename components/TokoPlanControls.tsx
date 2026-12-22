@@ -60,7 +60,7 @@ const TokoPlanControls = ({
   return (
     <div className="space-y-3 min-w-64">
       <p
-        className={`text-sm font-black ${expired ? "text-red-600" : left !== null && left <= 7 ? "text-amber-600" : "text-gray-700 dark:text-gray-200"}`}
+        className={`text-sm font-bold ${expired ? "text-red-600" : left !== null && left <= 7 ? "text-amber-600" : "text-gray-700 dark:text-gray-200"}`}
       >
         {activeUntil
           ? expired
@@ -87,7 +87,7 @@ const TokoPlanControls = ({
           type="button"
           disabled={isPending}
           onClick={() => run(() => ExtendTokoPeriod(tokoId, days))}
-          className="px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-black disabled:opacity-50"
+          className="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold disabled:opacity-50"
         >
           Perpanjang
         </button>

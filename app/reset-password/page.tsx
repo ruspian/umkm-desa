@@ -33,7 +33,7 @@ const ResetPasswordPage = async ({
             </p>
             <Link
               href="/lupa-password"
-              className="inline-block text-orange-500 font-bold hover:underline"
+              className="inline-block text-brand-500 font-bold hover:underline"
             >
               Minta link baru
             </Link>

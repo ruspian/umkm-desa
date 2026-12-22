@@ -59,7 +59,7 @@ const LupaPasswordClient = () => {
 
         <Link
           href="/login"
-          className="text-center text-sm text-orange-500 hover:underline"
+          className="text-center text-sm text-brand-500 hover:underline"
         >
           Kembali ke halaman login
         </Link>

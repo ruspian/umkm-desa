@@ -81,6 +81,30 @@ export default async function HomePage({
     take: ITEMS_PER_PAGE,
   });
 
+  // Satu toko sungguhan untuk bagian "kisah": terbaru yang punya logo dan deskripsi
+  const kisah =
+    isBrowsingAll && currentPage === 1
+      ? await prisma.toko.findFirst({
+          where: {
+            ...publicTokoWhere(),
+            logo: { not: null },
+            deskripsi: { not: null },
+          },
+          orderBy: { createdAt: "desc" },
+          select: { namaToko: true, slug: true, deskripsi: true, logo: true, alamat: true },
+        })
+      : null;
+  const kisahToko =
+    kisah?.logo && kisah.deskripsi && kisah.deskripsi.trim().length >= 40
+      ? {
+          namaToko: kisah.namaToko,
+          slug: kisah.slug,
+          deskripsi: kisah.deskripsi.trim(),
+          logo: kisah.logo,
+          alamat: kisah.alamat,
+        }
+      : null;
+
   return (
     <HomeClient
       featuredProducts={featuredProducts}
@@ -88,6 +112,7 @@ export default async function HomePage({
       totalPages={totalPages}
       currentPage={currentPage}
       user={user}
+      kisahToko={kisahToko}
     />
   );
 }

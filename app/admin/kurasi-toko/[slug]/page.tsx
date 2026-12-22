@@ -25,11 +25,11 @@ export default async function DetailKurasiPage({
         <div>
           <Link
             href="/admin/kurasi-toko"
-            className="text-orange-600 text-sm font-bold hover:underline"
+            className="text-brand-600 text-sm font-bold hover:underline"
           >
             ← Kembali ke Antrean
           </Link>
-          <h1 className="text-3xl font-black mt-2">Detail Tinjauan Toko</h1>
+          <h1 className="text-3xl font-bold mt-2">Detail Tinjauan Toko</h1>
         </div>
         <div className="flex gap-3">
           <VerifyButton tokoId={toko.id} isVerified={toko.isVerified} />
@@ -38,9 +38,9 @@ export default async function DetailKurasiPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 border border-gray-100 dark:border-gray-800 shadow-sm">
+          <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 border border-gray-100 dark:border-gray-800 shadow-sm">
             <div className="flex flex-col md:flex-row gap-6 items-start">
-              <div className="w-32 h-32 bg-gray-100 rounded-[2rem] overflow-hidden shrink-0 border-4 border-white shadow-md">
+              <div className="w-32 h-32 bg-gray-100 rounded-3xl overflow-hidden shrink-0 border-4 border-white shadow-md">
                 {toko.logo ? (
                   <Image
                     src={toko.logo}
@@ -56,7 +56,7 @@ export default async function DetailKurasiPage({
                 )}
               </div>
               <div className="space-y-2">
-                <h2 className="text-2xl font-black text-gray-900 dark:text-white">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                   {toko.namaToko}
                 </h2>
                 <p className="text-gray-500 leading-relaxed font-medium">
@@ -64,7 +64,7 @@ export default async function DetailKurasiPage({
                 </p>
                 <div className="pt-4 flex flex-wrap gap-2">
                   <span
-                    className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${toko.isVerified ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}
+                    className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest ${toko.isVerified ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}
                   >
                     {toko.isVerified ? "Terverifikasi" : "Menunggu Persetujuan"}
                   </span>
@@ -73,13 +73,13 @@ export default async function DetailKurasiPage({
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 border border-gray-100 dark:border-gray-800 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 border border-gray-100 dark:border-gray-800 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="flex gap-4">
               <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl h-fit">
                 <MapPin size={20} />
               </div>
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                   Alamat Toko
                 </p>
                 <p className="text-sm font-bold text-gray-700 dark:text-gray-300">
@@ -92,7 +92,7 @@ export default async function DetailKurasiPage({
                 <Phone size={20} />
               </div>
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                   WhatsApp
                 </p>
                 <p className="text-sm font-bold text-gray-700 dark:text-gray-300">
@@ -104,22 +104,22 @@ export default async function DetailKurasiPage({
         </div>
 
         <div className="space-y-6">
-          <div className="bg-gray-900 text-white rounded-[2.5rem] p-8 shadow-xl relative overflow-hidden">
+          <div className="bg-gray-900 text-white rounded-3xl p-8 shadow-xl relative overflow-hidden">
             <div className="relative z-10 space-y-6">
-              <h3 className="font-black text-xl">Informasi Pemilik</h3>
+              <h3 className="font-bold text-xl">Informasi Pemilik</h3>
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <User size={18} className="text-orange-500" />
+                  <User size={18} className="text-brand-500" />
                   <p className="text-sm font-medium">
                     {toko.user?.name || "Nama tidak tersedia"}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Mail size={18} className="text-orange-500" />
+                  <Mail size={18} className="text-brand-500" />
                   <p className="text-sm font-medium">{toko.user?.email}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Calendar size={18} className="text-orange-500" />
+                  <Calendar size={18} className="text-brand-500" />
                   <p className="text-sm font-medium">
                     Mendaftar:{" "}
                     {new Date(toko.createdAt).toLocaleDateString("id-ID")}

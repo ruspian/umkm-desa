@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "@/app/globals.css";
 import AuthProvider from "@/providers/authProvider";
 import { Toaster } from "sonner";
@@ -7,14 +7,18 @@ import Theme from "@/providers/themeProvider";
 import { SiteProvider } from "@/providers/siteProvider";
 import { getSiteSettings } from "@/lib/site-settings";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Judul: Bricolage Grotesque (karakter kuat, tidak seragam). Isi: Plus Jakarta Sans,
+// dirancang di Indonesia dan nyaman dibaca di layar HP.
+const display = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const body = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -38,7 +42,7 @@ export default async function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${display.variable} ${body.variable} font-sans antialiased`}
       >
         <AuthProvider>
           <SiteProvider value={settings}>

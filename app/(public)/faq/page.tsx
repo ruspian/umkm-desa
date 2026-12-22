@@ -39,11 +39,11 @@ export default function PusatBantuanPage() {
   return (
     <main className="max-w-4xl mx-auto px-4 py-16">
       <div className="text-center space-y-4 mb-20">
-        <div className="inline-flex p-4 bg-orange-100 dark:bg-orange-950/30 text-orange-600 rounded-[2rem] mb-4">
+        <div className="inline-flex p-4 bg-brand-100 dark:bg-brand-950/30 text-brand-600 rounded-3xl mb-4">
           <HelpCircle size={40} />
         </div>
-        <h1 className="text-5xl font-black italic tracking-tighter">
-          Pusat <span className="text-orange-600">Bantuan</span>
+        <h1 className="text-5xl font-bold italic tracking-tighter">
+          Pusat <span className="text-brand-600">Bantuan</span>
         </h1>
         <p className="text-gray-500 font-medium">
           Ada yang bisa kami bantu? Cari jawaban cepat di sini.
@@ -54,8 +54,8 @@ export default function PusatBantuanPage() {
         {faqs.map((group, groupIdx) => (
           <div key={groupIdx} className="space-y-4">
             <div className="flex items-center gap-2 mb-6 ml-4">
-              <div className="text-orange-600 font-bold">{group.icon}</div>
-              <h2 className="text-xs font-black uppercase tracking-[0.3em] text-gray-400">
+              <div className="text-brand-600 font-bold">{group.icon}</div>
+              <h2 className="text-xs font-bold uppercase tracking-[0.3em] text-gray-400">
                 {group.category}
               </h2>
             </div>
@@ -68,7 +68,7 @@ export default function PusatBantuanPage() {
                 return (
                   <div
                     key={qIdx}
-                    className={`border border-gray-100 dark:border-gray-800 rounded-[2.5rem] overflow-hidden transition-all ${isOpen ? "bg-orange-50/30 dark:bg-orange-950/10 border-orange-200" : "bg-white dark:bg-gray-900"}`}
+                    className={`border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden transition-all ${isOpen ? "bg-brand-50/30 dark:bg-brand-950/10 border-brand-200" : "bg-white dark:bg-gray-900"}`}
                   >
                     <button
                       onClick={() => setOpenIndex(isOpen ? null : globalIdx)}
@@ -79,7 +79,7 @@ export default function PusatBantuanPage() {
                       </span>
                       <ChevronDown
                         size={20}
-                        className={`text-gray-400 transition-transform duration-300 ${isOpen ? "rotate-180 text-orange-600" : ""}`}
+                        className={`text-gray-400 transition-transform duration-300 ${isOpen ? "rotate-180 text-brand-600" : ""}`}
                       />
                     </button>
 

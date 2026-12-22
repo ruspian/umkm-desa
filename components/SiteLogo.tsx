@@ -4,7 +4,7 @@ import { useSite } from "@/providers/siteProvider";
 import { splitBrand } from "@/lib/brand";
 
 export const SiteLogo = ({
-  accentClass = "text-orange-500",
+  accentClass = "text-brand-500",
   firstClass,
 }: {
   accentClass?: string;

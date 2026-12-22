@@ -25,9 +25,10 @@ export default function ProductPagination({
   return (
     <div className="flex items-center justify-center gap-2 py-10">
       <button
+        aria-label="Halaman sebelumnya"
         onClick={() => handleChangePage(currentPage - 1)}
         disabled={currentPage === 1}
-        className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 disabled:opacity-30 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+        className="pop-btn rounded-xl bg-card p-2.5 disabled:opacity-30 disabled:shadow-none"
       >
         <ChevronLeft size={20} />
       </button>
@@ -37,10 +38,10 @@ export default function ProductPagination({
           <button
             key={i}
             onClick={() => handleChangePage(i + 1)}
-            className={`w-10 h-10 rounded-xl font-black text-sm transition-all ${
+            className={`w-10 h-10 rounded-xl font-bold text-sm transition-all ${
               currentPage === i + 1
-                ? "bg-orange-600 text-white shadow-lg shadow-orange-600/30"
-                : "hover:bg-gray-100 dark:hover:bg-gray-800"
+                ? "border-[1.5px] border-ink bg-brand-500 text-ink-fixed"
+                : "hover:bg-brand-200/60 dark:hover:bg-brand-500/20"
             }`}
           >
             {i + 1}
@@ -49,9 +50,10 @@ export default function ProductPagination({
       </div>
 
       <button
+        aria-label="Halaman berikutnya"
         onClick={() => handleChangePage(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 disabled:opacity-30 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+        className="pop-btn rounded-xl bg-card p-2.5 disabled:opacity-30 disabled:shadow-none"
       >
         <ChevronRight size={20} />
       </button>

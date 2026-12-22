@@ -126,8 +126,8 @@ export default function PenjualProfileClient({
     <div className="p-4 md:p-10 max-w-300 mx-auto space-y-10 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-black tracking-tight">
-            Profil <span className="text-orange-600">Toko UMKM</span>
+          <h1 className="text-4xl font-bold tracking-tight">
+            Profil <span className="text-brand-600">Toko UMKM</span>
           </h1>
           <p className="text-gray-500 font-medium mt-1">
             Lengkapi data toko kamu agar pembeli lebih percaya.
@@ -136,7 +136,7 @@ export default function PenjualProfileClient({
 
         <button
           onClick={onSaveProfile}
-          className="flex items-center justify-center gap-2 px-8 py-4 bg-orange-600 text-white rounded-[1.5rem] font-black text-sm hover:bg-orange-700 transition-all shadow-sm shadow-orange-200 active:scale-95 cursor-pointer"
+          className="flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 text-white rounded-2xl font-bold text-sm hover:bg-brand-700 transition-all shadow-sm shadow-brand-200 active:scale-95 cursor-pointer"
         >
           <Save size={18} /> Simpan Profil
         </button>
@@ -144,9 +144,9 @@ export default function PenjualProfileClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <div className="rounded-[2.5rem] p-8 md:p-10 border border-gray-100 dark:border-gray-800 shadow-sm space-y-8">
-            <h3 className="text-2xl font-black flex items-center gap-3">
-              <Store className="text-orange-600" size={24} />{" "}
+          <div className="rounded-3xl p-8 md:p-10 border border-gray-100 dark:border-gray-800 shadow-sm space-y-8">
+            <h3 className="text-2xl font-bold flex items-center gap-3">
+              <Store className="text-brand-600" size={24} />{" "}
               <span className="text-background dark:text-foreground">
                 Informasi Toko
               </span>
@@ -154,7 +154,7 @@ export default function PenjualProfileClient({
 
             <div className="space-y-6">
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest ml-1">
+                <label className="text-xs font-bold uppercase tracking-widest ml-1">
                   Nama Toko / UMKM
                 </label>
                 <input
@@ -165,12 +165,12 @@ export default function PenjualProfileClient({
                   }
                   name="namaToko"
                   placeholder="Keripik Tempe Barokah"
-                  className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20"
+                  className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest ml-1">
+                <label className="text-xs font-bold uppercase tracking-widest ml-1">
                   Deskripsi Singkat Toko
                 </label>
                 <textarea
@@ -181,15 +181,15 @@ export default function PenjualProfileClient({
                   name="deskripsi"
                   rows={4}
                   placeholder="Ceritakan sejarah singkat atau keunggulan produk kamu..."
-                  className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-orange-500/20 resize-none"
+                  className="w-full px-6 py-4 bg-gray-50 dark:bg-gray-800 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 resize-none"
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded-[2.5rem] p-8 md:p-10 border border-gray-100 dark:border-gray-800 shadow-sm space-y-8">
-            <h3 className="text-2xl font-black flex items-center gap-3">
-              <MapPin className="text-orange-600" size={24} />{" "}
+          <div className="rounded-3xl p-8 md:p-10 border border-gray-100 dark:border-gray-800 shadow-sm space-y-8">
+            <h3 className="text-2xl font-bold flex items-center gap-3">
+              <MapPin className="text-brand-600" size={24} />{" "}
               <span className="text-background dark:text-foreground">
                 Kontak & Lokasi
               </span>
@@ -197,7 +197,7 @@ export default function PenjualProfileClient({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2 md:col-span-2">
-                <label className="text-xs font-black uppercase tracking-widest ml-1">
+                <label className="text-xs font-bold uppercase tracking-widest ml-1">
                   No. WhatsApp
                 </label>
                 <div className="relative">
@@ -219,7 +219,7 @@ export default function PenjualProfileClient({
               </div>
 
               <div className="md:col-span-2 space-y-2">
-                <label className="text-xs font-black uppercase tracking-widest ml-1">
+                <label className="text-xs font-bold uppercase tracking-widest ml-1">
                   Alamat Lengkap
                 </label>
                 <input
@@ -235,9 +235,9 @@ export default function PenjualProfileClient({
         </div>
 
         <div className="space-y-8">
-          <div className="rounded-[2.5rem] p-8 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col items-center text-center">
+          <div className="rounded-3xl p-8 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col items-center text-center">
             {formData.logo ? (
-              <div className="relative w-40 h-40 rounded-[2.5rem] overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
+              <div className="relative w-40 h-40 rounded-3xl overflow-hidden group border-4 border-gray-50 dark:border-gray-800 shadow-xl">
                 <Image
                   src={formData.logo}
                   alt="Preview Produk"
@@ -250,7 +250,7 @@ export default function PenjualProfileClient({
                   <button
                     type="button"
                     onClick={handleDeleteLogo}
-                    className="bg-red-500 text-white flex p-2 text-center justify-center rounded-xl font-black text-sm hover:bg-red-600 transition-all"
+                    className="bg-red-500 text-white flex p-2 text-center justify-center rounded-xl font-bold text-sm hover:bg-red-600 transition-all"
                   >
                     <Trash2 size={16} className="inline-block" />
                   </button>
@@ -258,10 +258,10 @@ export default function PenjualProfileClient({
               </div>
             ) : (
               <div className="relative group">
-                <div className="w-40 h-40 rounded-[2.5rem] bg-orange-100 dark:bg-gray-800 flex items-center justify-center border-4 border-white dark:border-gray-950 shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
-                  <Store size={48} className="text-orange-600" />
+                <div className="w-40 h-40 rounded-3xl bg-brand-100 dark:bg-gray-800 flex items-center justify-center border-4 border-white dark:border-gray-950 shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                  <Store size={48} className="text-brand-600" />
                 </div>
-                <button className="absolute -bottom-2 -right-2 p-4 bg-gray-900 text-white rounded-2xl hover:bg-orange-600 transition-all shadow-xl active:scale-90">
+                <button className="absolute -bottom-2 -right-2 p-4 bg-gray-900 text-white rounded-2xl hover:bg-brand-600 transition-all shadow-xl active:scale-90">
                   <Camera size={20} />
                 </button>
 
@@ -273,17 +273,17 @@ export default function PenjualProfileClient({
                 />
               </div>
             )}
-            <h4 className="mt-8 font-black text-xl ">Logo UMKM</h4>
+            <h4 className="mt-8 font-bold text-xl ">Logo UMKM</h4>
             <p className="text-sm text-gray-400 font-medium mt-1 px-4">
               Disarankan ukuran 1:1 (Persegi) dengan kualitas tinggi.
             </p>
           </div>
 
           {verified ? (
-            <div className="bg-emerald-600 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-emerald-200">
+            <div className="bg-emerald-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-emerald-200">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16" />
               <CheckCircle className="mb-4 opacity-50" size={32} />
-              <h4 className="text-xl font-black leading-tight">
+              <h4 className="text-xl font-bold leading-tight">
                 Status Toko Terverifikasi
               </h4>
               <p className="text-emerald-100 text-xs font-medium mt-2 leading-relaxed italic">
@@ -292,10 +292,10 @@ export default function PenjualProfileClient({
               </p>
             </div>
           ) : (
-            <div className="bg-red-600 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-red-200">
+            <div className="bg-red-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-red-200">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16" />
               <X className="mb-4 opacity-50" size={32} />
-              <h4 className="text-xl font-black leading-tight">
+              <h4 className="text-xl font-bold leading-tight">
                 Status Toko Belum Terverifikasi
               </h4>
               <p className="text-emerald-100 text-xs font-medium mt-2 leading-relaxed italic">
