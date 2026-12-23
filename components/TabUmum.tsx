@@ -67,45 +67,45 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-3">
-              <label className="text-xs font-bold text-gray-400 ml-1">
+              <label className="text-xs font-bold text-muted-foreground ml-1">
                 Nama Platform
               </label>
               <input
                 type="text"
                 value={formData?.name}
                 onChange={(e) => handleChangeInput("name", e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
             <div className="space-y-3">
-              <label className="text-xs font-bold text-gray-400 ml-1">
+              <label className="text-xs font-bold text-muted-foreground ml-1">
                 Slogan
               </label>
               <input
                 type="text"
                 value={formData?.slogan}
                 onChange={(e) => handleChangeInput("slogan", e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
             <div className="md:col-span-2 space-y-3">
-              <label className="text-xs font-bold text-gray-400 ml-1">
+              <label className="text-xs font-bold text-muted-foreground ml-1">
                 WhatsApp Admin
               </label>
-              <p className="text-xs text-gray-400 ml-1 -mt-1">
+              <p className="text-xs text-muted-foreground ml-1 -mt-1">
                 Dipakai untuk tombol &quot;Hubungi Admin&quot;, pendaftaran
                 penjual, dan permintaan reset password. Bisa diganti kapan saja.
               </p>
               <div className="relative">
                 <Smartphone
-                  className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400"
+                  className="absolute left-6 top-1/2 -translate-y-1/2 text-muted-foreground"
                   size={20}
                 />
                 <input
                   type="text"
                   value={formData?.phone}
                   onChange={(e) => handleChangeInput("phone", e.target.value)}
-                  className="w-full pl-16 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-16 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                 />
               </div>
             </div>
@@ -117,12 +117,12 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             <Shield className="text-brand-600" /> Pengaturan Publik
           </h3>
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-6 rounded-3xl border border-gray-50">
+            <div className="flex items-center justify-between p-6 rounded-3xl border border-ink/10">
               <div>
-                <p className="font-bold text-gray-900">
+                <p className="font-bold text-foreground">
                   Pendaftaran Akun Baru
                 </p>
-                <p className="text-sm text-gray-400 font-medium">
+                <p className="text-sm text-muted-foreground font-medium">
                   Izinkan orang membuat akun di situs ini.
                 </p>
               </div>
@@ -136,12 +136,12 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-6 rounded-3xl border border-gray-50">
+            <div className="flex items-center justify-between p-6 rounded-3xl border border-ink/10">
               <div>
-                <p className="font-bold text-gray-900">
+                <p className="font-bold text-foreground">
                   Daftar Penjual Mandiri
                 </p>
-                <p className="text-sm text-gray-400 font-medium">
+                <p className="text-sm text-muted-foreground font-medium">
                   Pengguna bisa langsung mendaftar jadi penjual. Toko tetap
                   perlu kamu verifikasi sebelum bisa berjualan.
                 </p>
@@ -156,12 +156,12 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-6 rounded-3xl border border-gray-50">
+            <div className="flex items-center justify-between p-6 rounded-3xl border border-ink/10">
               <div>
-                <p className="font-bold text-gray-900">
+                <p className="font-bold text-foreground">
                   Mode Pemeliharaan
                 </p>
-                <p className="text-sm text-gray-400 font-medium">
+                <p className="text-sm text-muted-foreground font-medium">
                   Tampilkan halaman &quot;Under Maintenance&quot; ke publik.
                 </p>
               </div>
@@ -180,7 +180,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
           <h3 className="text-2xl font-bold mb-2 flex items-center gap-3">
             <Store className="text-brand-600" /> Paket Toko
           </h3>
-          <p className="text-sm text-gray-400 font-medium mb-8">
+          <p className="text-sm text-muted-foreground font-medium mb-8">
             Berlaku untuk toko yang diverifikasi setelah ini. Masa aktif dan
             kuota tiap toko bisa diatur sendiri-sendiri di menu Toko.
           </p>
@@ -188,7 +188,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             <div className="space-y-3">
               <label
                 htmlFor="trialDays"
-                className="text-xs font-bold text-gray-400 ml-1"
+                className="text-xs font-bold text-muted-foreground ml-1"
               >
                 Masa percobaan (hari)
               </label>
@@ -200,9 +200,9 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
                 inputMode="numeric"
                 value={trialDays}
                 onChange={(e) => setTrialDays(e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
-              <p className="text-xs text-gray-400 ml-1">
+              <p className="text-xs text-muted-foreground ml-1">
                 Isi 0 agar toko tanpa batas waktu. Kalau diisi, toko aktif
                 sekian hari sejak diverifikasi lalu disembunyikan sampai
                 diperpanjang.
@@ -211,7 +211,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
             <div className="space-y-3">
               <label
                 htmlFor="productLimit"
-                className="text-xs font-bold text-gray-400 ml-1"
+                className="text-xs font-bold text-muted-foreground ml-1"
               >
                 Batas produk per toko
               </label>
@@ -223,9 +223,9 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
                 placeholder="Kosong = tanpa batas"
                 value={productLimit}
                 onChange={(e) => setProductLimit(e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
-              <p className="text-xs text-gray-400 ml-1">
+              <p className="text-xs text-muted-foreground ml-1">
                 Batas bawaan untuk paket gratis. Toko tertentu bisa diberi
                 kuota lebih besar dari menu Toko.
               </p>
@@ -235,7 +235,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
 
         <button
           type="submit"
-          className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-xl active:scale-95"
+          className="flex items-center justify-center gap-2 px-8 py-4 font-bold text-sm pop-btn bg-brand-500 text-ink-fixed rounded-full"
         >
           <Save size={18} /> Simpan Perubahan
         </button>
