@@ -153,6 +153,12 @@ Set semua env di atas pada hosting. Di Vercel, `npm run build` sudah menjalankan
 produksi lebih dulu (`scripts/migrate.mjs`). Pastikan `AUTH_SECRET` terisi, karena tanpa itu
 login gagal. Setelah deploy, cek `/sitemap.xml` dan `/robots.txt`.
 
+## Aplikasi Android
+
+Situs juga bisa dipasang sebagai aplikasi: dari Chrome lewat "Tambahkan ke layar utama" (PWA),
+atau sebagai APK yang dibangun otomatis di GitHub Actions. Cara membuat APK ada di
+[mobile/README.md](mobile/README.md).
+
 ## Pengecekan
 
 ```bash

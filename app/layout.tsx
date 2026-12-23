@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "@/app/globals.css";
 import AuthProvider from "@/providers/authProvider";
@@ -21,6 +21,11 @@ const body = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
 });
+
+// Warna bilah status browser dan aplikasi Android
+export const viewport: Viewport = {
+  themeColor: "#f28c28",
+};
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const { siteName, slogan } = await getSiteSettings();

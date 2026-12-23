@@ -1,0 +1,124 @@
+name: Build APK
+
+# Dijalankan manual: Actions > Build APK > Run workflow.
+# Isi "release_tag" (contoh: apk-1.0.0) untuk menerbitkan APK ke halaman Releases,
+# sehingga mudah diunduh langsung dari HP. Kosongkan untuk hanya menyimpannya
+# sebagai artifact.
+on:
+  # Uji build otomatis kalau pembungkus APK diubah (tanpa menerbitkan rilis)
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/apk.yml"
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Alamat situs yang dibuka APK (kosongkan untuk memakai variabel APP_URL atau bawaan)"
+        required: false
+        type: string
+      release_tag:
+        description: "Tag rilis, contoh apk-1.0.0 (kosongkan jika tidak ingin menerbitkan)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      APP_URL: ${{ inputs.app_url || vars.APP_URL || 'https://umkm-desa-nine.vercel.app' }}
+      APP_NAME: ${{ vars.APP_NAME || 'AsliSini' }}
+      APP_ID: ${{ vars.APP_ID || 'com.asli.sini' }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Android SDK sudah terpasang di runner; cukup terima lisensinya supaya
+      # Gradle boleh mengunduh platform dan build-tools yang dibutuhkan.
+      - name: Terima lisensi Android SDK
+        run: |
+          sdkmanager="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n 1)"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+
+      - name: Tentukan nomor versi
+        run: |
+          echo "VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          if [ -n "$RELEASE_TAG" ]; then
+            name="$(echo "$RELEASE_TAG" | sed -E 's/^[^0-9]*//')"
+          fi
+          echo "VERSION_NAME=${name:-1.0.${GITHUB_RUN_NUMBER}}" >> "$GITHUB_ENV"
+
+      - name: Siapkan kunci tanda tangan
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$KS_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$KS_KEY_PASS" >> "$GITHUB_ENV"
+            echo "GRADLE_TASK=assembleRelease" >> "$GITHUB_ENV"
+            echo "APK_PATH=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
+          else
+            echo "Kunci rilis belum diatur: memakai kunci bawaan repo (cukup untuk dibagikan langsung)."
+            echo "GRADLE_TASK=assembleDebug" >> "$GITHUB_ENV"
+            echo "APK_PATH=android/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
+          fi
+
+      - run: npm ci
+      - run: node scripts/prepare-www.mjs
+      - run: npx cap add android
+      - run: npm run android:icons
+      - run: npx cap sync android
+      - run: node scripts/patch-gradle.mjs
+
+      - name: Bangun APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew "$GRADLE_TASK" --no-daemon --stacktrace
+
+      - name: Beri nama berkas
+        run: |
+          mkdir -p dist
+          cp "$APK_PATH" "dist/${APP_NAME// /}.apk"
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: mobile/dist/*.apk
+          if-no-files-found: error
+
+      - name: Terbitkan ke Releases
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="$(ls dist/*.apk | head -n 1)"
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --title "$APP_NAME $VERSION_NAME" \
+              --notes "APK $APP_NAME versi $VERSION_NAME. Unduh berkas .apk di bawah lalu pasang di HP Android (izinkan pemasangan dari sumber ini jika diminta)."
+          fi
+          gh release upload "$RELEASE_TAG" "$file" --clobber

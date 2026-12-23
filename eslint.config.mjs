@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // pembungkus APK punya proyek sendiri
+    "mobile/**",
   ]),
 ]);
 
