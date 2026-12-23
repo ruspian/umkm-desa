@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandLockup";
 
-type AuthShellProps = {
+type FormFrameProps = {
   title: string;
   description?: string;
   children: ReactNode;
@@ -11,21 +11,14 @@ type AuthShellProps = {
 };
 
 // Kerangka halaman masuk, daftar dan reset password: satu gaya untuk semuanya
-export const AuthShell = ({
+export const FormFrame = ({
   title,
   description,
   children,
   footer,
-}: AuthShellProps) => (
+}: FormFrameProps) => (
   <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-12">
-    <div
-      aria-hidden="true"
-      className="absolute inset-0 -z-10 opacity-[0.07]"
-      style={{
-        backgroundImage: "radial-gradient(var(--ink) 1px, transparent 1px)",
-        backgroundSize: "18px 18px",
-      }}
-    />
+    <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10" />
 
     <Link
       href="/"
@@ -65,7 +58,7 @@ export const AuthShell = ({
   </main>
 );
 
-export const AuthError = ({ message }: { message: string }) => (
+export const FormError = ({ message }: { message: string }) => (
   <p
     role="alert"
     className="rounded-xl border-[1.5px] border-cabai-500 bg-cabai-100 px-3 py-2 text-sm font-semibold text-cabai-600"
@@ -74,7 +67,7 @@ export const AuthError = ({ message }: { message: string }) => (
   </p>
 );
 
-export const AuthLink = ({
+export const FormLink = ({
   href,
   children,
 }: {

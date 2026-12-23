@@ -4,7 +4,7 @@ import { useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AuthLink, AuthShell } from "@/components/auth/AuthShell";
+import { FormLink, FormFrame } from "@/components/halaman-form/FormFrame";
 import { useSite } from "@/providers/siteProvider";
 import { buildWaLink } from "@/lib/wa";
 
@@ -19,12 +19,12 @@ const LupaPasswordClient = () => {
   }`;
 
   return (
-    <AuthShell
+    <FormFrame
       title="Lupa password"
       description={`Hubungi admin ${siteName} lewat WhatsApp. Admin akan mengirim link untuk membuat password baru. Link berlaku 1 jam dan hanya bisa dipakai sekali.`}
       footer={
         <>
-          Ingat passwordnya? <AuthLink href="/login">Masuk</AuthLink>
+          Ingat passwordnya? <FormLink href="/login">Masuk</FormLink>
         </>
       }
     >
@@ -56,7 +56,7 @@ const LupaPasswordClient = () => {
           </p>
         )}
       </div>
-    </AuthShell>
+    </FormFrame>
   );
 };
 

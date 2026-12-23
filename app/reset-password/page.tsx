@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthLink, AuthShell } from "@/components/auth/AuthShell";
+import { FormLink, FormFrame } from "@/components/halaman-form/FormFrame";
 import ResetPasswordForm from "@/components/ResetPasswordForm";
 import { isResetTokenUsable } from "@/lib/action";
 
@@ -17,7 +17,7 @@ const ResetPasswordPage = async ({
   const usable = token ? await isResetTokenUsable(token) : false;
 
   return (
-    <AuthShell
+    <FormFrame
       title="Buat password baru"
       description={
         usable
@@ -33,10 +33,10 @@ const ResetPasswordPage = async ({
             Link reset tidak valid atau sudah kedaluwarsa. Minta admin untuk
             membuatkan link yang baru.
           </p>
-          <AuthLink href="/lupa-password">Minta link baru</AuthLink>
+          <FormLink href="/lupa-password">Minta link baru</FormLink>
         </div>
       )}
-    </AuthShell>
+    </FormFrame>
   );
 };
 

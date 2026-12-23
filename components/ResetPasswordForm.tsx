@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AuthError } from "@/components/auth/AuthShell";
+import { FormError } from "@/components/halaman-form/FormFrame";
 import { ResetPasswordWithToken } from "@/lib/action";
 
 const ResetPasswordForm = ({ token }: { token: string }) => {
@@ -39,7 +39,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {error && <AuthError message={error} />}
+      {error && <FormError message={error} />}
 
       <div>
         <Label htmlFor="password">Password baru</Label>

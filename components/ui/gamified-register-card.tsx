@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AuthError, AuthLink, AuthShell } from "@/components/auth/AuthShell";
+import { FormError, FormLink, FormFrame } from "@/components/halaman-form/FormFrame";
 import { RegisterAction } from "@/lib/action";
 import { Register } from "@/types/register";
 
@@ -53,17 +53,17 @@ export default function GamifiedRegisterCard() {
   };
 
   return (
-    <AuthShell
+    <FormFrame
       title="Daftar"
       description="Buka tokomu di sini dan terima pesanan lewat WhatsApp."
       footer={
         <>
-          Sudah punya akun? <AuthLink href="/login">Masuk</AuthLink>
+          Sudah punya akun? <FormLink href="/login">Masuk</FormLink>
         </>
       }
     >
       <form onSubmit={handleRegister} className="flex flex-col gap-4">
-        {error && <AuthError message={error} />}
+        {error && <FormError message={error} />}
 
         <div>
           <Label htmlFor="username">Nama</Label>
@@ -108,6 +108,6 @@ export default function GamifiedRegisterCard() {
           {success ? "Berhasil, mengalihkan..." : loading ? "Mendaftarkan..." : "Daftar"}
         </Button>
       </form>
-    </AuthShell>
+    </FormFrame>
   );
 }

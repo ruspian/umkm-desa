@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AuthError, AuthLink, AuthShell } from "@/components/auth/AuthShell";
+import { FormError, FormLink, FormFrame } from "@/components/halaman-form/FormFrame";
 import { LoginAction } from "@/lib/action";
 import { loginSchema } from "@/lib/zod";
 
@@ -40,17 +40,17 @@ export default function GamifiedLoginCard() {
   };
 
   return (
-    <AuthShell
+    <FormFrame
       title="Masuk"
       description="Kelola toko dan produkmu dari satu tempat."
       footer={
         <>
-          Belum punya akun? <AuthLink href="/register">Daftar</AuthLink>
+          Belum punya akun? <FormLink href="/register">Daftar</FormLink>
         </>
       }
     >
       <form onSubmit={handleLogin} className="flex flex-col gap-4" noValidate>
-        {error && <AuthError message={error} />}
+        {error && <FormError message={error} />}
 
         <div>
           <Label htmlFor="email">Email</Label>
@@ -67,9 +67,9 @@ export default function GamifiedLoginCard() {
         <div>
           <div className="flex items-baseline justify-between">
             <Label htmlFor="password">Password</Label>
-            <AuthLink href="/lupa-password">
+            <FormLink href="/lupa-password">
               <span className="text-xs">Lupa password?</span>
-            </AuthLink>
+            </FormLink>
           </div>
           <Input
             id="password"
@@ -90,6 +90,6 @@ export default function GamifiedLoginCard() {
           {success ? "Berhasil, mengalihkan..." : isPending ? "Memeriksa..." : "Masuk"}
         </Button>
       </form>
-    </AuthShell>
+    </FormFrame>
   );
 }
