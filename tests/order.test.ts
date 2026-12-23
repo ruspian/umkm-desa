@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ORDER_EXPIRY_MS,
+  buyerOrderStatus,
   isOrderExpired,
   orderCode,
   orderExpiryCutoff,
@@ -27,5 +28,24 @@ describe("kedaluwarsa pesanan", () => {
 
   it("batas waktu cocok dengan aturan kedaluwarsa", () => {
     expect(orderExpiryCutoff(now).getTime()).toBe(now - ORDER_EXPIRY_MS);
+  });
+});
+
+describe("buyerOrderStatus", () => {
+  const now = Date.UTC(2026, 11, 23, 12, 0, 0);
+  const fresh = new Date(now - 60_000);
+  const old = new Date(now - ORDER_EXPIRY_MS - 1000);
+
+  it("pesanan menunggu yang baru tetap menunggu", () => {
+    expect(buyerOrderStatus("PENDING", fresh, now)).toBe("PENDING");
+  });
+
+  it("pesanan menunggu yang lewat batas dianggap batal otomatis", () => {
+    expect(buyerOrderStatus("PENDING", old, now)).toBe("EXPIRED");
+  });
+
+  it("pesanan selesai atau batal tidak berubah walau sudah lama", () => {
+    expect(buyerOrderStatus("COMPLETED", old, now)).toBe("COMPLETED");
+    expect(buyerOrderStatus("CANCELLED", old, now)).toBe("CANCELLED");
   });
 });
