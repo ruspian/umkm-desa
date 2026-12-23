@@ -1,6 +1,6 @@
 // Membuat admin pertama dan pengaturan awal situs.
 //
-//   SEED_ADMIN_EMAIL=admin@desa.id SEED_ADMIN_PASSWORD='<password-kuat>' npm run db:seed
+//   SEED_ADMIN_EMAIL=admin@contoh.id SEED_ADMIN_PASSWORD='<password-kuat>' npm run db:seed
 //
 // Aman dijalankan berulang kali: user yang sudah ada tidak diubah passwordnya,
 // dan pengaturan situs yang sudah ada tidak ditimpa.

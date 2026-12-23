@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { animate } from "animejs";
-import { createOrder } from "@/lib/action";
+import { createOrder, getCartSnapshot } from "@/lib/action";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { buildOrderMessage, buildWaLink } from "@/lib/wa";
 import { useCart } from "@/store/cart";
@@ -14,8 +14,11 @@ import { toast } from "sonner";
 import AnimatedNumber from "@/components/motion/AnimatedNumber";
 
 type KeranjangClientProps = {
-  isLoggedIn: boolean;
+  // data akun pembeli yang sedang login (null untuk tamu)
+  account: { name: string; whatsapp: string } | null;
 };
+
+const subscribeNothing = () => () => {};
 
 const EmptyState = ({
   title,
@@ -51,10 +54,47 @@ const EmptyState = ({
   </main>
 );
 
-export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
-  const { items, updateQuantity, removeItem } = useCart();
+export default function KeranjangClient({ account }: KeranjangClientProps) {
+  const { items, buyer, updateQuantity, removeItem, setBuyer, syncItems } =
+    useCart();
   const [sendingToko, setSendingToko] = useState<string | null>(null);
   const rowRefs = useRef<Record<string, HTMLLIElement | null>>({});
+
+  // Isi keranjang tersimpan di browser, jadi baru dirender setelah di client
+  const isClient = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+
+  // Pembeli yang login: isi nama dan WhatsApp dari akunnya (kalau belum diisi)
+  useEffect(() => {
+    if (!account) return;
+    const { buyer: current } = useCart.getState();
+    setBuyer({
+      name: current.name || account.name,
+      whatsapp: current.whatsapp || account.whatsapp,
+    });
+  }, [account, setBuyer]);
+
+  // Samakan harga dan stok dengan data terbaru, buang produk yang sudah hilang
+  useEffect(() => {
+    const ids = useCart.getState().items.map((i) => i.id);
+    if (ids.length === 0) return;
+
+    getCartSnapshot(ids)
+      .then((snapshot) => {
+        const removed = syncItems(snapshot);
+        if (removed.length > 0) {
+          toast.info(
+            `${removed.join(", ")} sudah tidak tersedia dan dikeluarkan dari keranjang.`,
+          );
+        }
+      })
+      .catch(() => {
+        // gagal sinkron tidak menghalangi belanja; server tetap memeriksa saat checkout
+      });
+  }, [syncItems]);
 
   // Kelompokkan barang berdasarkan toko (id, bukan nama, karena nama bisa kembar)
   const groupedItems = items.reduce(
@@ -82,18 +122,15 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
     });
   };
 
-  if (!isLoggedIn) {
-    return (
-      <EmptyState
-        title="Masuk dulu, yuk"
-        text="Keranjang hanya bisa dipakai setelah kamu masuk ke akunmu."
-        href="/login"
-        action="Masuk"
-      />
-    );
-  }
+  if (!isClient) return null;
 
   const handleCheckoutWA = async (tokoId: string, itemsToko: CartItem[]) => {
+    if (!buyer.name.trim() || !buyer.whatsapp.trim()) {
+      toast.error("Isi nama dan nomor WhatsApp kamu dulu.");
+      document.getElementById("buyer-name")?.focus();
+      return;
+    }
+
     setSendingToko(tokoId);
     toast.promise(
       async () => {
@@ -101,13 +138,14 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
         const res = await createOrder({
           tokoId,
           items: itemsToko.map((i) => ({ id: i.id, quantity: i.quantity })),
+          buyer: { name: buyer.name, whatsapp: buyer.whatsapp },
         });
 
         if (!res.success || !res.data) throw new Error(res.message);
 
-        const { items: orderItems, tokoWhatsapp } = res.data;
+        const { items: orderItems, tokoWhatsapp, code } = res.data;
 
-        const message = buildOrderMessage(orderItems);
+        const message = buildOrderMessage(orderItems, code);
 
         // Hapus item dari keranjang setelah pesanan tersimpan
         itemsToko.forEach((item) => removeItem(item.id));
@@ -156,6 +194,50 @@ export default function KeranjangClient({ isLoggedIn }: KeranjangClientProps) {
           lewat WhatsApp.
         </p>
       </div>
+
+      <section data-reveal className="pop-card mb-6 rounded-3xl bg-card p-5 sm:p-6">
+        <h2 className="font-display text-xl font-extrabold">Data pemesan</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Tidak perlu akun. Nomor WhatsApp dipakai penjual untuk menghubungimu.
+          {!account && (
+            <>
+              {" "}
+              Sudah punya akun?{" "}
+              <Link href="/login" className="font-bold text-brand-700 underline">
+                Masuk
+              </Link>{" "}
+              agar datamu terisi otomatis.
+            </>
+          )}
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm font-semibold">
+            Nama
+            <input
+              id="buyer-name"
+              type="text"
+              autoComplete="name"
+              maxLength={60}
+              value={buyer.name}
+              onChange={(e) => setBuyer({ name: e.target.value })}
+              placeholder="Nama kamu"
+              className="mt-1 h-11 w-full rounded-xl border-[1.5px] border-ink bg-background px-3 font-medium outline-none focus:ring-2 focus:ring-brand-500/40"
+            />
+          </label>
+          <label className="block text-sm font-semibold">
+            Nomor WhatsApp
+            <input
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={buyer.whatsapp}
+              onChange={(e) => setBuyer({ whatsapp: e.target.value })}
+              placeholder="08123456789"
+              className="mt-1 h-11 w-full rounded-xl border-[1.5px] border-ink bg-background px-3 font-medium outline-none focus:ring-2 focus:ring-brand-500/40"
+            />
+          </label>
+        </div>
+      </section>
 
       <div className="space-y-6">
         {Object.entries(groupedItems).map(([tokoId, products]) => {

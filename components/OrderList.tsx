@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { formatDateDisplay } from "@/lib/formatDate";
 import { buildWaLink } from "@/lib/wa";
+import { orderCode } from "@/lib/order";
 import { toast } from "sonner";
 import { CheckCircle2, Clock, MessageCircle, Package, XCircle } from "lucide-react";
 import { cancelOrder, confirmOrder } from "@/lib/action";
@@ -94,12 +95,17 @@ export default function OrderList({
               <div className="flex flex-col md:flex-row justify-between gap-6">
                 <div className="space-y-4 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-xs font-bold bg-gray-100 px-3 py-1 rounded-full text-gray-500">
-                      ID: {order.id.slice(-6)}
+                    <span className="rounded-full border-[1.5px] border-ink bg-brand-100 px-3 py-1 text-xs font-bold">
+                      {orderCode(order.id)}
                     </span>
-                    <span className="text-xs font-bold text-gray-400">
+                    <span className="text-xs font-medium text-muted-foreground">
                       {formatDateDisplay(order.createdAt)}
                     </span>
+                    {activeTab === "PENDING" && (
+                      <span className="text-xs font-semibold text-cabai-600">
+                        Batal otomatis {formatDateDisplay(order.expiresAt)}
+                      </span>
+                    )}
                   </div>
 
                   {/* Data pembeli */}

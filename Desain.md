@@ -97,7 +97,7 @@ Gunakan `IntersectionObserver` untuk memicu animasi kemunculan berurutan (stagge
 Halaman lain:
 
 - **`/produk` (Jelajah Produk):** katalog lengkap dengan pencarian, kategori, urutan (terbaru, termurah, termahal), dan halaman. Pencarian di navbar selalu bermuara di sini.
-- **`/mitra` (Mitra UMKM):** papan peringkat toko. Urutan: jumlah pesanan yang sudah dikonfirmasi selesai oleh penjualnya, lalu jumlah produk tersedia, lalu nama. Tiga teratas tampil sebagai podium, sisanya sebagai daftar.
+- **`/mitra` (Mitra UMKM):** papan peringkat toko. Urutan: jumlah pembeli berbeda yang pesanannya sudah dikonfirmasi selesai (pesanan ulang pembeli yang sama dan pesanan dari toko sendiri tidak dihitung; lihat `lib/mitra-score.ts`), lalu jumlah produk tersedia, lalu nama. Tiga teratas tampil sebagai podium, sisanya sebagai daftar.
 - **Satu tujuan, satu tombol:** "Jelajah Produk" (navbar) membuka katalog. Tombol "Daftar jadi penjual" di hero untuk penjual, "Cara belanja" untuk pembeli baru. Tidak ada lagi beberapa tombol berbeda yang berujung di tempat yang sama.
 
 > Marquee kategori yang sebelumnya ada di antara hero dan etalase sudah dihapus (lihat bagian 8).
