@@ -53,7 +53,7 @@ export default function ModaltambahUser() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-xl active:scale-95"
+        className="flex items-center gap-2 px-6 py-3 font-bold text-sm pop-btn bg-brand-500 text-ink-fixed rounded-full"
       >
         <UserPlus size={18} />
         Tambah Pengguna
@@ -61,13 +61,13 @@ export default function ModaltambahUser() {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white w-full max-w-lg rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+          <div className="bg-white w-full max-w-lg rounded-3xl p-8 pop-card relative overflow-hidden">
             <div className="flex justify-between items-center mb-8">
               <div>
                 <h2 className="font-display text-2xl font-bold">
                   Tambah User
                 </h2>
-                <p className="text-gray-400 text-sm font-medium">
+                <p className="text-muted-foreground text-sm font-medium">
                   Daftarkan pengguna baru ke sistem.
                 </p>
               </div>
@@ -81,12 +81,12 @@ export default function ModaltambahUser() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-400 ml-2">
+                <label className="text-xs font-bold text-muted-foreground ml-2">
                   Nama Lengkap
                 </label>
                 <div className="relative">
                   <User
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
                     size={18}
                   />
                   <input
@@ -94,18 +94,18 @@ export default function ModaltambahUser() {
                     type="text"
                     required
                     placeholder="Contoh: Ruspian Majid"
-                    className="w-full pl-12 pr-4 py-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-medium"
+                    className="w-full pl-12 pr-4 py-4 bg-crust rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-medium"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-400 ml-2">
+                <label className="text-xs font-bold text-muted-foreground ml-2">
                   Email Address
                 </label>
                 <div className="relative">
                   <Mail
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
                     size={18}
                   />
                   <input
@@ -113,24 +113,24 @@ export default function ModaltambahUser() {
                     type="email"
                     required
                     placeholder="nama@email.com"
-                    className="w-full pl-12 pr-4 py-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-medium"
+                    className="w-full pl-12 pr-4 py-4 bg-crust rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-medium"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-400 ml-2">
+                <label className="text-xs font-bold text-muted-foreground ml-2">
                   Akses Role
                 </label>
                 <div className="relative">
                   <Shield
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
                     size={18}
                   />
                   <select
                     name="role"
                     required
-                    className="w-full pl-12 pr-4 py-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-bold appearance-none"
+                    className="w-full pl-12 pr-4 py-4 bg-crust rounded-2xl border-none outline-none focus:ring-2 focus:ring-brand-500/20 font-bold appearance-none"
                   >
                     <option value="USER">User</option>
                     <option value="PENJUAL">Penjual</option>
@@ -153,7 +153,7 @@ export default function ModaltambahUser() {
               <button
                 disabled={loading}
                 type="submit"
-                className="w-full py-4 bg-gray-900 text-white rounded-3xl font-bold hover:bg-brand-600 transition-all shadow-xl disabled:opacity-50"
+                className="w-full py-4 font-bold disabled:opacity-50 pop-btn bg-brand-500 text-ink-fixed rounded-full"
               >
                 {loading ? "Menyimpan..." : "Simpan Pengguna"}
               </button>

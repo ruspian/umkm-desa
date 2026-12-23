@@ -58,16 +58,16 @@ export default async function DetailKurasiPage({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-gray-400">
+                  <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                     <Store size={48} />
                   </div>
                 )}
               </div>
               <div className="space-y-2">
-                <h2 className="font-display text-2xl font-bold text-gray-900">
+                <h2 className="font-display text-2xl font-bold text-foreground">
                   {toko.namaToko}
                 </h2>
-                <p className="text-gray-500 leading-relaxed font-medium">
+                <p className="text-muted-foreground leading-relaxed font-medium">
                   {toko.deskripsi}
                 </p>
                 <div className="pt-4 flex flex-wrap gap-2">
@@ -87,7 +87,7 @@ export default async function DetailKurasiPage({
                 <MapPin size={20} />
               </div>
               <div>
-                <p className="text-xs font-bold text-gray-400">
+                <p className="text-xs font-bold text-muted-foreground">
                   Alamat Toko
                 </p>
                 <p className="text-sm font-bold text-gray-700">
@@ -100,7 +100,7 @@ export default async function DetailKurasiPage({
                 <Phone size={20} />
               </div>
               <div>
-                <p className="text-xs font-bold text-gray-400">
+                <p className="text-xs font-bold text-muted-foreground">
                   WhatsApp
                 </p>
                 <p className="text-sm font-bold text-gray-700">
@@ -112,10 +112,10 @@ export default async function DetailKurasiPage({
 
           <div data-reveal className="bg-white rounded-3xl p-8 space-y-5 pop-card">
             <div>
-              <h3 className="text-xl font-bold text-gray-900">
+              <h3 className="text-xl font-bold text-foreground">
                 Masa aktif &amp; kuota
               </h3>
-              <p className="text-sm font-medium text-gray-500">
+              <p className="text-sm font-medium text-muted-foreground">
                 Toko disembunyikan dari pembeli saat masa aktifnya habis.
               </p>
             </div>
@@ -130,7 +130,7 @@ export default async function DetailKurasiPage({
         </div>
 
         <div className="space-y-6">
-          <div className="bg-gray-900 text-white rounded-3xl p-8 shadow-xl relative overflow-hidden">
+          <div className="bg-ink text-white rounded-3xl p-8 pop-card relative overflow-hidden">
             <div className="relative z-10 space-y-6">
               <h3 className="font-bold text-xl">Informasi Pemilik</h3>
               <div className="space-y-4">

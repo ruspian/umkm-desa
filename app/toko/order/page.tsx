@@ -59,7 +59,7 @@ export default async function TokoOrderPage() {
           <h1 data-reveal className="font-display text-3xl font-bold">
             Manajemen Pesanan
           </h1>
-          <p className="text-gray-500 font-medium">
+          <p className="text-muted-foreground font-medium">
             Pesanan yang tidak diproses dalam 2 hari dibatalkan otomatis.
           </p>
         </div>

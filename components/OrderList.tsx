@@ -69,7 +69,7 @@ export default function OrderList({
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${ activeTab === tab.key ?`bg-white shadow-sm ${tab.active}`
-                : "text-gray-500"
+                : "text-muted-foreground"
             }`}
           >
             <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ export default function OrderList({
       {/* List Orders */}
       <div className="grid gap-4">
         {filteredOrders.length === 0 ? (
-          <div className="py-20 text-center border-2 border-dashed rounded-3xl text-gray-400">
+          <div className="py-20 text-center border-2 border-dashed rounded-3xl text-muted-foreground">
             <Package className="mx-auto mb-4 opacity-20" size={48} />
             <p className="font-bold">Belum ada pesanan di kategori ini</p>
           </div>
@@ -110,7 +110,7 @@ export default function OrderList({
 
                   {/* Data pembeli */}
                   <div className="flex flex-wrap items-center gap-3">
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-sm font-bold text-foreground">
                       {order.buyerName ?? "Pembeli"}
                     </p>
                     {order.buyerWhatsapp && (
@@ -134,7 +134,7 @@ export default function OrderList({
                       >
                         <span className="text-gray-600">
                           {item.name}{" "}
-                          <b className="text-gray-900">
+                          <b className="text-foreground">
                             x{item.quantity}
                           </b>
                         </span>
@@ -143,8 +143,8 @@ export default function OrderList({
                     ))}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-50 flex justify-between items-center">
-                    <p className="text-xs font-bold text-gray-400">
+                  <div className="pt-4 border-t border-ink/10 flex justify-between items-center">
+                    <p className="text-xs font-bold text-muted-foreground">
                       Total Bayar
                     </p>
                     <p className="text-xl font-bold text-brand-600">
@@ -159,7 +159,7 @@ export default function OrderList({
                     <button
                       disabled={isPending}
                       onClick={() => runAction(confirmOrder, order.id)}
-                      className="px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all flex items-center gap-2 disabled:opacity-50"
+                      className="px-8 py-4 font-bold text-sm flex items-center gap-2 disabled:opacity-50 pop-btn bg-brand-500 text-ink-fixed rounded-full"
                     >
                       Konfirmasi Terjual
                     </button>

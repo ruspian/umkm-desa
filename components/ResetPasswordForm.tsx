@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthError } from "@/components/auth/AuthShell";
 import { ResetPasswordWithToken } from "@/lib/action";
 
 const ResetPasswordForm = ({ token }: { token: string }) => {
@@ -38,9 +39,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {error && (
-        <p className="text-red-500 text-sm text-center font-medium">{error}</p>
-      )}
+      {error && <AuthError message={error} />}
 
       <div>
         <Label htmlFor="password">Password baru</Label>
@@ -65,7 +64,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
         />
       </div>
 
-      <Button type="submit" disabled={isPending} className="w-full mt-2">
+      <Button type="submit" size="lg" disabled={isPending} className="mt-2 w-full">
         {isPending ? "Menyimpan..." : "Simpan password baru"}
       </Button>
     </form>

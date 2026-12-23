@@ -2,7 +2,7 @@ import ProductListSeller from "@/components/ProductListSeller";
 import { auth } from "@/lib/auth";
 import { hargaAkhir } from "@/lib/discount";
 import { prisma } from "@/lib/prisma";
-import { MapPin, Package } from "lucide-react";
+import { CalendarDays, MapPin, Package } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -128,42 +128,58 @@ export default async function TokoProfilePage({
     };
   });
 
+  const joinedLabel = new Intl.DateTimeFormat("id-ID", {
+    month: "long",
+    year: "numeric",
+  }).format(seller.joined);
+
   const totalPage = Math.ceil(seller.totalProducts / ITEMS_PER_PAGE);
 
   return (
-    <div className="min-h-screen bg-white">
-      <section className="bg-gray-50 py-16 border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
+    <div className="min-h-screen bg-background">
+      <section className="border-b-[1.5px] border-ink bg-crust py-12 md:py-16">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 text-center md:flex-row md:gap-10 md:text-left">
           {seller.image ? (
             <Image
               src={seller.image}
               alt={seller.name}
               width={200}
               height={200}
-              className="size-32 rounded-3xl border-[1.5px] border-ink object-cover md:size-40"
+              className="pop-card size-32 rounded-3xl object-cover md:size-40"
             />
           ) : (
-            <div className="flex size-32 items-center justify-center rounded-3xl border-[1.5px] border-ink bg-brand-100 font-display text-5xl font-extrabold text-brand-700 md:size-40">
+            <div className="pop-card flex size-32 items-center justify-center rounded-3xl bg-brand-100 font-display text-5xl font-extrabold text-brand-700 md:size-40">
               {seller.name.charAt(0).toUpperCase()}
             </div>
           )}
           <div className="flex-1 space-y-4">
-            <div className="space-y-1">
-              <h1 data-reveal className="font-display text-4xl md:text-5xl font-bold text-gray-900">
-                {seller.name}
-              </h1>
-              <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm font-bold text-gray-500">
-                <span className="flex items-center gap-1 text-brand-600">
-                  <MapPin size={16} /> {seller.location}
+            <h1
+              data-reveal
+              className="font-display text-4xl font-extrabold text-balance md:text-5xl"
+            >
+              {seller.name}
+            </h1>
+            <div className="flex flex-wrap justify-center gap-2 text-sm font-bold md:justify-start">
+              {seller.location && (
+                <span className="flex items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-card px-3 py-1">
+                  <MapPin size={15} className="text-brand-700" />
+                  {seller.location}
                 </span>
-                <span className="flex items-center gap-1">
-                  <Package size={16} /> {seller.totalProducts} Produk
-                </span>
-              </div>
+              )}
+              <span className="flex items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-card px-3 py-1">
+                <Package size={15} className="text-brand-700" />
+                {seller.totalProducts} produk
+              </span>
+              <span className="flex items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-card px-3 py-1">
+                <CalendarDays size={15} className="text-brand-700" />
+                Bergabung {joinedLabel}
+              </span>
             </div>
-            <p className="max-w-2xl text-gray-500 font-medium">
-              &quot;{seller.bio}&quot;
-            </p>
+            {seller.bio && (
+              <p className="mx-auto max-w-2xl leading-relaxed text-muted-foreground md:mx-0">
+                {seller.bio}
+              </p>
+            )}
             <ShareToko
               slug={sellerInfo.slug}
               name={seller.name}

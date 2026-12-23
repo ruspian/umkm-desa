@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthLink, AuthShell } from "@/components/auth/AuthShell";
 import { useSite } from "@/providers/siteProvider";
 import { buildWaLink } from "@/lib/wa";
 
@@ -19,24 +19,23 @@ const LupaPasswordClient = () => {
   }`;
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-16 bg-gray-50">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 flex flex-col gap-6">
-        <h1 data-reveal className="font-display text-2xl font-bold text-center text-gray-900">
-          Lupa Password
-        </h1>
-
-        <p className="text-sm text-center text-gray-500">
-          Hubungi admin {siteName} lewat WhatsApp. Admin akan mengirim link
-          untuk membuat password baru. Link berlaku 1 jam dan hanya bisa dipakai
-          sekali.
-        </p>
-
+    <AuthShell
+      title="Lupa password"
+      description={`Hubungi admin ${siteName} lewat WhatsApp. Admin akan mengirim link untuk membuat password baru. Link berlaku 1 jam dan hanya bisa dipakai sekali.`}
+      footer={
+        <>
+          Ingat passwordnya? <AuthLink href="/login">Masuk</AuthLink>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
         <div>
           <Label htmlFor="email">Email akun kamu</Label>
           <Input
             id="email"
             type="email"
-            placeholder="you@example.com"
+            autoComplete="email"
+            placeholder="kamu@contoh.id"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -47,24 +46,17 @@ const LupaPasswordClient = () => {
             href={buildWaLink(adminWa, message)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold transition-colors"
+            className="pop-btn inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 font-bold text-ink-fixed"
           >
-            <MessageCircle size={18} /> Hubungi Admin via WhatsApp
+            <MessageCircle size={18} /> Hubungi admin lewat WhatsApp
           </a>
         ) : (
-          <p className="text-sm text-center text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Kontak admin belum diatur. Silakan hubungi admin secara langsung.
           </p>
         )}
-
-        <Link
-          href="/login"
-          className="text-center text-sm text-brand-500 hover:underline"
-        >
-          Kembali ke halaman login
-        </Link>
       </div>
-    </main>
+    </AuthShell>
   );
 };
 
