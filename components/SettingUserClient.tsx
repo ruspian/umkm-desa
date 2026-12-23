@@ -6,10 +6,9 @@ import { useState } from "react";
 import TabUmumUser from "./TabUmumUser";
 import TabAlamatUser from "./TabAlamatUser";
 import TabKeamananUser from "./TabKeamananUser";
-import { useSite } from "@/providers/siteProvider";
+import { SettingsTabs } from "@/components/SettingsTabs";
 
 const SettingUserClient = ({ user }: { user: Users }) => {
-  const { siteName } = useSite();
   const [activeTab, setActiveTab] = useState("Umum");
 
   
@@ -19,40 +18,26 @@ const SettingUserClient = ({ user }: { user: Users }) => {
     { label: "Keamanan", icon: <Shield size={20} /> },
   ];
   return (
-    <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10 animate-in fade-in duration-700">
+    <div className="p-4 md:p-10 max-w-400 mx-auto space-y-10 ">
       
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-gray-100 pb-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-ink/15 pb-8">
         <div>
-          <h1 data-reveal className="font-display text-4xl font-bold tracking-tight text-gray-900">
-            Konfigurasi Sistem
+          <h1 data-reveal className="font-display text-4xl font-extrabold tracking-tight">
+            Pengaturan akun
           </h1>
-          <p className="text-gray-500 font-medium mt-1">
-            Atur pengaturan sistem {siteName}.
-            <span className="text-brand-600 font-bold">{activeTab}</span>
+          <p className="mt-1 text-muted-foreground">
+            Atur profil, alamat dan keamanan akunmu.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12">
         
-        <nav className="flex flex-col gap-2">
-          {menuItems.map((item) => (
-            <button
-              key={item.label}
-              onClick={() => setActiveTab(item.label)}
-              className={`flex items-center gap-4 px-6 py-5 rounded-3xl font-bold text-sm transition-all duration-300 ${ activeTab === item.label ?"bg-white text-brand-600 shadow-2xl shadow-gray-200/50 border border-gray-100 scale-105"
-                  : "text-gray-400 hover:text-gray-600 hover:translate-x-2"
-              }`}
-            >
-              <span
-                className={`${activeTab === item.label ?"text-brand-600" : "text-gray-400"}`}
-              >
-                {item.icon}
-              </span>
-              {item.label}
-            </button>
-          ))}
-        </nav>
+        <SettingsTabs
+          tabs={menuItems}
+          active={activeTab}
+          onChange={setActiveTab}
+        />
 
         
         <div className="lg:col-span-3 min-h-150">

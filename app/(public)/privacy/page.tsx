@@ -48,9 +48,9 @@ export default async function PrivacyPage() {
           <h1 data-reveal className="font-display text-5xl font-bold">
             Kebijakan Privasi
           </h1>
-          <p className="text-gray-500 font-medium">
+          <p className="text-muted-foreground font-medium">
             Melindungi data Anda adalah prioritas utama kami di{" "}
-            <span className="font-bold text-gray-900 underline decoration-brand-500">
+            <span className="font-bold text-foreground underline decoration-brand-500">
               {siteName}
             </span>
             .
@@ -73,7 +73,7 @@ export default async function PrivacyPage() {
         {privacyPoints.map((point, index) => (
           <div
             key={index}
-            className="p-8 rounded-3xl border border-gray-50 bg-gray-50/30 hover:bg-white hover:shadow-2xl transition-all duration-500 group"
+            className="p-8 rounded-3xl border border-ink/10 bg-crust/60 hover:bg-white transition-all duration-500 group"
           >
             <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-md group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white transition-all duration-500">
               {point.icon}
@@ -81,14 +81,14 @@ export default async function PrivacyPage() {
             <h3 className="text-xl font-bold mb-3 tracking-tight">
               {point.title}
             </h3>
-            <p className="text-gray-500 text-sm leading-relaxed font-medium">
+            <p className="text-muted-foreground text-sm leading-relaxed font-medium">
               {point.content}
             </p>
           </div>
         ))}
       </div>
 
-      <section className="mt-16 p-10 border-2 border-dashed border-gray-100 rounded-3xl flex flex-col md:flex-row items-center gap-8">
+      <section className="mt-16 p-10 border-2 border-dashed border-ink/15 rounded-3xl flex flex-col md:flex-row items-center gap-8">
         <div className="shrink-0 p-5 bg-gray-100 rounded-full">
           <ShieldCheck size={32} className="text-emerald-600" />
         </div>
@@ -96,7 +96,7 @@ export default async function PrivacyPage() {
           <h4 className="text-lg font-bold mb-2 tracking-tight">
             Penggunaan Cookies
           </h4>
-          <p className="text-gray-500 text-sm font-medium leading-relaxed">
+          <p className="text-muted-foreground text-sm font-medium leading-relaxed">
             Kami menggunakan cookies teknis untuk mengingat sesi login dan
             preferensi tema Anda. Kami tidak menggunakan tracking cookies untuk
             membuntuti aktivitas Anda di luar platform kami.

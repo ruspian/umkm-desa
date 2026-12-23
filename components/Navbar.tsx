@@ -91,7 +91,7 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
               aria-label="Cari produk"
               aria-expanded={openSearch}
               onClick={() => setOpenSearch(!openSearch)}
-              className={`rounded-full p-2.5 text-foreground transition-colors hover:bg-brand-200/60 active:scale-95 ${openSearch ?"bg-brand-200/60 " : ""}`}
+              className={`rounded-full p-2.5 text-foreground transition-colors hover:bg-brand-200/60 ${openSearch ?"bg-brand-200/60 " : ""}`}
             >
               <Search className="size-[1.15rem]" aria-hidden="true" />
             </button>

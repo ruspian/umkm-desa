@@ -42,14 +42,14 @@ const ShareToko = ({
       <button
         type="button"
         onClick={handleShareWa}
-        className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white text-sm font-bold transition-colors active:scale-95"
+        className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white text-sm font-bold transition-colors"
       >
         <Share2 size={16} /> Bagikan ke WA
       </button>
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold transition-colors active:scale-95"
+        className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold transition-colors"
       >
         <Copy size={16} /> Salin link
       </button>
@@ -59,7 +59,7 @@ const ShareToko = ({
         onClose={() => setManualUrl(null)}
         labelledBy={titleId}
       >
-        <h2 id={titleId} className="text-center text-2xl font-bold text-gray-900">
+        <h2 id={titleId} className="text-center text-2xl font-bold text-foreground">
           Salin link toko
         </h2>
         <input
@@ -68,12 +68,12 @@ const ShareToko = ({
           value={manualUrl ?? ""}
           aria-label="Link toko"
           onFocus={(e) => e.currentTarget.select()}
-          className="w-full rounded-2xl bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700 outline-none"
+          className="w-full rounded-2xl bg-crust px-4 py-3 text-sm font-medium text-gray-700 outline-none"
         />
         <button
           type="button"
           onClick={() => setManualUrl(null)}
-          className="w-full rounded-2xl bg-gray-100 py-4 font-bold text-gray-900 hover:bg-gray-200"
+          className="w-full rounded-2xl bg-gray-100 py-4 font-bold text-foreground hover:bg-gray-200"
         >
           Tutup
         </button>

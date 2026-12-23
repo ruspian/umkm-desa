@@ -67,7 +67,7 @@ const TabKeamananUser = () => {
         <form onSubmit={handleSubmit}>
           <div className="max-w-4xl space-y-6">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 ml-1">
+              <label className="text-xs font-bold text-muted-foreground ml-1">
                 Password Lama
               </label>
               <input
@@ -78,11 +78,11 @@ const TabKeamananUser = () => {
                   handleChangeInput("oldPassword", e.target.value)
                 }
                 placeholder="••••••••"
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 ml-1">
+              <label className="text-xs font-bold text-muted-foreground ml-1">
                 Password Baru
               </label>
               <input
@@ -93,12 +93,12 @@ const TabKeamananUser = () => {
                   handleChangeInput("newPassword", e.target.value)
                 }
                 placeholder="••••••••"
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 ml-1">
+              <label className="text-xs font-bold text-muted-foreground ml-1">
                 Konfirmasi Password Baru
               </label>
               <input
@@ -109,13 +109,13 @@ const TabKeamananUser = () => {
                   handleChangeInput("confirmPassword", e.target.value)
                 }
                 placeholder="••••••••"
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
               />
             </div>
 
             <button
               type="submit"
-              className="px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all"
+              className="px-8 py-4 font-bold text-sm pop-btn bg-brand-500 text-ink-fixed rounded-full"
             >
               Update Password
             </button>

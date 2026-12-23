@@ -40,18 +40,18 @@ const TabAlamatUser = ({ data }: { data: SettingAlamatUser }) => {
           <div className="flex flex-col md:flex-row gap-10 items-start">
             <div className="flex-1 grid grid-cols-1 gap-6 w-full">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-400">
+                <label className="text-xs font-bold text-muted-foreground">
                   Alamat Lengkap
                 </label>
                 <textarea
                   value={formData.alamat}
                   name="alamat"
                   onChange={(e) => handleChangeInput("alamat", e.target.value)}
-                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none"
+                  className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-400">
+                <label className="text-xs font-bold text-muted-foreground">
                   No WhatsApp
                 </label>
                 <input
@@ -61,13 +61,13 @@ const TabAlamatUser = ({ data }: { data: SettingAlamatUser }) => {
                   onChange={(e) =>
                     handleChangeInput("whatsapp", e.target.value)
                   }
-                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none"
+                  className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-xl active:scale-95"
+                className="flex items-center justify-center gap-2 px-8 py-4 font-bold text-sm pop-btn bg-brand-500 text-ink-fixed rounded-full"
               >
                 <Save size={18} /> Simpan Perubahan
               </button>
