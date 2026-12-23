@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import RevealObserver from "@/components/motion/RevealObserver";
 import { SiteProvider } from "@/providers/siteProvider";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getBaseUrl } from "@/lib/base-url";
 
 // Judul: Bricolage Grotesque (karakter kuat, tidak seragam). Isi: Plus Jakarta Sans,
 // dirancang di Indonesia dan nyaman dibaca di layar HP.
@@ -24,11 +25,21 @@ const body = Plus_Jakarta_Sans({
 export const generateMetadata = async (): Promise<Metadata> => {
   const { siteName, slogan } = await getSiteSettings();
 
+  const description =
+    slogan ||
+    "Marketplace UMKM: temukan produk usaha lokal dan pesan langsung lewat WhatsApp.";
+
   return {
+    metadataBase: new URL(getBaseUrl()),
     title: siteName,
-    description:
-      slogan ||
-      "Marketplace UMKM: temukan produk usaha lokal dan pesan langsung lewat WhatsApp.",
+    description,
+    openGraph: {
+      siteName,
+      title: siteName,
+      description,
+      locale: "id_ID",
+      type: "website",
+    },
   };
 };
 

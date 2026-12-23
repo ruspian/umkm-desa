@@ -104,8 +104,8 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
                     src={formData.image}
                     alt="Preview Produk"
                     fill
+                    sizes="160px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    unoptimized
                   />
 
                   {/* Overlay untuk Hapus */}

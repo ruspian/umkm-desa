@@ -63,6 +63,7 @@ const KurasiProductClient = ({
                   src={product.images}
                   alt={product.name as string}
                   fill
+                  sizes="(min-width:1024px) 25vw, (min-width:768px) 50vw, 100vw"
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                 />
                 <div className="absolute top-4 left-4">
