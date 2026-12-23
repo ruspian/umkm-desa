@@ -10,28 +10,27 @@ export default async function MaintenancePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
       <div className="max-w-md w-full text-center space-y-8">
         {/* Ikon Animasi */}
         <div className="relative flex justify-center">
-          <div className="absolute inset-0 bg-brand-200 blur-3xl rounded-full scale-150 animate-pulse" />
-          <div className="relative bg-brand-600 p-6 rounded-3xl shadow-2xl">
-            <Settings className="text-white w-12 h-12 animate-spin-slow" />
+          <div className="relative bg-brand-500 p-6 rounded-3xl pop-card">
+            <Settings className="text-ink-fixed w-12 h-12 animate-spin-slow" />
           </div>
         </div>
 
         <div className="space-y-4">
-          <h1 data-reveal className="font-display text-4xl md:text-5xl font-bold text-gray-900">
+          <h1 data-reveal className="font-display text-4xl md:text-5xl font-bold text-foreground">
             Web Sedang Maintenance!
           </h1>
-          <p className="text-gray-500 font-medium leading-relaxed">
+          <p className="text-muted-foreground font-medium leading-relaxed">
             Sabar ya, kami sedang melakukan pemeliharaan sistem.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-full border border-gray-200">
+        <div className="inline-flex items-center gap-2 px-4 py-2 bg-card rounded-full border-[1.5px] border-ink">
           <div className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
-          <span className="text-xs font-bold text-gray-600">
+          <span className="text-xs font-bold text-foreground">
             Maintenance Sedang Berjalan
           </span>
         </div>

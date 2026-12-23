@@ -187,7 +187,7 @@ export default function TambahPoductClient({
         <h1 data-reveal className="font-display text-4xl font-bold tracking-tight">
           Upload Produk Baru
         </h1>
-        <p className="text-gray-500 font-medium mt-1">
+        <p className="text-muted-foreground font-medium mt-1">
           Pastikan foto produk cerah agar menarik minat pembeli.
         </p>
       </header>
@@ -196,16 +196,16 @@ export default function TambahPoductClient({
         onSubmit={handleSubmit}
         className={!canSubmit ? "opacity-60 grayscale-[0.5]" : ""}
       >
-        <div className="rounded-3xl p-10 shadow-sm border border-gray-100 space-y-8">
+        <div className="rounded-3xl p-10 shadow-sm border-[1.5px] border-ink/15 space-y-8">
           {/*  Foto */}
           <div className="space-y-4">
-            <label className="text-xs font-bold text-gray-400 ml-2">
+            <label className="text-xs font-bold text-muted-foreground ml-2">
               Foto Produk
             </label>
 
             {/* Jika sudah ada gambar (baik File atau URL String) */}
             {formData.images ? (
-              <div className="relative aspect-video md:aspect-2/1 rounded-3xl overflow-hidden group border-4 border-gray-50 shadow-xl">
+              <div className="relative aspect-video md:aspect-2/1 rounded-3xl overflow-hidden group border-[1.5px] border-ink shadow-pop-sm">
                 <Image
                   src={formData.images}
                   alt="Preview Produk"
@@ -227,14 +227,14 @@ export default function TambahPoductClient({
               </div>
             ) : (
               /* Tampilan Dropzone jika belum ada gambar */
-              <label className="border-4 border-dashed border-gray-100 rounded-3xl p-12 flex flex-col items-center justify-center group hover:border-brand-200 transition-colors cursor-pointer">
-                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-brand-600 shadow-xl group-hover:scale-110 transition-transform mb-4">
+              <label className="border-4 border-dashed border-ink/15 rounded-3xl p-12 flex flex-col items-center justify-center group hover:border-brand-200 transition-colors cursor-pointer">
+                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-brand-600 group-hover:scale-110 transition-transform mb-4">
                   <ImagePlus size={32} />
                 </div>
-                <p className="font-bold text-gray-900 text-center">
+                <p className="font-bold text-foreground text-center">
                   Klik untuk upload foto utama
                 </p>
-                <p className="text-sm text-gray-400">
+                <p className="text-sm text-muted-foreground">
                   Maksimal 1MB, format JPG/PNG
                 </p>
                 <input
@@ -251,7 +251,7 @@ export default function TambahPoductClient({
           {/* Input Details */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 ml-2">
+              <label className="text-xs font-bold text-muted-foreground ml-2">
                 Nama Produk
               </label>
               <div className="relative">
@@ -265,13 +265,13 @@ export default function TambahPoductClient({
                   value={formData.nama}
                   onChange={(e) => handleChangeInput("nama", e.target.value)}
                   placeholder="Contoh: Keripik Singkong Pedas"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={!canSubmit}
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 ml-2">
+              <label className="text-xs font-bold text-muted-foreground ml-2">
                 Harga (Rp)
               </label>
               <div className="relative">
@@ -285,14 +285,14 @@ export default function TambahPoductClient({
                   onChange={(e) => handleChangeInput("price", e.target.value)}
                   placeholder="15000"
                   name="price"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={!canSubmit}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 ml-2">
+              <label className="text-xs font-bold text-muted-foreground ml-2">
                 Stok
               </label>
               <div className="relative">
@@ -306,14 +306,14 @@ export default function TambahPoductClient({
                   onChange={(e) => handleChangeInput("stock", e.target.value)}
                   placeholder="10"
                   name="stock"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={!canSubmit}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 ml-2">
+              <label className="text-xs font-bold text-muted-foreground ml-2">
                 Diskon
               </label>
               <div className="relative">
@@ -329,14 +329,14 @@ export default function TambahPoductClient({
                   }
                   name="discount"
                   placeholder="10"
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
                   disabled={!canSubmit}
                 />
               </div>
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-xs font-bold text-gray-400 ml-2">
+              <label className="text-xs font-bold text-muted-foreground ml-2">
                 Kategori Produk
               </label>
               <div className="relative group">
@@ -350,7 +350,7 @@ export default function TambahPoductClient({
                     handleChangeInput("category", e.target.value)
                   }
                   name="category"
-                  className="w-full pl-14 pr-10 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 appearance-none cursor-pointer transition-all hover:bg-gray-100 text-gray-900"
+                  className="w-full pl-14 pr-10 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 appearance-none cursor-pointer transition-all hover:bg-gray-100 text-foreground"
                   disabled={!canSubmit}
                 >
                   {KategoriIcon.map((item) => (
@@ -365,14 +365,14 @@ export default function TambahPoductClient({
                 </select>
 
                 {/* Ikon Panah Custom di Sisi Kanan */}
-                <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground">
                   <ChevronDown size={18} strokeWidth={3} />
                 </div>
               </div>
             </div>
 
             <div className="md:col-span-2 space-y-2">
-              <label className="text-xs font-bold text-gray-400 ml-2">
+              <label className="text-xs font-bold text-muted-foreground ml-2">
                 Deskripsi Produk
               </label>
               <textarea
@@ -383,7 +383,7 @@ export default function TambahPoductClient({
                 name="description"
                 rows={5}
                 placeholder="Jelaskan bahan baku, berat, atau keunikan produk kamu..."
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-3xl font-bold outline-none focus:ring-2 ring-brand-500/20 resize-none"
+                className="w-full px-6 py-4 bg-crust border-none rounded-3xl font-bold outline-none focus:ring-2 ring-brand-500/20 resize-none"
                 disabled={!canSubmit}
               />
             </div>
@@ -391,7 +391,7 @@ export default function TambahPoductClient({
 
           <button
             type="submit"
-            className="w-full py-5 bg-brand-600 text-white rounded-3xl font-bold text-lg shadow-2xl hover:bg-brand-700 transition-all active:scale-95 disabled:bg-brand-600/50 disabled:cursor-not-allowed"
+            className="w-full py-5 bg-brand-600 text-white rounded-3xl font-bold text-lg pop-card hover:bg-brand-700 transition-all disabled:bg-brand-600/50 disabled:cursor-not-allowed"
             disabled={!canSubmit || isSubmitting}
           >
             {!isVerified

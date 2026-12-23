@@ -77,16 +77,16 @@ const TokoPlanControls = ({
   const full = effectiveLimit !== null && productCount >= effectiveLimit;
 
   const fieldClass =
-    "h-10 rounded-xl bg-gray-50 px-3 text-sm font-bold outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50";
+    "h-10 rounded-xl bg-crust px-3 text-sm font-bold outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50";
   const smallButton =
     "h-10 shrink-0 rounded-xl px-3 text-sm font-bold disabled:opacity-50";
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {/* Masa aktif */}
-      <div className="space-y-3 rounded-2xl border border-gray-100 p-5">
+      <div className="space-y-3 rounded-2xl border-[1.5px] border-ink/15 p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-bold text-gray-900">Masa aktif</p>
+          <p className="text-sm font-bold text-foreground">Masa aktif</p>
           <span
             className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusTone}`}
           >
@@ -94,7 +94,7 @@ const TokoPlanControls = ({
           </span>
         </div>
         {activeUntil && (
-          <p className="text-xs font-medium text-gray-500">
+          <p className="text-xs font-medium text-muted-foreground">
             {expired ? "Berakhir" : "Sampai"}{" "}
             {formatDateDisplay(activeUntil.toISOString())}
           </p>
@@ -127,7 +127,7 @@ const TokoPlanControls = ({
             type="button"
             disabled={isPending}
             onClick={() => setUnlimitedOpen(true)}
-            className="text-xs font-bold text-gray-500 underline-offset-2 hover:text-brand-600 hover:underline disabled:opacity-50"
+            className="text-xs font-bold text-muted-foreground underline-offset-2 hover:text-brand-600 hover:underline disabled:opacity-50"
           >
             Jadikan tanpa batas waktu
           </button>
@@ -135,11 +135,11 @@ const TokoPlanControls = ({
       </div>
 
       {/* Kuota produk */}
-      <div className="space-y-3 rounded-2xl border border-gray-100 p-5">
+      <div className="space-y-3 rounded-2xl border-[1.5px] border-ink/15 p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-bold text-gray-900">Kuota produk</p>
+          <p className="text-sm font-bold text-foreground">Kuota produk</p>
           <span
-            className={`text-xs font-bold ${full ? "text-red-600" : "text-gray-500"}`}
+            className={`text-xs font-bold ${full ? "text-red-600" : "text-muted-foreground"}`}
           >
             {productCount}
             {effectiveLimit === null ? " produk" : ` / ${effectiveLimit}`}

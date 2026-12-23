@@ -99,14 +99,14 @@ export default function ProductSayaClient({
           <h1 data-reveal className="font-display text-4xl font-bold tracking-tight">
             Produk Saya
           </h1>
-          <p className="text-gray-500 font-medium mt-1">
+          <p className="text-muted-foreground font-medium mt-1">
             Kelola stok dan pantau status verifikasi produk kamu.
           </p>
         </div>
         <Link href="/toko/produk-saya/tambah">
           <button
             disabled={!verified}
-            className="flex items-center gap-2 px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold shadow-xl hover:bg-brand-600 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-8 py-4 font-bold disabled:opacity-50 disabled:cursor-not-allowed pop-btn bg-brand-500 text-ink-fixed rounded-full"
           >
             <Plus size={20} />
             Tambah Produk
@@ -117,7 +117,7 @@ export default function ProductSayaClient({
       <div className="flex flex-col md:flex-row gap-4 p-4 rounded-3xl border border-gray-200 shadow-sm">
         <div className="relative flex-1 group">
           <Search
-            className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors"
+            className="absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-brand-600 transition-colors"
             size={20}
           />
           <input
@@ -145,9 +145,9 @@ export default function ProductSayaClient({
           products.map((product) => (
             <div
               key={product.id}
-              className="group p-6 rounded-3xl border border-gray-100 hover:shadow-2xl hover:shadow-gray-200/50 transition-all flex flex-col md:flex-row items-center gap-6"
+              className="group p-6 rounded-3xl border-[1.5px] border-ink/15 transition-all flex flex-col md:flex-row items-center gap-6"
             >
-              <div className="w-full md:w-32 h-32 rounded-3xl overflow-hidden bg-gray-100 shrink-0 border-4 border-gray-50">
+              <div className="w-full md:w-32 h-32 rounded-3xl overflow-hidden bg-gray-100 shrink-0 border-4 border-ink/10">
                 <Image
                   src={product.images}
                   alt={product.nama as string}
@@ -164,7 +164,7 @@ export default function ProductSayaClient({
                     Rp {product.price.toLocaleString("id-ID")}
                   </p>
                   <div className="w-1.5 h-1.5 rounded-full bg-gray-200" />
-                  <p className="text-gray-400">Stok: {product.stock}</p>
+                  <p className="text-muted-foreground">Stok: {product.stock}</p>
                 </div>
               </div>
 
@@ -186,18 +186,18 @@ export default function ProductSayaClient({
                 )}
               </div>
 
-              <div className="flex items-center gap-2 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6 w-full md:w-auto justify-center">
+              <div className="flex items-center gap-2 border-t md:border-t-0 md:border-l border-ink/15 pt-4 md:pt-0 md:pl-6 w-full md:w-auto justify-center">
                 <Link
                   href={`/product/${product.slug}`}
                   title="Lihat detail"
-                  className="p-3 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all"
+                  className="p-3 text-muted-foreground hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all"
                 >
                   <ExternalLink size={20} />
                 </Link>
                 <Link
                   href={`/toko/produk-saya/edit/${product.slug}`}
                   title="Edit Produk"
-                  className={`p-3 text-gray-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all`}
+                  className={`p-3 text-muted-foreground hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all`}
                 >
                   <Edit3 size={20} />
                 </Link>
@@ -210,8 +210,8 @@ export default function ProductSayaClient({
             </div>
           ))
         ) : (
-          <div className="group p-6 rounded-3xl border border-gray-100 hover:shadow-2xl hover:shadow-gray-200/50 transition-all flex flex-col md:flex-row items-center gap-6">
-            <p className="text-gray-500 font-medium text-center w-full">
+          <div className="group p-6 rounded-3xl border-[1.5px] border-ink/15 transition-all flex flex-col md:flex-row items-center gap-6">
+            <p className="text-muted-foreground font-medium text-center w-full">
               Tidak ada produk ditemukan.
             </p>
           </div>

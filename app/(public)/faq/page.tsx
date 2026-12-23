@@ -45,7 +45,7 @@ export default function PusatBantuanPage() {
         <h1 data-reveal className="font-display text-5xl font-bold">
           Pusat Bantuan
         </h1>
-        <p className="text-gray-500 font-medium">
+        <p className="text-muted-foreground font-medium">
           Ada yang bisa kami bantu? Cari jawaban cepat di sini.
         </p>
       </div>
@@ -55,7 +55,7 @@ export default function PusatBantuanPage() {
           <div key={groupIdx} className="space-y-4">
             <div className="flex items-center gap-2 mb-6 ml-4">
               <div className="text-brand-600 font-bold">{group.icon}</div>
-              <h2 className="font-display text-xs font-bold text-gray-400">
+              <h2 className="font-display text-xs font-bold text-muted-foreground">
                 {group.category}
               </h2>
             </div>
@@ -68,24 +68,24 @@ export default function PusatBantuanPage() {
                 return (
                   <div
                     key={qIdx}
-                    className={`border border-gray-100 rounded-3xl overflow-hidden transition-all ${isOpen ?"bg-brand-50/30 border-brand-200" : "bg-white "}`}
+                    className={`border-[1.5px] border-ink/15 rounded-3xl overflow-hidden transition-all ${isOpen ?"bg-brand-50/30 border-brand-200" : "bg-white "}`}
                   >
                     <button
                       onClick={() => setOpenIndex(isOpen ? null : globalIdx)}
                       className="w-full px-8 py-6 flex items-center justify-between text-left"
                     >
-                      <span className="font-bold text-gray-900">
+                      <span className="font-bold text-foreground">
                         {item.q}
                       </span>
                       <ChevronDown
                         size={20}
-                        className={`text-gray-400 transition-transform duration-300 ${isOpen ?"rotate-180 text-brand-600" : ""}`}
+                        className={`text-muted-foreground transition-transform duration-300 ${isOpen ?"rotate-180 text-brand-600" : ""}`}
                       />
                     </button>
 
                     {isOpen && (
                       <div className="px-8 pb-6 animate-in slide-in-from-top-2 duration-300">
-                        <p className="text-gray-500 text-sm leading-relaxed font-medium">
+                        <p className="text-muted-foreground text-sm leading-relaxed font-medium">
                           {item.a}
                         </p>
                       </div>

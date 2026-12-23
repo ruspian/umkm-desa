@@ -43,7 +43,7 @@ export const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="w-full max-w-md space-y-6 rounded-3xl bg-white p-8 shadow-2xl"
+        className="w-full max-w-md space-y-6 rounded-3xl bg-white p-8 pop-card"
       >
         {children}
       </div>

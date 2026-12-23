@@ -99,7 +99,7 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
             {/* Bagian Foto Profil */}
             <div className="shrink-0">
               {formData.image ? (
-                <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-3xl md:rounded-3xl overflow-hidden group border-4 border-gray-50 shadow-xl">
+                <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-3xl md:rounded-3xl overflow-hidden group border-[1.5px] border-ink shadow-pop-sm">
                   <Image
                     src={formData.image}
                     alt="Preview Produk"
@@ -113,7 +113,7 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
                     <button
                       type="button"
                       onClick={handleDeleteImage}
-                      className="bg-red-500 text-white p-3 rounded-xl hover:bg-red-600 transition-all shadow-lg"
+                      className="bg-red-500 text-white p-3 rounded-xl hover:bg-red-600 transition-all"
                     >
                       <Trash2 size={18} />
                     </button>
@@ -121,10 +121,10 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
                 </div>
               ) : (
                 <div className="relative group">
-                  <div className="w-32 h-32 md:w-40 md:h-40 rounded-3xl md:rounded-3xl bg-brand-100 flex items-center justify-center border-4 border-white shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                  <div className="w-32 h-32 md:w-40 md:h-40 rounded-3xl md:rounded-3xl bg-brand-100 flex items-center justify-center border-[1.5px] border-ink shadow-pop-sm overflow-hidden transition-transform duration-500 group-hover:scale-105">
                     <User className="text-brand-600 w-10 h-10 md:w-12 md:h-12" />
                   </div>
-                  <div className="absolute -bottom-2 -right-2 p-3 md:p-4 bg-gray-900 text-white rounded-2xl hover:bg-brand-600 transition-all shadow-xl active:scale-90 pointer-events-none">
+                  <div className="absolute -bottom-2 -right-2 p-3 md:p-4 pointer-events-none pop-btn bg-brand-500 text-ink-fixed rounded-full">
                     <Camera size={20} />
                   </div>
 
@@ -141,7 +141,7 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
             {/* Bagian Input Form */}
             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 w-full">
               <div className="space-y-2">
-                <label className="text-xs md:text-xs font-bold text-gray-400 md:tracking-widest">
+                <label className="text-xs md:text-xs font-bold text-muted-foreground md:tracking-widest">
                   Nama Lengkap
                 </label>
                 <input
@@ -149,26 +149,26 @@ const TabUmumUser = ({ userSetting }: { userSetting: Users }) => {
                   value={formData.name}
                   name="name"
                   onChange={(e) => handleChangeInput("name", e.target.value)}
-                  className="w-full px-5 py-4 md:px-6 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+                  className="w-full px-5 py-4 md:px-6 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 focus:ring-brand-500 transition-all"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs md:text-xs font-bold text-gray-400 md:tracking-widest">
-                  Email Admin
+                <label className="text-xs md:text-xs font-bold text-muted-foreground md:tracking-widest">
+                  Email
                 </label>
                 <input
                   type="email"
                   value={formData.email}
                   name="email"
                   onChange={(e) => handleChangeInput("email", e.target.value)}
-                  className="w-full px-5 py-4 md:px-6 bg-gray-50 border-none rounded-2xl font-bold outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+                  className="w-full px-5 py-4 md:px-6 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 focus:ring-brand-500 transition-all"
                 />
               </div>
 
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 px-8 py-4 mt-2 md:mt-0 bg-gray-900 text-white rounded-3xl md:rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-xl active:scale-95 md:col-span-2 w-full"
+                className="flex items-center justify-center gap-2 px-8 py-4 mt-2 md:mt-0 font-bold text-sm md:col-span-2 w-full pop-btn bg-brand-500 text-ink-fixed rounded-full"
               >
                 <Save size={18} /> Simpan Perubahan
               </button>
