@@ -206,6 +206,14 @@ const TokoAdminClient = ({
                           <Eye size={18} />
                         </Link>
                         <ModalDelete
+                          title="Hapus toko?"
+                          description={
+                            <>
+                              Toko, semua produk, dan seluruh riwayat pesanannya
+                              akan terhapus permanen. Pemiliknya kembali menjadi
+                              pembeli biasa. Tindakan ini tidak bisa dibatalkan.
+                            </>
+                          }
                           onConfirm={() => handleDelete(item.id as string)}
                           name={item.namaToko}
                         />

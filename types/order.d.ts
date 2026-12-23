@@ -14,6 +14,8 @@ export interface OrderRow {
   status: StatusOrder;
   totalPrice: number;
   createdAt: string;
+  // batas waktu penjual memproses pesanan menunggu
+  expiresAt: string;
   buyerName: string | null;
   buyerWhatsapp: string | null;
   items: OrderItem[];

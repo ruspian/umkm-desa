@@ -104,7 +104,7 @@ export default async function TokoProfilePage({
     name: sellerInfo?.namaToko as string,
     location: sellerInfo?.alamat,
     bio: sellerInfo?.deskripsi,
-    image: sellerInfo?.logo as string,
+    image: sellerInfo?.logo ?? null,
     joined: sellerInfo?.createdAt,
     totalProducts: sellerInfo?._count?.products,
   };
@@ -134,13 +134,19 @@ export default async function TokoProfilePage({
     <div className="min-h-screen bg-white">
       <section className="bg-gray-50 py-16 border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
-          <Image
-            src={seller.image}
-            alt={seller.name}
-            width={200}
-            height={200}
-            className="w-32 h-32 md:w-40 md:h-40 rounded-3xl shadow-2xl border-8 border-white"
-          />
+          {seller.image ? (
+            <Image
+              src={seller.image}
+              alt={seller.name}
+              width={200}
+              height={200}
+              className="size-32 rounded-3xl border-[1.5px] border-ink object-cover md:size-40"
+            />
+          ) : (
+            <div className="flex size-32 items-center justify-center rounded-3xl border-[1.5px] border-ink bg-brand-100 font-display text-5xl font-extrabold text-brand-700 md:size-40">
+              {seller.name.charAt(0).toUpperCase()}
+            </div>
+          )}
           <div className="flex-1 space-y-4">
             <div className="space-y-1">
               <h1 data-reveal className="font-display text-4xl md:text-5xl font-bold text-gray-900">

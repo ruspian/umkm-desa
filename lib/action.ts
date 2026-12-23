@@ -52,6 +52,15 @@ import {
   UPLOAD_FOLDER_ROOT,
 } from "./cloudinary-server";
 import { isRateLimited, recordAttempt } from "./rate-limit";
+import {
+  MAX_PENDING_PER_BUYER,
+  ORDER_MAX_PER_IP,
+  ORDER_MAX_PER_WA,
+  ORDER_WINDOW_MS,
+  isOrderExpired,
+  orderCode,
+  orderExpiryCutoff,
+} from "./order";
 
 // ---------------------------------------------------------------------------
 // Catatan: semua fungsi yang di-export dari file ini menjadi endpoint publik
@@ -208,7 +217,7 @@ export const RegisterAction = async (data: Register) => {
       success: true,
     };
   } catch (error) {
-    console.log("gagal registrasi user:", error);
+    console.error("gagal registrasi user:", error);
 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
@@ -325,7 +334,7 @@ export const ChangeUserRole = async (userId: string, role: Role) => {
       success: true,
     };
   } catch (error) {
-    console.log("gagal ganti role user:", error);
+    console.error("gagal ganti role user:", error);
     return {
       message: SERVER_ERROR,
       success: false,
@@ -390,7 +399,7 @@ export const CreateNewUser = async (data: UserFormInput) => {
       tempPassword,
     };
   } catch (error) {
-    console.log("gagal menambahkan pengguna:", error);
+    console.error("gagal menambahkan pengguna:", error);
 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
@@ -476,7 +485,7 @@ export const CreatePasswordResetLink = async (userId: string) => {
       name: user.name ?? "pengguna",
     };
   } catch (error) {
-    console.log("gagal membuat link reset password:", error);
+    console.error("gagal membuat link reset password:", error);
 
     return {
       message: SERVER_ERROR,
@@ -567,7 +576,7 @@ export const ResetPasswordWithToken = async (data: {
       return { success: false, message: error.message };
     }
 
-    console.log("gagal reset password:", error);
+    console.error("gagal reset password:", error);
     return { success: false, message: SERVER_ERROR };
   }
 };
@@ -633,7 +642,7 @@ export const DeleteUser = async (id: string) => {
       success: true,
     };
   } catch (error) {
-    console.log("gagal menghapus user:", error);
+    console.error("gagal menghapus user:", error);
     return {
       message: SERVER_ERROR,
       success: false,
@@ -708,7 +717,7 @@ export const SaveGeneralSettingUser = async (data: Users) => {
       data: saveUser,
     };
   } catch (error) {
-    console.log("GAGAL UPDATE DATA USER: ", error);
+    console.error("GAGAL UPDATE DATA USER: ", error);
 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
@@ -772,7 +781,7 @@ export const SaveAddressSettingUser = async (data: SettingAlamatUser) => {
       data: saveAddress,
     };
   } catch (error) {
-    console.log("GAGAL MEMPERBARUI DATA USER: ", error);
+    console.error("GAGAL MEMPERBARUI DATA USER: ", error);
 
     return {
       message: SERVER_ERROR,
@@ -837,7 +846,7 @@ export const UpdateSecurityConfig = async (data: SecurityType) => {
       success: true,
     };
   } catch (error) {
-    console.log("gagal update security:", error);
+    console.error("gagal update security:", error);
 
     return {
       message: SERVER_ERROR,
@@ -878,7 +887,7 @@ export const uploadImage = async (data?: { folder?: string }) => {
       data: signUploadParams(sanitizeFolder(data?.folder)),
     };
   } catch (error) {
-    console.log("Gagal upload foto ke cloudinary:", error);
+    console.error("Gagal upload foto ke cloudinary:", error);
 
     return {
       message: SERVER_ERROR,
@@ -941,7 +950,7 @@ export const DeleteImage = async (data: CloudinaryDelete) => {
       success: true,
     };
   } catch (error) {
-    console.log("Gagal menghapus foto di cloudinary:", error);
+    console.error("Gagal menghapus foto di cloudinary:", error);
     return {
       message: SERVER_ERROR,
       success: false,
@@ -1048,7 +1057,7 @@ export const AddProduct = async (data: ProductType) => {
       data: newProduct,
     };
   } catch (error) {
-    console.log("gagal menambahkan product: ", error);
+    console.error("gagal menambahkan product: ", error);
     return {
       message: SERVER_ERROR,
       success: false,
@@ -1163,7 +1172,7 @@ export const EditProduct = async (data: ProductType) => {
       data: updatedProduct,
     };
   } catch (error) {
-    console.log("gagal edit product:", error);
+    console.error("gagal edit product:", error);
 
     return {
       message: SERVER_ERROR,
@@ -1237,7 +1246,7 @@ export const DeleteProduct = async (id: string) => {
       success: true,
     };
   } catch (error) {
-    console.log("gagal menghapus product:", error);
+    console.error("gagal menghapus product:", error);
 
     return {
       message: SERVER_ERROR,
@@ -1367,7 +1376,7 @@ export const CreateToko = async (data: TokoType) => {
       data: toko,
     };
   } catch (error: unknown) {
-    console.log("gagal buat profile toko:", error);
+    console.error("gagal buat profile toko:", error);
 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
@@ -1526,7 +1535,7 @@ export const BecomeSeller = async () => {
       message: "Berhasil! Lengkapi profil tokomu untuk mulai berjualan.",
     };
   } catch (error) {
-    console.log("gagal daftar jadi penjual:", error);
+    console.error("gagal daftar jadi penjual:", error);
     return { success: false, message: SERVER_ERROR };
   }
 };
@@ -1567,7 +1576,7 @@ export const ExtendTokoPeriod = async (tokoId: string, days: number) => {
       success: true,
     };
   } catch (error) {
-    console.log("gagal perpanjang toko:", error);
+    console.error("gagal perpanjang toko:", error);
     return { message: SERVER_ERROR, success: false };
   }
 };
@@ -1589,7 +1598,7 @@ export const SetTokoUnlimited = async (tokoId: string) => {
 
     return { message: "Toko sekarang tanpa batas waktu.", success: true };
   } catch (error) {
-    console.log("gagal set toko tanpa batas:", error);
+    console.error("gagal set toko tanpa batas:", error);
     return { message: SERVER_ERROR, success: false };
   }
 };
@@ -1625,7 +1634,7 @@ export const SetTokoProductLimit = async (
       success: true,
     };
   } catch (error) {
-    console.log("gagal atur batas produk:", error);
+    console.error("gagal atur batas produk:", error);
     return { message: SERVER_ERROR, success: false };
   }
 };
@@ -1669,7 +1678,7 @@ export const SaveGeneralConfig = async (data: UmumType) => {
       data: saveConfig,
     };
   } catch (error) {
-    console.log("gagal membuat konfigurasi web:", error);
+    console.error("gagal membuat konfigurasi web:", error);
 
     return {
       message: SERVER_ERROR,
@@ -1737,7 +1746,7 @@ export const SaveProfilAdminConfig = async (data: ProfilAdminType) => {
       data: saveProfil,
     };
   } catch (error) {
-    console.log("gagal update profil admin:", error);
+    console.error("gagal update profil admin:", error);
 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
@@ -1764,15 +1773,10 @@ export const SaveProfilAdminConfig = async (data: ProfilAdminType) => {
 export const createOrder = async (data: {
   tokoId: string;
   items: { id: string; quantity: number }[];
+  buyer: { name: string; whatsapp: string };
 }) => {
+  // Login opsional: pembeli tamu cukup mengisi nama dan WhatsApp
   const session = await auth();
-
-  if (!session?.user) {
-    return {
-      message: "Akses ditolak, Silahkan Login!",
-      success: false,
-    };
-  }
 
   const validated = createOrderSchema.safeParse(data);
 
@@ -1783,7 +1787,22 @@ export const createOrder = async (data: {
     };
   }
 
-  const { tokoId, items } = validated.data;
+  const { tokoId, items, buyer } = validated.data;
+
+  // Tanpa akun, pembatas inilah yang menahan spam
+  const ip = await getClientIp();
+  const ipKey = `order:ip:${ip}`;
+  const waKey = `order:wa:${buyer.whatsapp}`;
+
+  if (
+    (ip !== "unknown" && (await isRateLimited(ipKey, ORDER_MAX_PER_IP))) ||
+    (await isRateLimited(waKey, ORDER_MAX_PER_WA))
+  ) {
+    return {
+      success: false,
+      message: "Terlalu banyak pesanan dalam waktu singkat. Coba lagi nanti.",
+    };
+  }
 
   try {
     // gabungkan jika ada id produk yang dobel
@@ -1805,14 +1824,24 @@ export const createOrder = async (data: {
         price: true,
         discount: true,
         stock: true,
-        toko: { select: { namaToko: true, noWhatsapp: true } },
+        toko: { select: { namaToko: true, noWhatsapp: true, userId: true } },
       },
     });
 
     if (products.length !== quantityById.size) {
       throw new ActionError(
-        "Ada produk yang sudah tidak tersedia. Muat ulang keranjang kamu.",
+        "Ada produk yang sudah tidak tersedia. Segarkan keranjang kamu.",
       );
+    }
+
+    const toko = products[0].toko;
+
+    // Tidak boleh memesan dari toko sendiri (mencegah peringkat dicurangi)
+    if (
+      session?.user?.id === toko.userId ||
+      (toko.noWhatsapp && normalizeWa(toko.noWhatsapp) === buyer.whatsapp)
+    ) {
+      throw new ActionError("Kamu tidak bisa memesan dari tokomu sendiri.");
     }
 
     const orderItems: OrderItem[] = products.map((product) => {
@@ -1841,34 +1870,62 @@ export const createOrder = async (data: {
       throw new ActionError("Total pesanan terlalu besar.");
     }
 
-    const buyer = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { name: true, whatsapp: true },
+    // Pesanan yang tidak diproses penjual dibatalkan otomatis setelah 2 hari
+    await prisma.order.updateMany({
+      where: {
+        tokoId,
+        status: "PENDING",
+        createdAt: { lte: orderExpiryCutoff() },
+      },
+      data: { status: "CANCELLED" },
     });
+
+    const pending = await prisma.order.count({
+      where: {
+        tokoId,
+        status: "PENDING",
+        OR: [
+          { buyerWhatsapp: buyer.whatsapp },
+          ...(session?.user?.id ? [{ buyerId: session.user.id }] : []),
+        ],
+      },
+    });
+
+    if (pending >= MAX_PENDING_PER_BUYER) {
+      throw new ActionError(
+        `Kamu masih punya ${pending} pesanan di toko ini yang belum diproses penjual. Tunggu dulu ya.`,
+      );
+    }
 
     const newOrder = await prisma.order.create({
       data: {
         tokoId,
-        buyerId: session.user.id,
-        buyerName: buyer?.name ?? null,
-        buyerWhatsapp: buyer?.whatsapp ?? null,
+        buyerId: session?.user?.id ?? null,
+        buyerName: buyer.name,
+        buyerWhatsapp: buyer.whatsapp,
         items: orderItems as unknown as Prisma.InputJsonValue,
         totalPrice,
         status: "PENDING",
       },
     });
 
+    await Promise.all([
+      recordAttempt(ipKey, ORDER_WINDOW_MS),
+      recordAttempt(waKey, ORDER_WINDOW_MS),
+    ]);
+
     revalidatePath("/toko/order");
 
     return {
-      message: "Berhasil membuat pesanan",
+      message: "Pesanan terkirim, lanjutkan lewat WhatsApp.",
       success: true,
       data: {
         orderId: newOrder.id,
+        code: orderCode(newOrder.id),
         totalPrice,
         items: orderItems,
-        tokoName: products[0].toko.namaToko,
-        tokoWhatsapp: products[0].toko.noWhatsapp,
+        tokoName: toko.namaToko,
+        tokoWhatsapp: toko.noWhatsapp,
       },
     };
   } catch (error) {
@@ -1879,6 +1936,31 @@ export const createOrder = async (data: {
     console.error("CREATE_ORDER_ERROR:", error);
     return { success: false, message: "Gagal membuat pesanan" };
   }
+};
+
+// Data terbaru produk di keranjang (harga, stok, ketersediaan). Hanya membaca
+// data yang memang tampil ke publik, jadi aman dipanggil tanpa login.
+export const getCartSnapshot = async (ids: string[]) => {
+  const cleanIds = [...new Set(ids)]
+    .filter((id) => typeof id === "string" && id.length > 0)
+    .slice(0, 100);
+
+  if (cleanIds.length === 0) return [];
+
+  const products = await prisma.product.findMany({
+    where: {
+      id: { in: cleanIds },
+      status: "Approved",
+      toko: publicTokoWhere(),
+    },
+    select: { id: true, price: true, discount: true, stock: true },
+  });
+
+  return products.map((p) => ({
+    id: p.id,
+    price: hargaAkhir(p.price, p.discount),
+    stock: p.stock,
+  }));
 };
 
 // fungsi konfirmasi orderan (stok dikurangi secara atomik)
@@ -1907,6 +1989,20 @@ export const confirmOrder = async (orderId: string) => {
       return {
         success: false,
         message: "Pesanan tidak ditemukan atau sudah diproses",
+      };
+    }
+
+    // pesanan yang terlalu lama dibiarkan dibatalkan otomatis, bukan dikonfirmasi
+    if (isOrderExpired(order.createdAt)) {
+      await prisma.order.updateMany({
+        where: { id: orderId, status: "PENDING" },
+        data: { status: "CANCELLED" },
+      });
+      revalidatePath("/toko/order");
+      return {
+        success: false,
+        message:
+          "Pesanan ini sudah lebih dari 2 hari dan dibatalkan otomatis. Minta pembeli memesan lagi.",
       };
     }
 

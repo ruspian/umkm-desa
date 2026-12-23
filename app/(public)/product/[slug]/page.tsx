@@ -53,10 +53,7 @@ const DetailProduct = async ({
   delete (publicToko as { activeUntil?: Date | null }).activeUntil;
 
   return (
-    <DetailProductClient
-      product={{ ...product, toko: publicToko }}
-      user={user}
-    />
+    <DetailProductClient product={{ ...product, toko: publicToko }} />
   );
 };
 

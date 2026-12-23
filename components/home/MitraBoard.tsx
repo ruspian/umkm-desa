@@ -36,8 +36,8 @@ const Avatar = ({ m, size }: { m: Mitra; size: number }) =>
 
 const Stat = ({ m }: { m: Mitra }) => (
   <p className="text-sm text-muted-foreground">
-    <span className="font-bold text-foreground">{m.selesai}</span> pesanan
-    selesai · <span className="font-bold text-foreground">{m.produk}</span>{" "}
+    <span className="font-bold text-foreground">{m.selesai}</span> pembeli
+    puas · <span className="font-bold text-foreground">{m.produk}</span>{" "}
     produk
   </p>
 );
@@ -58,8 +58,9 @@ export const MitraBoard = ({
       <div className="mb-10 max-w-2xl">
         <h1 className="text-4xl font-extrabold sm:text-5xl">Mitra UMKM</h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          Penjual yang sudah bergabung. Peringkat dihitung dari pesanan yang
-          sudah dikonfirmasi selesai oleh penjualnya.
+          Penjual yang sudah bergabung. Peringkat dihitung dari jumlah pembeli
+          berbeda yang pesanannya sudah dikonfirmasi selesai. Pesanan ulang dari
+          pembeli yang sama dan pesanan dari toko sendiri tidak dihitung.
         </p>
         {!anySales && ranked.length > 0 && (
           <p className="mt-3 rounded-xl border-[1.5px] border-ink bg-brand-100 px-4 py-3 text-sm">

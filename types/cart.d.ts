@@ -10,10 +10,28 @@ export interface CartItem {
   tokoId: string;
 }
 
+// data pembeli yang diingat di browser, supaya tidak mengetik ulang
+export interface CartBuyer {
+  name: string;
+  whatsapp: string;
+}
+
+// data terbaru dari server untuk satu produk di keranjang
+export interface CartSnapshotItem {
+  id: string;
+  price: number;
+  stock: number;
+}
+
 export interface CartStore {
   items: CartItem[];
-  addItem: (item: CartItem) => void;
+  buyer: CartBuyer;
+  // "max" kalau jumlah di keranjang sudah mencapai stok
+  addItem: (item: CartItem) => "added" | "max";
   removeItem: (id: string) => void;
   clearCart: () => void;
   updateQuantity: (id: string, type: "plus" | "minus") => void;
+  setBuyer: (buyer: Partial<CartBuyer>) => void;
+  // samakan harga dan stok dengan server; mengembalikan nama produk yang dibuang
+  syncItems: (snapshot: CartSnapshotItem[]) => string[];
 }

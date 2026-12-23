@@ -202,6 +202,7 @@ export default function ProductSayaClient({
                   <Edit3 size={20} />
                 </Link>
                 <ModalDelete
+                title="Hapus produk?"
                   onConfirm={() => handleDelete(product.id)}
                   name={product.nama as string}
                 />

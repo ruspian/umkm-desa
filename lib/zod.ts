@@ -242,6 +242,19 @@ export const securitySchema = z
 // Harga, nama, dan total dihitung ulang di server.
 export const createOrderSchema = z.object({
   tokoId: z.string().min(1, "Toko tidak valid"),
+  // Pembeli tidak wajib punya akun, jadi nama dan WhatsApp diisi di keranjang
+  buyer: z.object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Nama minimal 2 karakter")
+      .max(60, "Nama maksimal 60 karakter"),
+    // pembeli sering mengetik dengan spasi atau tanda hubung: "0812 3456 7890"
+    whatsapp: z
+      .string()
+      .transform((value) => value.replace(/[\s().-]/g, ""))
+      .pipe(waField),
+  }),
   items: z
     .array(
       z.object({

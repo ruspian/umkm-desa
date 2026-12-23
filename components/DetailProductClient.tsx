@@ -3,25 +3,25 @@
 import { ShieldCheck, ChevronLeft, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/store/cart";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { hargaAkhir } from "@/lib/discount";
 import { toast } from "sonner";
 import { HomeProductType } from "@/types/product";
-import { NavbarUser } from "@/types/navbar";
 
 type DetailProductProps = {
   product: HomeProductType;
-  user: NavbarUser | null;
 };
 
-const DetailProductClient = ({ product, user }: DetailProductProps) => {
+const DetailProductClient = ({ product }: DetailProductProps) => {
+  const router = useRouter();
   const addItem = useCart((state) => state.addItem);
 
   const isOutOfStock = product.stock <= 0;
 
   const handleAddToCart = () => {
-    addItem({
+    const result = addItem({
       id: product!.id,
       name: product!.name,
       price: priceWithDiscount,
@@ -32,7 +32,15 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
       stock: product!.stock,
       tokoId: product!.toko?.id as string,
     });
-    toast.success("Berhasil masuk keranjang!");
+
+    if (result === "max") {
+      toast.error(`Stok hanya ${product.stock}, semuanya sudah ada di keranjangmu.`);
+      return;
+    }
+
+    toast.success("Masuk keranjang", {
+      action: { label: "Lihat keranjang", onClick: () => router.push("/keranjang") },
+    });
   };
 
   const price = product?.price ?? 0;
@@ -103,13 +111,19 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
             className="flex items-center justify-between p-6 border-2 border-gray-100 rounded-3xl hover:border-brand-500 transition-all group"
           >
             <div className="flex items-center gap-4">
-              <Image
-                src={product?.toko?.logo as string}
-                alt={product?.toko?.namaToko as string}
-                width={56}
-                height={56}
-                className="w-14 h-14 rounded-2xl shadow-lg"
-              />
+              {product?.toko?.logo ? (
+                <Image
+                  src={product.toko.logo}
+                  alt={product.toko.namaToko as string}
+                  width={56}
+                  height={56}
+                  className="size-14 rounded-2xl border-[1.5px] border-ink object-cover"
+                />
+              ) : (
+                <div className="flex size-14 items-center justify-center rounded-2xl border-[1.5px] border-ink bg-brand-100 font-display text-xl font-extrabold text-brand-700">
+                  {(product?.toko?.namaToko as string)?.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div>
                 <p className="text-xs font-bold text-gray-400">
                   Penjual
@@ -127,19 +141,20 @@ const DetailProductClient = ({ product, user }: DetailProductProps) => {
 
           <div className="flex flex-col sm:flex-row gap-4">
             <button
+              type="button"
               disabled={isOutOfStock}
               onClick={handleAddToCart}
-              className={`flex-1 py-5 bg-gray-900 rounded-3xl font-bold text-lg transition-all flex items-center justify-center gap-3 ${ isOutOfStock || !user ?"bg-gray-100 text-gray-400 cursor-not-allowed"
-                  : "bg-gray-900 text-white hover:bg-brand-600 shadow-xl"
+              className={`flex flex-1 items-center justify-center gap-3 rounded-3xl py-5 text-lg font-bold transition-all ${
+                isOutOfStock
+                  ? "cursor-not-allowed bg-gray-100 text-gray-400"
+                  : "pop-btn bg-brand-500 text-ink-fixed"
               }`}
             >
               {isOutOfStock ? (
-                "Maaf, Stok Habis"
-              ) : !user ? (
-                "Anda Belum Login"
+                "Maaf, stok habis"
               ) : (
                 <>
-                  <ShoppingBag size={24} /> Masukkan Keranjang
+                  <ShoppingBag size={24} /> Masukkan keranjang
                 </>
               )}
             </button>

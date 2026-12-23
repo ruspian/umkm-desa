@@ -39,4 +39,10 @@ describe("buildOrderMessage", () => {
       "Assalamualaikum, saya mau pesan:\n- Keripik Pisang x2\n- Kopi Robusta x1",
     );
   });
+
+  it("menaruh kode pesanan di akhir kalau ada", () => {
+    expect(buildOrderMessage([{ name: "Kopi", quantity: 1 }], "#K3X9A")).toBe(
+      "Assalamualaikum, saya mau pesan:\n- Kopi x1\n\nKode pesanan: #K3X9A",
+    );
+  });
 });

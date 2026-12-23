@@ -184,6 +184,7 @@ const ProductAdminClient = ({
                     </td>
                     <td className="px-8 py-6 text-right">
                       <ModalDelete
+                          title="Hapus produk?"
                         onConfirm={() => handleDelete(product.id)}
                         name={product.name}
                       />
