@@ -2,21 +2,17 @@ import DetailProductClient from "@/components/DetailProductClient";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
+import { cache } from "react";
+import type { Metadata } from "next";
 import { isTokoActive } from "@/lib/toko-status";
+import { hargaAkhir } from "@/lib/discount";
+import { formatCurrency } from "@/lib/formatRupiah";
+import { getSiteSettings } from "@/lib/site-settings";
 
-const DetailProduct = async ({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) => {
-  const session = await auth();
-
-  const { slug } = await params;
-
-  const user = session?.user ?? null;
-
-  const product = await prisma.product.findUnique({
-    where: { slug: slug },
+// Dipakai bersama oleh metadata dan halaman, jadi query hanya jalan sekali per request
+const getProduct = cache((slug: string) =>
+  prisma.product.findUnique({
+    where: { slug },
     include: {
       toko: {
         select: {
@@ -32,7 +28,62 @@ const DetailProduct = async ({
         },
       },
     },
-  });
+  }),
+);
+
+// Judul, deskripsi dan gambar pratinjau saat link produk dibagikan (WhatsApp, dll)
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> => {
+  const { slug } = await params;
+  const product = await getProduct(slug);
+
+  if (
+    !product ||
+    product.status !== "Approved" ||
+    !isTokoActive(product.toko)
+  ) {
+    return { title: "Produk tidak ditemukan", robots: { index: false } };
+  }
+
+  const { siteName } = await getSiteSettings();
+  const price = formatCurrency(hargaAkhir(product.price ?? 0, product.discount ?? 0));
+  const title = `${product.name} | ${siteName}`;
+  const summary = product.description?.replace(/\s+/g, " ").trim().slice(0, 140);
+  const description = `${price} dari ${product.toko.namaToko}.${summary ? ` ${summary}` : ""}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: {
+      title,
+      description,
+      images: product.images ? [product.images] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: product.images ? [product.images] : [],
+    },
+  };
+};
+
+const DetailProduct = async ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) => {
+  const session = await auth();
+
+  const { slug } = await params;
+
+  const user = session?.user ?? null;
+
+  const product = await getProduct(slug);
 
   if (!product) {
     return notFound();

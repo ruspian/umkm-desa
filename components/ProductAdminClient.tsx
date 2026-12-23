@@ -140,7 +140,6 @@ const ProductAdminClient = ({
                             width={48}
                             height={48}
                             className="w-12 h-12 rounded-2xl object-cover"
-                            unoptimized
                           />
                         ) : (
                           <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-brand-100 to-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg">

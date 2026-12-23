@@ -210,8 +210,8 @@ export default function TambahPoductClient({
                   src={formData.images}
                   alt="Preview Produk"
                   fill
+                  sizes="(min-width:768px) 600px, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  unoptimized
                 />
 
                 {/* Overlay untuk Hapus */}

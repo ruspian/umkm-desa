@@ -242,8 +242,8 @@ export default function PenjualProfileClient({
                   src={formData.logo}
                   alt="Preview Produk"
                   fill
+                  sizes="160px"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  unoptimized
                 />
 
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
