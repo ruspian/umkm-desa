@@ -46,12 +46,17 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      # Android SDK sudah terpasang di runner; cukup terima lisensinya supaya
+      # Gradle boleh mengunduh platform dan build-tools yang dibutuhkan.
+      - name: Terima lisensi Android SDK
+        run: |
+          sdkmanager="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n 1)"
+          yes | "$sdkmanager" --licenses > /dev/null || true
 
       - name: Tentukan nomor versi
         run: |
