@@ -8,6 +8,7 @@ import { useCart } from "@/store/cart";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { hargaAkhir } from "@/lib/discount";
 import { toast } from "sonner";
+import { useSite } from "@/providers/siteProvider";
 import { HomeProductType } from "@/types/product";
 
 type DetailProductProps = {
@@ -16,6 +17,7 @@ type DetailProductProps = {
 
 const DetailProductClient = ({ product }: DetailProductProps) => {
   const router = useRouter();
+  const { siteName } = useSite();
   const addItem = useCart((state) => state.addItem);
 
   const isOutOfStock = product.stock <= 0;
@@ -49,104 +51,114 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
 
   const priceWithDiscount = hargaAkhir(price, discount);
   return (
-    <main className="max-w-7xl mx-auto px-4 py-10">
+    <main className="mx-auto max-w-7xl px-4 py-8 md:py-10">
       <Link
-        href="/"
-        className="inline-flex items-center gap-2 text-gray-500 font-bold mb-8 hover:text-brand-600 transition-colors"
+        href="/produk"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ChevronLeft size={20} /> Kembali Belanja
+        <ChevronLeft size={18} /> Semua produk
       </Link>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        <div className="space-y-4">
-          <div className="aspect-square rounded-3xl overflow-hidden bg-gray-100 border border-gray-100 shadow-2xl">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <div
+            data-reveal="pop"
+            className="pop-card relative aspect-square overflow-hidden rounded-3xl bg-crust"
+          >
             <Image
               src={product?.images as string}
               alt={product?.name as string}
-              width={500}
-              height={500}
-              className="w-full h-full object-cover"
+              width={720}
+              height={720}
+              priority
+              className="h-full w-full object-cover"
             />
+            {isDiscount && (
+              <span className="absolute left-4 top-4 rounded-full border-[1.5px] border-ink bg-cabai-500 px-3 py-1 text-sm font-extrabold text-white">
+                Hemat {discount}%
+              </span>
+            )}
           </div>
         </div>
 
-        <div className="space-y-8">
-          <div className="space-y-2">
-            <h1 data-reveal className="font-display text-5xl font-bold text-gray-900">
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <h1
+              data-reveal
+              className="font-display text-4xl font-extrabold text-balance md:text-5xl"
+            >
               {product?.name}
             </h1>
-            <div className="flex items-center gap-4">
-              <p className="text-3xl font-bold text-brand-600">
+
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <p className="font-display text-4xl font-extrabold text-brand-700">
                 {formatCurrency(priceWithDiscount)}
               </p>
-
               {isDiscount && (
-                <p className="text-sm font-medium text-gray-500 line-through">
+                <p className="text-base font-medium text-muted-foreground line-through">
                   {formatCurrency(price)}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <p className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
               <span
-                className={`h-2 w-2 rounded-full ${isOutOfStock ?"bg-red-500" : "bg-emerald-500"}`}
+                className={`size-2.5 rounded-full ${isOutOfStock ? "bg-cabai-500" : "bg-emerald-500"}`}
               />
-              <p className="text-xs font-bold text-gray-500">
-                {isOutOfStock ? "Stok Habis" : `Tersisa ${product.stock} unit`}
-              </p>
-            </div>
+              {isOutOfStock ? "Stok habis" : `Tersisa ${product.stock} unit`}
+            </p>
           </div>
 
-          <div className="p-6 bg-gray-50 rounded-3xl border border-gray-100">
-            <h3 className="font-bold text-gray-900 mb-2 text-xs">
-              Deskripsi Produk
-            </h3>
-            <p className="text-gray-500 leading-relaxed font-medium">
+          <div className="rounded-3xl border-[1.5px] border-ink/15 bg-card p-6">
+            <h2 className="mb-2 font-display text-base font-extrabold">
+              Tentang produk ini
+            </h2>
+            <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
               {product?.description}
             </p>
           </div>
 
           <Link
             href={`/seller/${product?.toko?.slug}`}
-            className="flex items-center justify-between p-6 border-2 border-gray-100 rounded-3xl hover:border-brand-500 transition-all group"
+            className="pop-card group flex items-center justify-between gap-4 rounded-3xl bg-card p-5 transition-transform hover:-translate-y-0.5"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 items-center gap-4">
               {product?.toko?.logo ? (
                 <Image
                   src={product.toko.logo}
                   alt={product.toko.namaToko as string}
                   width={56}
                   height={56}
-                  className="size-14 rounded-2xl border-[1.5px] border-ink object-cover"
+                  className="size-14 shrink-0 rounded-2xl border-[1.5px] border-ink object-cover"
                 />
               ) : (
-                <div className="flex size-14 items-center justify-center rounded-2xl border-[1.5px] border-ink bg-brand-100 font-display text-xl font-extrabold text-brand-700">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-ink bg-brand-100 font-display text-xl font-extrabold text-brand-700">
                   {(product?.toko?.namaToko as string)?.charAt(0).toUpperCase()}
                 </div>
               )}
-              <div>
-                <p className="text-xs font-bold text-gray-400">
-                  Penjual
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-muted-foreground">
+                  Dijual oleh
                 </p>
-                <h4 className="font-bold text-gray-900 group-hover:text-brand-600 transition-colors">
+                <h3 className="truncate font-display text-lg font-extrabold">
                   {product?.toko?.namaToko}
-                </h4>
-                <p className="text-xs text-gray-500 font-medium">
+                </h3>
+                <p className="truncate text-sm text-muted-foreground">
                   {product?.toko?.alamat}
                 </p>
               </div>
             </div>
-            <ChevronRight className="text-gray-300 group-hover:text-brand-600 group-hover:translate-x-1 transition-all" />
+            <ChevronRight className="shrink-0 transition-transform group-hover:translate-x-1" />
           </Link>
 
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="sticky bottom-4 z-10 lg:static">
             <button
               type="button"
               disabled={isOutOfStock}
               onClick={handleAddToCart}
-              className={`flex flex-1 items-center justify-center gap-3 rounded-3xl py-5 text-lg font-bold transition-all ${
+              className={`flex w-full items-center justify-center gap-3 rounded-full py-4 text-lg font-bold ${
                 isOutOfStock
-                  ? "cursor-not-allowed bg-gray-100 text-gray-400"
+                  ? "cursor-not-allowed border-[1.5px] border-ink/20 bg-crust text-muted-foreground"
                   : "pop-btn bg-brand-500 text-ink-fixed"
               }`}
             >
@@ -154,18 +166,16 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
                 "Maaf, stok habis"
               ) : (
                 <>
-                  <ShoppingBag size={24} /> Masukkan keranjang
+                  <ShoppingBag size={22} /> Masukkan keranjang
                 </>
               )}
             </button>
           </div>
 
-          <div className="flex items-center gap-4 py-4 border-t border-gray-100">
-            <ShieldCheck className="text-emerald-500" size={24} />
-            <p className="text-sm font-bold text-gray-500">
-              Produk ini telah melewati verifikasi kurasi tim ASLISINI.
-            </p>
-          </div>
+          <p className="flex items-center gap-3 border-t border-ink/15 pt-5 text-sm font-semibold text-muted-foreground">
+            <ShieldCheck className="shrink-0 text-emerald-600" size={22} />
+            Produk ini sudah lolos kurasi tim {siteName}.
+          </p>
         </div>
       </div>
     </main>
@@ -176,11 +186,12 @@ function ChevronRight({ className }: { className?: string }) {
   return (
     <svg
       className={className}
-      width="24"
-      height="24"
+      width="22"
+      height="22"
       fill="none"
       stroke="currentColor"
       strokeWidth="3"
+      aria-hidden="true"
       viewBox="0 0 24 24"
     >
       <path d="M9 5l7 7-7 7" />

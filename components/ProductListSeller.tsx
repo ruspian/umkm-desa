@@ -37,57 +37,57 @@ const ProductListSeller = ({
     router.replace(`${pathname}?${params.toString()}`);
   };
   return (
-    <section className="max-w-7xl mx-auto px-4 py-16">
-      <div className="flex items-center gap-4 mb-10">
-        <h2 className="font-display text-3xl font-bold tracking-tight">
-          Semua Produk Toko
-        </h2>
-        <div className="h-0.5 flex-1 bg-gray-100" />
-      </div>
+    <section className="mx-auto max-w-7xl px-4 py-12 md:py-16">
+      <h2 className="mb-8 font-display text-3xl font-extrabold tracking-tight">
+        Semua produk toko
+      </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {products.map((product) => (
-          <div
-            key={product?.id}
-            data-reveal className="group bg-white rounded-3xl p-4 transition-all hover:shadow-2xl pop-card"
-          >
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4">
-              <Image
-                src={product?.images}
-                alt="Produk"
-                width={400}
-                height={400}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform"
-              />
-
-              {product?.hasDiscount && (
-                <div className="absolute top-2 right-2">
-                  <span className="bg-brand-500 text-ink-fixed px-3 py-1 rounded-full text-xs font-bold pop-btn">
-                    -{product.discount}%
-                  </span>
-                </div>
-              )}
-            </div>
-            <h3 className="font-bold text-lg line-clamp-1">{product?.name}</h3>
-            <p className="text-brand-600 font-bold mt-2 flex justify-between">
-              <span className="text-sm font-bold text-gray-900">
-                {formatCurrency(product?.finalPrice)}
-              </span>
-              {product?.hasDiscount && (
-                <p className="text-xs text-gray-400 line-through">
-                  {formatCurrency(product.price)}
-                </p>
-              )}
-            </p>
+      {products.length === 0 ? (
+        <p className="pop-card rounded-3xl bg-card p-8 text-center text-muted-foreground">
+          Toko ini belum punya produk yang tayang.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+          {products.map((product) => (
             <Link
-              href={`/product/${product?.slug}`}
-              className="mt-4 block w-full py-3 text-center bg-gray-50 rounded-xl font-bold text-sm hover:bg-brand-600 hover:text-white transition-all"
+              key={product.id}
+              data-reveal
+              href={`/product/${product.slug}`}
+              className="pop-card group flex flex-col overflow-hidden rounded-2xl bg-card transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--pop)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
-              Lihat Detail
+              <div className="relative aspect-[4/5] overflow-hidden border-b-[1.5px] border-ink bg-crust">
+                <Image
+                  src={product.images}
+                  alt={product.name}
+                  fill
+                  sizes="(min-width:1024px) 22vw, 50vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                {product.hasDiscount && (
+                  <span className="absolute left-2.5 top-2.5 rounded-full border-[1.5px] border-ink bg-cabai-500 px-2.5 py-0.5 text-xs font-bold text-white">
+                    Hemat {product.discount}%
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col gap-1 p-3">
+                <h3 className="line-clamp-2 text-sm font-semibold leading-snug">
+                  {product.name}
+                </h3>
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-display text-base font-extrabold text-brand-700">
+                    {formatCurrency(product.finalPrice)}
+                  </span>
+                  {product.hasDiscount && (
+                    <span className="text-xs text-muted-foreground line-through">
+                      {formatCurrency(product.price)}
+                    </span>
+                  )}
+                </div>
+              </div>
             </Link>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div className="mt-4">
         <Pagination

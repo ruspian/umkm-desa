@@ -81,7 +81,7 @@ export const ResetPasswordButton = ({
           title="Reset password"
           aria-label={`Reset password ${name}`}
           onClick={() => setConfirmOpen(true)}
-          className="rounded-2xl bg-gray-50 p-3 text-gray-500 transition-colors hover:text-brand-600"
+          className="rounded-2xl bg-crust p-3 text-muted-foreground transition-colors hover:text-brand-600"
         >
           <KeyRound size={18} />
         </button>
@@ -101,7 +101,7 @@ export const ResetPasswordButton = ({
         description={
           <>
             Buat link untuk{" "}
-            <span className="font-bold text-gray-900">{name}</span> membuat
+            <span className="font-bold text-foreground">{name}</span> membuat
             password baru. Link reset lama miliknya tidak berlaku lagi.
           </>
         }
@@ -118,10 +118,10 @@ export const ResetPasswordButton = ({
         labelledBy={resultTitleId}
       >
         <div className="space-y-2 text-center">
-          <h2 id={resultTitleId} className="text-2xl font-bold text-gray-900">
+          <h2 id={resultTitleId} className="text-2xl font-bold text-foreground">
             Link reset siap
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Kirim ke {result?.name}. Berlaku 1 jam, hanya bisa dipakai sekali,
             dan tidak akan ditampilkan lagi setelah ditutup.
           </p>
@@ -132,7 +132,7 @@ export const ResetPasswordButton = ({
           value={result?.url ?? ""}
           aria-label="Link reset password"
           onFocus={(e) => e.currentTarget.select()}
-          className="w-full rounded-2xl bg-gray-50 px-4 py-3 text-xs font-medium text-gray-700 outline-none"
+          className="w-full rounded-2xl bg-crust px-4 py-3 text-xs font-medium text-gray-700 outline-none"
         />
 
         <div className="flex flex-col gap-3">
@@ -148,14 +148,14 @@ export const ResetPasswordButton = ({
           <button
             type="button"
             onClick={copyLink}
-            className="rounded-2xl bg-gray-100 py-4 font-bold text-gray-900 transition-all hover:bg-gray-200"
+            className="rounded-2xl bg-gray-100 py-4 font-bold text-foreground transition-all hover:bg-gray-200"
           >
             Salin link
           </button>
           <button
             type="button"
             onClick={() => setResult(null)}
-            className="py-2 text-sm font-bold text-gray-500 hover:text-gray-900"
+            className="py-2 text-sm font-bold text-muted-foreground hover:text-foreground"
           >
             Tutup
           </button>

@@ -41,7 +41,7 @@ export default async function TermsPage() {
         <h1 data-reveal className="font-display text-5xl font-bold">
           Syarat & Ketentuan
         </h1>
-        <p className="text-gray-500 font-medium max-w-xl mx-auto leading-relaxed">
+        <p className="text-muted-foreground font-medium max-w-xl mx-auto leading-relaxed">
           Terakhir diperbarui: 4 Februari 2026. Mohon baca dengan seksama aturan
           main di platform {siteName}.
         </p>
@@ -51,16 +51,16 @@ export default async function TermsPage() {
         {sections.map((section, index) => (
           <section
             key={index}
-            className="group flex flex-col md:flex-row gap-8 p-8 rounded-3xl border border-gray-100 hover:border-brand-200 transition-all hover:bg-brand-50/30"
+            className="group flex flex-col md:flex-row gap-8 p-8 rounded-3xl border-[1.5px] border-ink/15 hover:border-brand-200 transition-all hover:bg-brand-50/30"
           >
-            <div className="shrink-0 w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-xl shadow-gray-200/50 group-hover:scale-110 transition-transform">
+            <div className="shrink-0 w-16 h-16 bg-white rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
               {section.icon}
             </div>
             <div className="space-y-3">
-              <h2 className="font-display text-xl font-bold tracking-tight text-gray-900">
+              <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
                 {section.title}
               </h2>
-              <p className="text-gray-500 leading-relaxed font-medium">
+              <p className="text-muted-foreground leading-relaxed font-medium">
                 {section.content}
               </p>
             </div>
@@ -68,20 +68,20 @@ export default async function TermsPage() {
         ))}
       </div>
 
-      <div className="mt-20 p-10 bg-gray-900 rounded-3xl text-center space-y-6 relative overflow-hidden">
+      <div className="mt-20 p-10 bg-ink rounded-3xl text-center space-y-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-32 h-32 bg-brand-600/20 blur-3xl" />
         <HelpCircle className="mx-auto text-brand-500" size={48} />
         <h3 className="text-2xl font-bold text-white">
           Punya Pertanyaan?
         </h3>
-        <p className="text-gray-400 max-w-md mx-auto">
+        <p className="text-cream/70 max-w-md mx-auto">
           Jika ada poin yang kurang jelas, tim dukungan kami siap membantu Anda
           memahami lebih lanjut.
         </p>
         {adminWa && (
           <Link
             href={`https://wa.me/${adminWa}`}
-            className="px-8 py-4 bg-brand-500 hover:bg-brand-600 text-ink-fixed rounded-2xl font-bold transition-all active:scale-95 pop-btn"
+            className="px-8 py-4 bg-brand-500 hover:bg-brand-600 text-ink-fixed rounded-2xl font-bold transition-all pop-btn"
           >
             Hubungi Admin {siteName}
           </Link>

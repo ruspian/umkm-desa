@@ -50,7 +50,7 @@ export default function ModalDelete({
           description ?? (
             <>
               Kamu yakin ingin menghapus{" "}
-              <span className="font-bold text-gray-900">&quot;{name}&quot;</span>
+              <span className="font-bold text-foreground">&quot;{name}&quot;</span>
               ? Data yang dihapus tidak bisa dikembalikan.
             </>
           )

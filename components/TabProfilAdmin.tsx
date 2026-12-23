@@ -96,7 +96,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
         <h3 className="text-2xl font-bold mb-10">Profil Pribadi</h3>
         <div className="flex flex-col md:flex-row gap-10 items-start">
           {formData.image ? (
-            <div className="relative w-40 h-40 rounded-3xl overflow-hidden group border-4 border-gray-50 shadow-xl">
+            <div className="relative w-40 h-40 rounded-3xl overflow-hidden group border-[1.5px] border-ink shadow-pop-sm">
               <Image
                 src={formData.image}
                 alt="Preview Produk"
@@ -118,10 +118,10 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
             </div>
           ) : (
             <div className="relative group">
-              <div className="w-40 h-40 rounded-3xl bg-brand-100 flex items-center justify-center border-4 border-white shadow-2xl overflow-hidden transition-transform duration-500 group-hover:scale-105">
+              <div className="w-40 h-40 rounded-3xl bg-brand-100 flex items-center justify-center border-[1.5px] border-ink shadow-pop-sm overflow-hidden transition-transform duration-500 group-hover:scale-105">
                 <User size={48} className="text-brand-600" />
               </div>
-              <button className="absolute -bottom-2 -right-2 p-4 bg-gray-900 text-white rounded-2xl hover:bg-brand-600 transition-all shadow-xl active:scale-90">
+              <button className="absolute -bottom-2 -right-2 p-4 pop-btn bg-brand-500 text-ink-fixed rounded-full">
                 <Camera size={20} />
               </button>
 
@@ -135,7 +135,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
           )}
           <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400">
+              <label className="text-xs font-bold text-muted-foreground">
                 Nama Lengkap
               </label>
               <input
@@ -143,11 +143,11 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
                 value={formData.name}
                 name="name"
                 onChange={(e) => handleChangeInput("name", e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400">
+              <label className="text-xs font-bold text-muted-foreground">
                 Email Admin
               </label>
               <input
@@ -155,7 +155,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
                 value={formData.email}
                 name="email"
                 onChange={(e) => handleChangeInput("email", e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold outline-none"
+                className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none"
               />
             </div>
           </div>
@@ -164,7 +164,7 @@ const TabProfilAdmin = ({ profilAdmin }: ConfigurationTypeProps) => {
 
       <button
         onClick={onSubmit}
-        className="flex items-center justify-center gap-2 px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-brand-600 transition-all shadow-xl active:scale-95"
+        className="flex items-center justify-center gap-2 px-8 py-4 font-bold text-sm pop-btn bg-brand-500 text-ink-fixed rounded-full"
       >
         <Save size={18} /> Simpan Perubahan
       </button>

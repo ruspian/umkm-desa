@@ -89,16 +89,16 @@ const TokoStatusCard = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div data-reveal className="lg:col-span-2 p-6 rounded-3xl bg-white space-y-3 pop-card">
-          <p className="flex items-center gap-2 text-xs font-bold text-gray-400">
+          <p className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
             <Link2 size={14} /> Link tokomu
           </p>
-          <p className="font-bold text-lg text-gray-900 break-all">
+          <p className="font-bold text-lg text-foreground break-all">
             /{slug}
           </p>
           {isVerified && !expired ? (
             <ShareToko slug={slug} name={name} />
           ) : (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Link bisa dibagikan setelah toko diverifikasi dan masih aktif.
             </p>
           )}
@@ -106,10 +106,10 @@ const TokoStatusCard = ({
 
         <div data-reveal className="p-6 rounded-3xl bg-white space-y-4 pop-card">
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold text-gray-400">
+            <p className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
               <CalendarClock size={14} /> Masa aktif
             </p>
-            <p className="font-bold text-gray-900 mt-1">
+            <p className="font-bold text-foreground mt-1">
               {activeUntil
                 ? expired
                   ? "Sudah habis"
@@ -119,11 +119,11 @@ const TokoStatusCard = ({
           </div>
 
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold text-gray-400">
+            <p className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
               <PackageCheck size={14} /> Kuota produk
             </p>
             <p
-              className={`font-bold mt-1 ${limitReached ?"text-red-600" : "text-gray-900 "}`}
+              className={`font-bold mt-1 ${limitReached ?"text-red-600" : "text-foreground "}`}
             >
               {productLimit === null
                 ? `${productCount} produk (tanpa batas)`

@@ -45,10 +45,10 @@ export const ConfirmDialog = ({
       </div>
 
       <div className="space-y-2 text-center">
-        <h2 id={titleId} className="text-2xl font-bold text-gray-900">
+        <h2 id={titleId} className="text-2xl font-bold text-foreground">
           {title}
         </h2>
-        <div className="text-sm text-gray-500">{description}</div>
+        <div className="text-sm text-muted-foreground">{description}</div>
       </div>
 
       <div className="flex gap-4">
@@ -56,7 +56,7 @@ export const ConfirmDialog = ({
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="flex-1 rounded-2xl bg-gray-100 py-4 font-bold text-gray-900 transition-all hover:bg-gray-200 disabled:opacity-50"
+          className="flex-1 rounded-2xl bg-gray-100 py-4 font-bold text-foreground transition-all hover:bg-gray-200 disabled:opacity-50"
         >
           Batal
         </button>

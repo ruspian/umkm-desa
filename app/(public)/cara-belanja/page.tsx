@@ -46,7 +46,7 @@ export default async function CaraBelanjaPage() {
           Gampang Banget <br />
           Cara Belanjanya!
         </h1>
-        <p className="text-gray-500 font-medium max-w-lg mx-auto">
+        <p className="text-muted-foreground font-medium max-w-lg mx-auto">
           Ikuti 4 langkah mudah berikut untuk mendapatkan produk UMKM terbaik
           langsung dari pembuatnya ke rumah Anda.
         </p>
@@ -56,7 +56,7 @@ export default async function CaraBelanjaPage() {
         {steps.map((step, index) => (
           <div
             key={index}
-            data-reveal className="relative p-10 bg-white rounded-3xl hover:shadow-2xl transition-all group overflow-hidden pop-card"
+            data-reveal className="relative p-10 bg-white rounded-3xl transition-all group overflow-hidden pop-card"
           >
             <span className="absolute -top-4 -right-4 text-[120px] font-bold text-gray-50 group-hover:text-brand-500/10 transition-colors z-0">
               {index + 1}
@@ -72,7 +72,7 @@ export default async function CaraBelanjaPage() {
                 <h3 className="text-2xl font-bold tracking-tight">
                   {step.title}
                 </h3>
-                <p className="text-gray-500 font-medium leading-relaxed">
+                <p className="text-muted-foreground font-medium leading-relaxed">
                   {step.desc}
                 </p>
               </div>
@@ -81,7 +81,7 @@ export default async function CaraBelanjaPage() {
         ))}
       </div>
 
-      <div className="mt-24 p-12 bg-gray-900 rounded-3xl text-center space-y-8 relative overflow-hidden">
+      <div className="mt-24 p-12 bg-ink rounded-3xl text-center space-y-8 relative overflow-hidden">
         <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
 
         <div className="relative z-10">
@@ -91,7 +91,7 @@ export default async function CaraBelanjaPage() {
           <div className="flex flex-col md:flex-row gap-4 justify-center mt-10">
             <Link
               href="/"
-              className="px-10 py-5 bg-white text-gray-900 rounded-2xl font-bold hover:bg-brand-100 transition-all flex items-center justify-center gap-2"
+              className="px-10 py-5 bg-white text-foreground rounded-2xl font-bold hover:bg-brand-100 transition-all flex items-center justify-center gap-2"
             >
               Lihat Semua Produk <ArrowRight size={20} />
             </Link>
@@ -111,7 +111,7 @@ export default async function CaraBelanjaPage() {
       </div>
 
       <div className="mt-16 text-center">
-        <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 rounded-full text-xs font-bold text-gray-500">
+        <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 rounded-full text-xs font-bold text-muted-foreground">
           <span className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
           Sistem kami mencatat stok secara otomatis saat Anda Checkout WA
         </div>
