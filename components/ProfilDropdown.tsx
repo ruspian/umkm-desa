@@ -8,7 +8,7 @@ import {
   DropdownTrigger,
 } from "@/components/ui/basic-dropdown";
 import { NavbarProps } from "@/types/navbar";
-import { LogOut, Settings, User, UserCircle } from "lucide-react";
+import { LogOut, PackageSearch, Settings, User, UserCircle } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
@@ -40,6 +40,13 @@ export default function ProfilDropdown({ user }: NavbarProps) {
               </DropdownItem>
             )
           )}
+          <DropdownItem
+            className="gap-2"
+            onClick={() => router.push("/pesanan")}
+          >
+            <PackageSearch className="h-4 w-4" />
+            Pesanan saya
+          </DropdownItem>
           <DropdownItem
             className="gap-2"
             onClick={() => router.push("/setting")}

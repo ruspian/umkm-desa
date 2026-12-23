@@ -20,3 +20,14 @@ export const isOrderExpired = (createdAt: Date | string, now = Date.now()) =>
 // Kode pendek yang dicetak di pesan WhatsApp dan di dashboard penjual,
 // supaya chat bisa dicocokkan dengan pesanan. Contoh: #K3X9A
 export const orderCode = (id: string) => `#${id.slice(-5).toUpperCase()}`;
+
+export type BuyerOrderStatus = "PENDING" | "COMPLETED" | "CANCELLED" | "EXPIRED";
+
+// Status yang dilihat pembeli. Pesanan menunggu yang sudah lewat batas waktu
+// dianggap batal otomatis, meski barisnya belum sempat diperbarui di database.
+export const buyerOrderStatus = (
+  status: "PENDING" | "COMPLETED" | "CANCELLED",
+  createdAt: Date | string,
+  now = Date.now(),
+): BuyerOrderStatus =>
+  status === "PENDING" && isOrderExpired(createdAt, now) ? "EXPIRED" : status;
