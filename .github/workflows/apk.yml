@@ -5,6 +5,11 @@ name: Build APK
 # sehingga mudah diunduh langsung dari HP. Kosongkan untuk hanya menyimpannya
 # sebagai artifact.
 on:
+  # Uji build otomatis kalau pembungkus APK diubah (tanpa menerbitkan rilis)
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/apk.yml"
   workflow_dispatch:
     inputs:
       app_url:
