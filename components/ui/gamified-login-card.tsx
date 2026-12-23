@@ -75,7 +75,7 @@ export default function GamifiedLoginCard() {
             id="password"
             type="password"
             autoComplete="current-password"
-            placeholder="Password kamu"
+            placeholder="Masukkan password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
