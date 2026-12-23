@@ -26,8 +26,13 @@ export const buildWaShareLink = (message: string): string =>
 
 export type OrderLine = { name: string; quantity: number };
 
-// Pesan pesanan yang langsung ke inti: salam, barang, jumlah.
-export const buildOrderMessage = (lines: OrderLine[]): string => {
+// Pesan pesanan yang langsung ke inti: salam, barang, jumlah. Kode pesanan
+// (kalau ada) ditaruh di akhir supaya penjual bisa mencocokkannya.
+export const buildOrderMessage = (
+  lines: OrderLine[],
+  code?: string,
+): string => {
   const rows = lines.map((l) => `- ${l.name} x${l.quantity}`).join("\n");
-  return `Assalamualaikum, saya mau pesan:\n${rows}`;
+  const tail = code ? `\n\nKode pesanan: ${code}` : "";
+  return `Assalamualaikum, saya mau pesan:\n${rows}${tail}`;
 };

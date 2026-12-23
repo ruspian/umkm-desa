@@ -203,6 +203,7 @@ const UsersAdminClient = ({
                         />
 
                         <ModalDelete
+                          title="Hapus pengguna?"
                           name={user.name as string}
                           onConfirm={() => handleDelete(user.id as string)}
                         />

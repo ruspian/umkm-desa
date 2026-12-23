@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { publicTokoWhere } from "@/lib/toko-status";
+import { countUniqueBuyers } from "@/lib/mitra-score";
 import { MitraBoard, type Mitra } from "@/components/home/MitraBoard";
 
 export const metadata: Metadata = {
   title: "Mitra UMKM",
-  description: "Penjual yang sudah bergabung, diurutkan dari pesanan selesai terbanyak.",
+  description: "Penjual yang sudah bergabung, diurutkan dari jumlah pembeli yang pesanannya selesai.",
 };
 
 export default async function MitraPage() {
@@ -14,12 +15,19 @@ export default async function MitraPage() {
   const [tokos, selesai, produk] = await Promise.all([
     prisma.toko.findMany({
       where: publicTokoWhere(),
-      select: { id: true, namaToko: true, slug: true, logo: true, alamat: true },
+      select: {
+        id: true,
+        namaToko: true,
+        slug: true,
+        logo: true,
+        alamat: true,
+        userId: true,
+        noWhatsapp: true,
+      },
     }),
-    prisma.order.groupBy({
-      by: ["tokoId"],
+    prisma.order.findMany({
       where: { status: "COMPLETED" },
-      _count: { _all: true },
+      select: { id: true, tokoId: true, buyerId: true, buyerWhatsapp: true },
     }),
     prisma.product.groupBy({
       by: ["tokoId"],
@@ -28,13 +36,20 @@ export default async function MitraPage() {
     }),
   ]);
 
-  const selesaiBy = new Map(selesai.map((r) => [r.tokoId, r._count._all]));
+  const selesaiBy = countUniqueBuyers(
+    selesai,
+    new Map(tokos.map((t) => [t.id, t])),
+  );
   const produkBy = new Map(produk.map((r) => [r.tokoId, r._count._all]));
 
-  // urut: pesanan selesai terbanyak, lalu produk tersedia, lalu nama
+  // urut: pembeli terbanyak, lalu produk tersedia, lalu nama
   const ranked: Mitra[] = tokos
     .map((t) => ({
-      ...t,
+      id: t.id,
+      namaToko: t.namaToko,
+      slug: t.slug,
+      logo: t.logo,
+      alamat: t.alamat,
       selesai: selesaiBy.get(t.id) ?? 0,
       produk: produkBy.get(t.id) ?? 0,
     }))

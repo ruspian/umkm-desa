@@ -77,14 +77,34 @@ describe("auth schemas", () => {
 });
 
 describe("createOrderSchema", () => {
-  it("hanya menerima id dan jumlah, jumlah minimal 1", () => {
+  const buyer = { name: "Budi", whatsapp: "0812-3456-7890" };
+
+  it("menerima id, jumlah, dan data pembeli tamu; nomor dinormalkan", () => {
+    const res = createOrderSchema.safeParse({
+      tokoId: "t1",
+      items: [{ id: "p1", quantity: 2 }],
+      buyer,
+    });
+    expect(res.success).toBe(true);
+    if (res.success) expect(res.data.buyer.whatsapp).toBe("6281234567890");
+  });
+
+  it("menolak jumlah di bawah 1 dan keranjang kosong", () => {
     expect(
-      createOrderSchema.safeParse({ tokoId: "t1", items: [{ id: "p1", quantity: 2 }] }).success,
-    ).toBe(true);
-    expect(
-      createOrderSchema.safeParse({ tokoId: "t1", items: [{ id: "p1", quantity: -3 }] }).success,
+      createOrderSchema.safeParse({ tokoId: "t1", items: [{ id: "p1", quantity: -3 }], buyer }).success,
     ).toBe(false);
-    expect(createOrderSchema.safeParse({ tokoId: "t1", items: [] }).success).toBe(false);
+    expect(createOrderSchema.safeParse({ tokoId: "t1", items: [], buyer }).success).toBe(false);
+  });
+
+  it("menolak pesanan tanpa nama atau dengan nomor WhatsApp tidak valid", () => {
+    const items = [{ id: "p1", quantity: 1 }];
+    expect(createOrderSchema.safeParse({ tokoId: "t1", items }).success).toBe(false);
+    expect(
+      createOrderSchema.safeParse({ tokoId: "t1", items, buyer: { name: "B", whatsapp: "0812-3456-7890" } }).success,
+    ).toBe(false);
+    expect(
+      createOrderSchema.safeParse({ tokoId: "t1", items, buyer: { name: "Budi", whatsapp: "123" } }).success,
+    ).toBe(false);
   });
 });
 

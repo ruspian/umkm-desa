@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import {
+  ORDER_EXPIRY_MS,
+  isOrderExpired,
+  orderCode,
+  orderExpiryCutoff,
+} from "@/lib/order";
+
+describe("orderCode", () => {
+  it("memakai 5 karakter terakhir id dengan huruf kapital", () => {
+    expect(orderCode("cm9abcdefk3x9a")).toBe("#K3X9A");
+  });
+});
+
+describe("kedaluwarsa pesanan", () => {
+  const now = Date.UTC(2026, 11, 23, 12, 0, 0);
+
+  it("pesanan baru belum kedaluwarsa", () => {
+    expect(isOrderExpired(new Date(now - 60_000), now)).toBe(false);
+  });
+
+  it("pesanan tepat 2 hari atau lebih sudah kedaluwarsa", () => {
+    expect(isOrderExpired(new Date(now - ORDER_EXPIRY_MS), now)).toBe(true);
+    expect(isOrderExpired(new Date(now - ORDER_EXPIRY_MS - 1000), now)).toBe(true);
+    expect(isOrderExpired(new Date(now - ORDER_EXPIRY_MS + 1000), now)).toBe(false);
+  });
+
+  it("batas waktu cocok dengan aturan kedaluwarsa", () => {
+    expect(orderExpiryCutoff(now).getTime()).toBe(now - ORDER_EXPIRY_MS);
+  });
+});

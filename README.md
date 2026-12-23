@@ -149,3 +149,15 @@ Jika ada kendala dalam penggunaan atau instalasi platform AsliSini, silakan hubu
 ---
 
 Dibuat dengan 🧡 oleh Ruspian Majid
+
+## 🔑 Lupa password admin
+
+Admin lain bisa membuatkan link reset dari halaman detail toko atau halaman Pengguna. Kalau tidak ada admin lain, ganti lewat terminal:
+
+```bash
+RESET_EMAIL=admin@contoh.id RESET_PASSWORD='<password-baru-1>' npm run admin:reset-password
+```
+
+## 🛒 Pesanan
+
+Pembeli tidak wajib punya akun: cukup isi nama dan nomor WhatsApp di keranjang. Pesanan yang tidak diproses penjual dalam 2 hari dibatalkan otomatis. Stok baru berkurang saat penjual menekan Konfirmasi.

@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import OrderList from "@/components/OrderList";
 import { storedOrderItemsSchema } from "@/lib/zod";
 import { OrderRow } from "@/types/order";
+import { ORDER_EXPIRY_MS, orderExpiryCutoff } from "@/lib/order";
 
 export default async function TokoOrderPage() {
   const session = await auth();
@@ -16,6 +17,16 @@ export default async function TokoOrderPage() {
   });
 
   if (!toko) redirect("/toko/profile");
+
+  // Pesanan yang tidak diproses dalam 2 hari dibatalkan otomatis
+  await prisma.order.updateMany({
+    where: {
+      tokoId: toko.id,
+      status: "PENDING",
+      createdAt: { lte: orderExpiryCutoff() },
+    },
+    data: { status: "CANCELLED" },
+  });
 
   // Ambil semua order milik toko in
   const orders = await prisma.order.findMany({
@@ -31,6 +42,7 @@ export default async function TokoOrderPage() {
       status: order.status,
       totalPrice: order.totalPrice,
       createdAt: order.createdAt.toISOString(),
+      expiresAt: new Date(order.createdAt.getTime() + ORDER_EXPIRY_MS).toISOString(),
       buyerName: order.buyerName,
       buyerWhatsapp: order.buyerWhatsapp,
       items: parsed.success ? parsed.data : [],
@@ -48,7 +60,7 @@ export default async function TokoOrderPage() {
             Manajemen Pesanan
           </h1>
           <p className="text-gray-500 font-medium">
-            Pantau dan konfirmasi pesanan masuk dari WhatsApp
+            Pesanan yang tidak diproses dalam 2 hari dibatalkan otomatis.
           </p>
         </div>
       </div>

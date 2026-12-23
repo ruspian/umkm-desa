@@ -96,11 +96,10 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
               <Search className="size-[1.15rem]" aria-hidden="true" />
             </button>
 
+            <CartBadge />
+
             {isAuthenticated ? (
-              <div className="flex items-center">
-                <CartBadge />
-                <ProfilDropdown user={user} />
-              </div>
+              <ProfilDropdown user={user} />
             ) : (
               <Link
                 href="/login"
