@@ -30,8 +30,7 @@ const ResetPasswordPage = async ({
       ) : (
         <div className="space-y-4">
           <p className="text-muted-foreground">
-            Link reset tidak valid atau sudah kedaluwarsa. Minta admin untuk
-            membuatkan link yang baru.
+            Link reset tidak valid atau sudah kedaluwarsa. Minta link yang baru.
           </p>
           <FormLink href="/lupa-password">Minta link baru</FormLink>
         </div>
