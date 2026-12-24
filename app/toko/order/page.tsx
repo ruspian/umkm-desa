@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import OrderList from "@/components/OrderList";
 import { storedOrderItemsSchema } from "@/lib/zod";
 import { OrderRow } from "@/types/order";
+import { getBaseUrl } from "@/lib/base-url";
 import { ORDER_EXPIRY_MS, orderExpiryCutoff } from "@/lib/order";
 
 export default async function TokoOrderPage() {
@@ -45,6 +46,8 @@ export default async function TokoOrderPage() {
       expiresAt: new Date(order.createdAt.getTime() + ORDER_EXPIRY_MS).toISOString(),
       buyerName: order.buyerName,
       buyerWhatsapp: order.buyerWhatsapp,
+      receivedAt: order.receivedAt?.toISOString() ?? null,
+      receiveToken: order.receiveToken,
       items: parsed.success ? parsed.data : [],
     };
   });
@@ -65,7 +68,11 @@ export default async function TokoOrderPage() {
         </div>
       </div>
 
-      <OrderList initialOrders={rows} tokoName={toko.namaToko} />
+      <OrderList
+        initialOrders={rows}
+        tokoName={toko.namaToko}
+        baseUrl={getBaseUrl()}
+      />
     </main>
   );
 }

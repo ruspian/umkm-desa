@@ -31,3 +31,7 @@ export const buyerOrderStatus = (
   now = Date.now(),
 ): BuyerOrderStatus =>
   status === "PENDING" && isOrderExpired(createdAt, now) ? "EXPIRED" : status;
+
+// Link konfirmasi "barang sudah diterima" yang dikirim penjual ke pembeli
+export const receiveUrl = (baseUrl: string, token: string) =>
+  `${baseUrl.replace(/\/+$/, "")}/terima/${token}`;

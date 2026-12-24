@@ -192,6 +192,13 @@ model Order {
   status        StatusOrder @default(PENDING)
   createdAt     DateTime    @default(now())
 
+  // Konfirmasi pembeli bahwa barang sudah diterima. Hanya pesanan yang
+  // diterima yang dihitung di peringkat Mitra.
+  receivedAt    DateTime?
+  // Kunci rahasia untuk link konfirmasi yang dikirim penjual lewat WhatsApp
+  // (pembeli tamu tidak punya akun). Dibuat saat penjual menyelesaikan pesanan.
+  receiveToken  String?     @unique
+
   @@index([tokoId, status])
   @@index([buyerId])
 }

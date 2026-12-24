@@ -48,12 +48,17 @@ export const buildSellerReplyMessage = (input: {
   tokoName: string;
   lines: OrderLine[];
   total: string;
+  // link konfirmasi diterima, ikut dikirim di pesan pesanan selesai
+  receiveUrl?: string | null;
 }): string => {
   const name = input.buyerName?.trim() || "Kak";
   const rows = input.lines.map((l) => `- ${l.name} x${l.quantity}`).join("\n");
 
   if (input.status === "COMPLETED") {
-    return `Halo ${name}, terima kasih sudah belanja di ${input.tokoName}. Pesanan ${input.code} sudah kami proses. Kalau ada kendala, kabari kami ya.`;
+    const confirm = input.receiveUrl
+      ? `\n\nKalau barangnya sudah sampai, mohon konfirmasi di sini ya: ${input.receiveUrl}`
+      : "";
+    return `Halo ${name}, terima kasih sudah belanja di ${input.tokoName}. Pesanan ${input.code} sudah kami proses.${confirm}\n\nKalau ada kendala, kabari kami ya.`;
   }
 
   if (input.status === "CANCELLED") {
