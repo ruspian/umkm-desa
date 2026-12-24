@@ -178,3 +178,13 @@ Loading halaman (`app/loading.tsx`, `components/UniversalSkeleton.tsx`) memakai 
 - Bilah samping panel (`components/PanelSidebar.tsx`) memakai `animate-slide-in`; keranjang memakai `animate-bump` saat jumlah berubah dan baris menghilang sebelum dihapus; halaman 404 dan 403 (`components/ErrorScene.tsx`) memakai pegas anime.js.
 - Semua animasi mati otomatis untuk pengguna dengan `prefers-reduced-motion`.
 - Admin dan panel penjual memakai gaya yang sama dengan etalase: kartu `pop-card`, tombol `pop-btn`, judul `font-display`, label kalimat biasa (tanpa huruf kapital semua dan tanpa kata beraksen warna).
+
+### Urutan etalase yang adil (`lib/etalase.ts`)
+
+Beranda dan katalog (`/produk`, urutan "Pilihan") tidak memakai "terbaru" mentah, supaya satu toko yang
+mengunggah banyak produk tidak menguasai halaman. Produk dibagi per toko dan ditampilkan bergiliran
+(putaran pertama satu produk dari tiap toko, lalu putaran kedua, dst). Dalam satu putaran urutan toko
+diundi berbobot: produk segar (paruh waktu 14 hari), produk diskon, dan toko baru (30 hari pertama)
+mendapat bobot sedikit lebih besar, tanpa jaminan posisi. Seed undian berganti tiap 3 jam, jadi
+eksposur bergilir namun halaman dan paginasi tetap stabil dalam satu jendela waktu. Bagian "kisah" di
+beranda juga bergilir antar toko.
