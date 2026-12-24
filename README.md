@@ -133,18 +133,81 @@ types/        definisi TypeScript
 
 ## Email
 
-Isi lima variabel `SMTP_*` untuk mengaktifkan email otomatis:
+Email dipakai untuk dua hal: **verifikasi akun saat daftar** dan **link reset kata sandi**.
+Semuanya memakai SMTP dan hanya aktif kalau variabel `SMTP_*` diisi. Kalau kosong, web tetap
+jalan seperti biasa (tanpa verifikasi, reset lewat WhatsApp admin).
 
-- `SMTP_HOST` dan `SMTP_PORT` (465 memakai TLS langsung, 587 memakai STARTTLS), `SMTP_USER`,
-  `SMTP_PASS`, dan `SMTP_FROM` (mis. `AsliSini <akun@gmail.com>`).
-- Gmail: aktifkan verifikasi 2 langkah lalu buat **App Password**; pakai itu sebagai `SMTP_PASS`
-  (bukan kata sandi Gmail). Host `smtp.gmail.com`, port `465`. Batas kirim Gmail kecil dan email
-  bisa masuk spam, jadi untuk trafik besar pakai layanan SMTP khusus.
-- Link di email memakai `AUTH_URL` (atau domain produksi Vercel), bukan header request.
+### Cara kerja SMTP
 
-Dengan email aktif: pendaftar menerima link verifikasi (berlaku 24 jam), akun yang belum
-verifikasi melihat banner pengingat dan belum bisa membuka toko sendiri, dan `/lupa-password`
-mengirim link reset ke email. Akun yang sudah ada sebelum fitur ini dianggap terverifikasi.
+SMTP (*Simple Mail Transfer Protocol*) adalah "jalur pos" standar untuk mengirim email. Web ini
+tidak punya server email sendiri; ia **menumpang akun email yang sudah ada** (Gmail, email hosting,
+atau layanan SMTP):
+
+1. Pengguna melakukan sesuatu yang butuh email (daftar, atau menekan "Kirim link reset").
+2. Server web (di Vercel) membuat link berisi kunci acak sekali pakai. Yang disimpan di database
+   hanya hash-nya, jadi kunci asli hanya ada di email.
+3. Server membuka koneksi terenkripsi ke `SMTP_HOST:SMTP_PORT`, masuk memakai `SMTP_USER` dan
+   `SMTP_PASS`, lalu menyerahkan pesan ke server email itu (`lib/mail.ts`, memakai nodemailer).
+4. Server email (misal Gmail) mengantarkan pesan ke kotak masuk pengguna. Pengirim yang tampil
+   adalah `SMTP_FROM`.
+5. Pengguna membuka link dan menekan tombol di halaman; kuncinya dicocokkan dengan hash di database
+   lalu langsung dihapus supaya tidak bisa dipakai dua kali.
+
+Kalau pengiriman gagal (kredensial salah, kuota habis), pendaftaran dan permintaan reset tidak ikut
+gagal; error dicatat di log Vercel dan pengguna bisa meminta kirim ulang.
+
+### Variabel yang perlu diisi
+
+Isi di Vercel (Project > Settings > Environment Variables), lalu **Redeploy**. Jangan taruh nilainya
+di GitHub atau di chat.
+
+| Variabel | Isi |
+|---|---|
+| `SMTP_HOST` | Alamat server SMTP, mis. `smtp.gmail.com` |
+| `SMTP_PORT` | `465` (TLS langsung) atau `587` (STARTTLS) |
+| `SMTP_USER` | Akun yang dipakai masuk, biasanya alamat emailnya |
+| `SMTP_PASS` | Kata sandi SMTP. Untuk Gmail: **App Password**, bukan kata sandi Gmail |
+| `SMTP_FROM` | Nama dan alamat pengirim, mis. `AsliSini <akun@gmail.com>` |
+
+Link di email memakai `AUTH_URL` (atau domain produksi Vercel), bukan header request, supaya tidak
+bisa dibelokkan ke domain lain.
+
+### Cara mendapat kredensial
+
+**Gmail (paling mudah untuk mulai)**
+
+1. Buka myaccount.google.com > **Keamanan**, aktifkan **Verifikasi 2 Langkah**.
+2. Buka myaccount.google.com/apppasswords, beri nama (mis. "AsliSini"), klik **Buat**.
+3. Salin 16 huruf yang muncul (hanya tampil sekali; spasi boleh dibuang) dan jadikan nilai `SMTP_PASS`.
+4. `SMTP_HOST` = `smtp.gmail.com`, `SMTP_PORT` = `465`, `SMTP_USER` = alamat Gmail, `SMTP_FROM` =
+   `AsliSini <alamat-gmail-kamu>`.
+
+Menu App Password tidak muncul kalau verifikasi 2 langkah belum aktif atau akun dikelola kantor/sekolah.
+
+**Email hosting domain sendiri** (mis. `info@domainanda.id`): buka cPanel > Email Accounts >
+*Connect Devices*. Biasanya host `mail.domainanda.id`, port `465`, user dan kata sandi sama dengan
+akun email itu.
+
+**Layanan SMTP khusus** (Brevo, Mailgun, dll.): cocok kalau pengguna sudah banyak. Ambil host, port,
+user, dan kunci SMTP dari dasbor layanannya; kodenya tidak perlu diubah.
+
+### Batasan dan tips
+
+- Gmail pribadi dibatasi sekitar 500 email per hari dan email-nya sering masuk **spam**. Cukup untuk
+  tahap awal; untuk trafik besar pakai layanan SMTP khusus dengan domain sendiri.
+- Setelah mengisi variabel dan redeploy, tes dengan mendaftarkan akun baru (pakai email lain) dan
+  coba "Lupa kata sandi". Cek folder spam kalau tidak masuk.
+- Kalau email tidak terkirim, lihat log di Vercel (Logs) dan cari `MAIL_SEND_ERROR`; pesannya biasanya
+  menyebut penyebabnya (login ditolak, port salah, dll.).
+
+### Perilaku di aplikasi (email aktif)
+
+- Pendaftar menerima link verifikasi (berlaku 24 jam, sekali pakai).
+- Akun yang belum verifikasi melihat banner pengingat dengan tombol kirim ulang (maks 3 kali per
+  jam) dan belum bisa membuka toko sendiri. Login tetap boleh.
+- `/lupa-password` mengirim link reset ke email (berlaku 1 jam, sekali pakai). Jawabannya selalu
+  sama untuk email terdaftar maupun tidak, dan dibatasi per email dan per IP.
+- Akun yang sudah ada sebelum fitur ini dianggap terverifikasi.
 
 ## Lupa kata sandi
 
