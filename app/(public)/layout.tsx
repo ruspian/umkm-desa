@@ -3,6 +3,8 @@ import Navbar from "@/components/Navbar";
 import { auth } from "@/lib/auth";
 import { getWebConfig } from "@/lib/config";
 import { redirect } from "next/navigation";
+import VerifyEmailBanner from "@/components/auth/VerifyEmailBanner";
+import { isMailConfigured } from "@/lib/mail";
 
 export default async function PublicLayout({
   children,
@@ -19,6 +21,10 @@ export default async function PublicLayout({
 
   return (
     <>
+      {session?.user &&
+        session.user.role !== "ADMIN" &&
+        !session.user.isEmailVerified &&
+        isMailConfigured() && <VerifyEmailBanner />}
       <Navbar user={session?.user ?? null} />
       {children}
       <Footer />
