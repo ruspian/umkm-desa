@@ -36,3 +36,29 @@ export const buildOrderMessage = (
   const tail = code ? `\n\nKode pesanan: ${code}` : "";
   return `Assalamualaikum, saya mau pesan:\n${rows}${tail}`;
 };
+
+export type SellerReplyStatus = "PENDING" | "COMPLETED" | "CANCELLED";
+
+// Pesan pembuka penjual ke pembeli, sesuai status pesanan. Penjual tinggal
+// menekan kirim, tidak perlu mengetik dari nol.
+export const buildSellerReplyMessage = (input: {
+  status: SellerReplyStatus;
+  buyerName?: string | null;
+  code: string;
+  tokoName: string;
+  lines: OrderLine[];
+  total: string;
+}): string => {
+  const name = input.buyerName?.trim() || "Kak";
+  const rows = input.lines.map((l) => `- ${l.name} x${l.quantity}`).join("\n");
+
+  if (input.status === "COMPLETED") {
+    return `Halo ${name}, terima kasih sudah belanja di ${input.tokoName}. Pesanan ${input.code} sudah kami proses. Kalau ada kendala, kabari kami ya.`;
+  }
+
+  if (input.status === "CANCELLED") {
+    return `Halo ${name}, mohon maaf pesanan ${input.code} di ${input.tokoName} kami batalkan. Silakan hubungi kami kalau mau memesan lagi.`;
+  }
+
+  return `Halo ${name}, pesanan ${input.code} di ${input.tokoName} sudah kami terima:\n${rows}\n\nTotal ${input.total}. Mau diambil atau diantar?`;
+};

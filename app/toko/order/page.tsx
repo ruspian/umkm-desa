@@ -65,7 +65,7 @@ export default async function TokoOrderPage() {
         </div>
       </div>
 
-      <OrderList initialOrders={rows} />
+      <OrderList initialOrders={rows} tokoName={toko.namaToko} />
     </main>
   );
 }

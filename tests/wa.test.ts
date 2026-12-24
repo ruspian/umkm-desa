@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildOrderMessage, buildWaLink, normalizeWa } from "@/lib/wa";
+import {
+  buildOrderMessage,
+  buildSellerReplyMessage,
+  buildWaLink,
+  normalizeWa,
+} from "@/lib/wa";
 
 describe("normalizeWa", () => {
   it.each([
@@ -44,5 +49,40 @@ describe("buildOrderMessage", () => {
     expect(buildOrderMessage([{ name: "Kopi", quantity: 1 }], "#K3X9A")).toBe(
       "Assalamualaikum, saya mau pesan:\n- Kopi x1\n\nKode pesanan: #K3X9A",
     );
+  });
+});
+
+describe("buildSellerReplyMessage", () => {
+  const base = {
+    buyerName: "Budi",
+    code: "#K3X9A",
+    tokoName: "Keripik Bu Sari",
+    lines: [{ name: "Keripik Pisang", quantity: 2 }],
+    total: "Rp 30.000",
+  };
+
+  it("pesanan baru: menyebut kode, barang, total, dan menanyakan pengambilan", () => {
+    const text = buildSellerReplyMessage({ ...base, status: "PENDING" });
+
+    expect(text).toContain("Halo Budi");
+    expect(text).toContain("#K3X9A");
+    expect(text).toContain("- Keripik Pisang x2");
+    expect(text).toContain("Rp 30.000");
+    expect(text).toContain("diambil atau diantar");
+  });
+
+  it("selesai dan batal punya pesan sendiri", () => {
+    expect(buildSellerReplyMessage({ ...base, status: "COMPLETED" })).toContain(
+      "terima kasih",
+    );
+    expect(buildSellerReplyMessage({ ...base, status: "CANCELLED" })).toContain(
+      "batalkan",
+    );
+  });
+
+  it("memakai sapaan netral kalau nama pembeli kosong", () => {
+    expect(
+      buildSellerReplyMessage({ ...base, status: "PENDING", buyerName: null }),
+    ).toContain("Halo Kak,");
   });
 });
