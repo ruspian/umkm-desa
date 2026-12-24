@@ -185,6 +185,17 @@ export const webConfigSchema = z.object({
   isMaintenance: z.boolean(),
   isOpenRegistration: z.boolean(),
   isOpenSellerRegistration: z.boolean(),
+  // kosong = tidak ada menu unduh aplikasi
+  apkUrl: z
+    .string()
+    .trim()
+    .max(500, "Link APK terlalu panjang")
+    .refine(
+      (value) => value === "" || /^https:\/\/[^\s]+$/.test(value),
+      "Link APK harus diawali https://",
+    )
+    .transform((value) => value || null)
+    .optional(),
   trialDays: z
     .number("Masa percobaan harus berupa angka")
     .int("Masa percobaan harus bilangan bulat")

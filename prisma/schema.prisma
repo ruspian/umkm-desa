@@ -160,6 +160,8 @@ model WebConfig {
   isMaintenance      Boolean  @default(false)
   // Izinkan user biasa mendaftar jadi penjual sendiri (tetap perlu verifikasi admin)
   isOpenSellerRegistration Boolean @default(true)
+  // Link unduh APK (mis. dari GitHub Releases). Kosong = menu unduh aplikasi disembunyikan.
+  apkUrl             String?
   // Masa percobaan (hari) untuk toko yang baru diverifikasi. 0 = tanpa batas waktu.
   trialDays          Int      @default(0)
   // Batas produk bawaan per toko. null = tanpa batas.

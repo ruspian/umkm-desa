@@ -5,6 +5,7 @@ import { MessageCircle } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandLockup";
 import { useSite } from "@/providers/siteProvider";
 import { buildWaLink } from "@/lib/wa";
+import { useInApp } from "@/lib/use-in-app";
 
 const LINKS = [
   { name: "Cara belanja", href: "/cara-belanja" },
@@ -14,7 +15,10 @@ const LINKS = [
 ];
 
 const Footer = () => {
-  const { siteName, adminWa } = useSite();
+  const { siteName, adminWa, apkUrl } = useSite();
+  const inApp = useInApp();
+  const links =
+    apkUrl && !inApp ? [{ name: "Pasang aplikasi Android", href: "/aplikasi" }, ...LINKS] : LINKS;
 
   return (
     <footer className="border-t-[1.5px] border-ink bg-ink-fixed text-cream">
@@ -36,7 +40,7 @@ const Footer = () => {
         <nav aria-label="Bantuan">
           <h2 className="font-display text-base font-bold">Bantuan</h2>
           <ul className="mt-4 space-y-3">
-            {LINKS.map((item) => (
+            {links.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

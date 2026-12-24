@@ -155,6 +155,15 @@ describe("webConfigSchema paket toko", () => {
     expect(webConfigSchema.safeParse({ ...base, defaultProductLimit: null }).success).toBe(true);
   });
 
+  it("link APK: kosong jadi null, https diterima, selain itu ditolak", () => {
+    expect(webConfigSchema.parse({ ...base, apkUrl: "" }).apkUrl).toBeNull();
+    expect(
+      webConfigSchema.parse({ ...base, apkUrl: " https://contoh.id/app.apk " }).apkUrl,
+    ).toBe("https://contoh.id/app.apk");
+    expect(webConfigSchema.safeParse({ ...base, apkUrl: "http://contoh.id/app.apk" }).success).toBe(false);
+    expect(webConfigSchema.safeParse({ ...base, apkUrl: "javascript:alert(1)" }).success).toBe(false);
+  });
+
   it.each([
     ["masa percobaan negatif", { trialDays: -1 }],
     ["masa percobaan terlalu lama", { trialDays: 366 }],

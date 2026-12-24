@@ -15,6 +15,7 @@ export const getWebConfig = async () => {
     isOpenRegistration: config?.isOpenRegistration ?? true,
     isMaintenance: config?.isMaintenance ?? false,
     isOpenSellerRegistration: config?.isOpenSellerRegistration ?? true,
+    apkUrl: config?.apkUrl ?? null,
     trialDays: config?.trialDays ?? 0,
     defaultProductLimit: config?.defaultProductLimit ?? null,
   };

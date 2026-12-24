@@ -6,6 +6,7 @@ export type UmumType = {
   isMaintenance: boolean;
   isOpenRegistration: boolean;
   isOpenSellerRegistration?: boolean;
+  apkUrl?: string | null;
   trialDays?: number;
   defaultProductLimit?: number | null;
 };
