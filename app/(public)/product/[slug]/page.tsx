@@ -8,6 +8,8 @@ import { isTokoActive } from "@/lib/toko-status";
 import { hargaAkhir } from "@/lib/discount";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getBaseUrl } from "@/lib/base-url";
+import { buildProductJsonLd, serializeJsonLd } from "@/lib/json-ld";
 
 // Dipakai bersama oleh metadata dan halaman, jadi query hanya jalan sekali per request
 const getProduct = cache((slug: string) =>
@@ -103,8 +105,23 @@ const DetailProduct = async ({
   delete (publicToko as { userId?: string }).userId;
   delete (publicToko as { activeUntil?: Date | null }).activeUntil;
 
+  // Data terstruktur hanya untuk halaman yang memang tampil ke publik
+  const isPublic = product.status === "Approved" && isTokoActive(product.toko);
+
   return (
-    <DetailProductClient product={{ ...product, toko: publicToko }} />
+    <>
+      {isPublic && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(
+              buildProductJsonLd(product, getBaseUrl()),
+            ),
+          }}
+        />
+      )}
+      <DetailProductClient product={{ ...product, toko: publicToko }} />
+    </>
   );
 };
 
