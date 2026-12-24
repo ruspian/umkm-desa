@@ -83,6 +83,7 @@ types/        definisi TypeScript
    | `AUTH_SECRET` | Rahasia sesi. Buat dengan `npx auth secret` |
    | `AUTH_URL` | Opsional. Alamat situs; dipakai juga untuk sitemap dan pratinjau link. Di Vercel otomatis memakai domain produksi |
    | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Akun Cloudinary |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Opsional. Akun SMTP untuk email verifikasi dan lupa password (lihat "Email"). Kalau kosong, fitur email mati dan lupa password lewat WhatsApp admin |
    | `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_ADMIN_WA` | Opsional, nilai awal saja. Yang dipakai situs adalah isian di Admin > Konfigurasi > Umum |
    | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` | Hanya untuk membuat admin pertama |
 
@@ -130,9 +131,26 @@ types/        definisi TypeScript
 - **Menghapus toko** ikut menghapus riwayat pesanannya. Pertimbangkan menonaktifkan masa
   aktifnya sebagai gantinya.
 
+## Email
+
+Isi lima variabel `SMTP_*` untuk mengaktifkan email otomatis:
+
+- `SMTP_HOST` dan `SMTP_PORT` (465 memakai TLS langsung, 587 memakai STARTTLS), `SMTP_USER`,
+  `SMTP_PASS`, dan `SMTP_FROM` (mis. `AsliSini <akun@gmail.com>`).
+- Gmail: aktifkan verifikasi 2 langkah lalu buat **App Password**; pakai itu sebagai `SMTP_PASS`
+  (bukan kata sandi Gmail). Host `smtp.gmail.com`, port `465`. Batas kirim Gmail kecil dan email
+  bisa masuk spam, jadi untuk trafik besar pakai layanan SMTP khusus.
+- Link di email memakai `AUTH_URL` (atau domain produksi Vercel), bukan header request.
+
+Dengan email aktif: pendaftar menerima link verifikasi (berlaku 24 jam), akun yang belum
+verifikasi melihat banner pengingat dan belum bisa membuka toko sendiri, dan `/lupa-password`
+mengirim link reset ke email. Akun yang sudah ada sebelum fitur ini dianggap terverifikasi.
+
 ## Lupa kata sandi
 
-- **Pengguna biasa dan penjual**: buka `/lupa-password` lalu hubungi admin lewat WhatsApp. Admin
+- **Email aktif**: pengguna mengisi emailnya di `/lupa-password` dan menerima link reset
+  (berlaku 1 jam, sekali pakai).
+- **Email belum diatur, pengguna biasa dan penjual**: buka `/lupa-password` lalu hubungi admin lewat WhatsApp. Admin
   menekan tombol kunci di Admin > Pengguna dan mengirim link reset (berlaku 1 jam, sekali pakai,
   hanya hash-nya yang disimpan). Admin tidak pernah tahu kata sandi baru pengguna.
 - **Admin sendiri**: dari terminal di folder project, jalankan

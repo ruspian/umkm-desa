@@ -10,6 +10,7 @@ declare module "next-auth" {
       image: string;
       role: Role;
       tokoId: string;
+      isEmailVerified: boolean;
     } & DefaultSession["user"];
   }
 
@@ -31,6 +32,7 @@ declare module "next-auth/jwt" {
     image: string;
     role: Role;
     tokoId?: string;
+    isEmailVerified?: boolean;
   }
 }
 
