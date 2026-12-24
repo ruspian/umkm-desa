@@ -11,6 +11,8 @@ export type PanelMenuItem = {
   name: string;
   icon: ReactNode;
   href: string;
+  // angka kecil di ujung menu (mis. jumlah pesanan baru). 0 / kosong = disembunyikan
+  badge?: number;
 };
 
 type PanelSidebarProps = {
@@ -93,6 +95,14 @@ const PanelSidebar = ({ label, items, footer }: PanelSidebarProps) => {
                   {item.icon}
                 </span>
                 {item.name}
+                {!!item.badge && item.badge > 0 && (
+                  <span
+                    aria-label={`${item.badge} baru`}
+                    className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full border-[1.5px] border-ink bg-cabai-500 px-1.5 py-0.5 text-xs leading-none font-bold text-white"
+                  >
+                    {item.badge > 9 ? "9+" : item.badge}
+                  </span>
+                )}
               </Link>
             );
           })}

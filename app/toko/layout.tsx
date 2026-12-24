@@ -2,6 +2,8 @@ import SidebarToko from "@/components/SidebarToko";
 import { auth } from "@/lib/auth";
 import { getWebConfig } from "@/lib/config";
 import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { orderExpiryCutoff } from "@/lib/order";
 import {
   LayoutDashboard,
   PackagePlus,
@@ -24,6 +26,15 @@ export default async function PenjualLayout({
   // saat maintenance, hanya admin yang boleh masuk
   const { isMaintenance } = await getWebConfig();
   if (isMaintenance && !isAdmin) redirect("/maintenance");
+
+  // pesanan yang menunggu penjual (yang sudah lewat batas dibatalkan otomatis)
+  const pendingOrders = await prisma.order.count({
+    where: {
+      toko: { userId: session.user.id },
+      status: "PENDING",
+      createdAt: { gt: orderExpiryCutoff() },
+    },
+  });
 
   const menuItems = [
     {
@@ -50,6 +61,7 @@ export default async function PenjualLayout({
       name: "Orderan",
       icon: <ShoppingCart size={22} />,
       href: "/toko/order",
+      badge: pendingOrders,
     },
   ];
 
