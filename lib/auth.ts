@@ -87,6 +87,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           email: true,
           image: true,
           role: true,
+          emailVerified: true,
           toko: { select: { id: true } },
         },
       });
@@ -98,6 +99,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       token.email = fresh.email ?? "";
       token.image = fresh.image ?? "";
       token.role = fresh.role;
+      token.isEmailVerified = !!fresh.emailVerified;
       token.tokoId = fresh.toko?.id;
 
       return token;
@@ -109,6 +111,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.email = token.email;
         session.user.image = token.image;
         session.user.role = token.role;
+        session.user.isEmailVerified = !!token.isEmailVerified;
         session.user.tokoId = token.tokoId as string;
       }
 
