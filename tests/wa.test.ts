@@ -85,4 +85,16 @@ describe("buildSellerReplyMessage", () => {
       buildSellerReplyMessage({ ...base, status: "PENDING", buyerName: null }),
     ).toContain("Halo Kak,");
   });
+
+  it("pesan selesai memuat link konfirmasi hanya kalau ada", () => {
+    const withLink = buildSellerReplyMessage({
+      ...base,
+      status: "COMPLETED",
+      receiveUrl: "https://asli.test/terima/abc",
+    });
+    expect(withLink).toContain("https://asli.test/terima/abc");
+
+    const without = buildSellerReplyMessage({ ...base, status: "COMPLETED" });
+    expect(without).not.toContain("terima/");
+  });
 });

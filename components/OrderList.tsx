@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { formatCurrency, formatRupiah } from "@/lib/formatRupiah";
 import { formatDateDisplay } from "@/lib/formatDate";
 import { buildSellerReplyMessage, buildWaLink } from "@/lib/wa";
-import { orderCode } from "@/lib/order";
+import { orderCode, receiveUrl } from "@/lib/order";
 import { toast } from "sonner";
 import { CheckCircle2, Clock, MessageCircle, Package, XCircle } from "lucide-react";
 import { cancelOrder, confirmOrder } from "@/lib/action";
@@ -37,9 +37,11 @@ const TABS: { key: OrderTab; label: string; icon: React.ReactNode; active: strin
 export default function OrderList({
   initialOrders,
   tokoName,
+  baseUrl,
 }: {
   initialOrders: OrderRow[];
   tokoName: string;
+  baseUrl: string;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -58,6 +60,10 @@ export default function OrderList({
         tokoName,
         lines: order.items,
         total: formatRupiah(order.totalPrice),
+        receiveUrl:
+          order.status === "COMPLETED" && order.receiveToken && !order.receivedAt
+            ? receiveUrl(baseUrl, order.receiveToken)
+            : null,
       }),
     );
 
@@ -122,6 +128,19 @@ export default function OrderList({
                     <span className="text-xs font-medium text-muted-foreground">
                       {formatDateDisplay(order.createdAt)}
                     </span>
+                    {order.status === "COMPLETED" && (
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          order.receivedAt
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-gray-100 text-muted-foreground"
+                        }`}
+                      >
+                        {order.receivedAt
+                          ? "Diterima pembeli"
+                          : "Menunggu konfirmasi pembeli"}
+                      </span>
+                    )}
                     {activeTab === "PENDING" && (
                       <span className="text-xs font-semibold text-cabai-600">
                         Batal otomatis {formatDateDisplay(order.expiresAt)}

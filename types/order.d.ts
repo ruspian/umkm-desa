@@ -18,5 +18,9 @@ export interface OrderRow {
   expiresAt: string;
   buyerName: string | null;
   buyerWhatsapp: string | null;
+  // kapan pembeli mengonfirmasi barang diterima (null = belum)
+  receivedAt: string | null;
+  // kunci link konfirmasi, hanya ada setelah pesanan selesai
+  receiveToken: string | null;
   items: OrderItem[];
 }

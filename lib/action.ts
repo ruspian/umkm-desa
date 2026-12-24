@@ -2015,7 +2015,11 @@ export const confirmOrder = async (orderId: string) => {
       // tandai selesai lebih dulu; kalau sudah diproses di tempat lain, batal
       const marked = await tx.order.updateMany({
         where: { id: orderId, tokoId: toko.id, status: "PENDING" },
-        data: { status: "COMPLETED" },
+        data: {
+          status: "COMPLETED",
+          // kunci link konfirmasi diterima untuk pembeli
+          receiveToken: randomBytes(16).toString("base64url"),
+        },
       });
 
       if (marked.count === 0) {
@@ -2090,5 +2094,72 @@ export const cancelOrder = async (orderId: string) => {
   } catch (error) {
     console.error("CANCEL_ORDER_ERROR:", error);
     return { success: false, message: "Gagal membatalkan pesanan" };
+  }
+};
+
+// Pembeli mengonfirmasi barang sudah diterima lewat link dari penjual.
+// Tidak perlu login (pembeli boleh tamu); kunci rahasia di link jadi buktinya.
+export const confirmReceivedByToken = async (token: string) => {
+  try {
+    if (typeof token !== "string" || token.length < 10 || token.length > 64) {
+      return { success: false, message: "Link konfirmasi tidak valid." };
+    }
+
+    const result = await prisma.order.updateMany({
+      where: { receiveToken: token, status: "COMPLETED", receivedAt: null },
+      data: { receivedAt: new Date() },
+    });
+
+    if (result.count === 0) {
+      const existing = await prisma.order.findUnique({
+        where: { receiveToken: token },
+        select: { receivedAt: true },
+      });
+
+      return existing?.receivedAt
+        ? { success: true, message: "Pesanan ini sudah kamu konfirmasi. Terima kasih!" }
+        : { success: false, message: "Link konfirmasi tidak valid." };
+    }
+
+    revalidatePath("/mitra");
+    return { success: true, message: "Terima kasih! Konfirmasi kamu sudah dikirim." };
+  } catch (error) {
+    console.error("CONFIRM_RECEIVED_ERROR:", error);
+    return { success: false, message: "Gagal menyimpan konfirmasi" };
+  }
+};
+
+// Pembeli yang login mengonfirmasi dari halaman Pesanan saya
+export const confirmReceivedByBuyer = async (orderId: string) => {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return { success: false, message: "Silakan masuk dulu." };
+    }
+
+    const result = await prisma.order.updateMany({
+      where: {
+        id: orderId,
+        buyerId: session.user.id,
+        status: "COMPLETED",
+        receivedAt: null,
+      },
+      data: { receivedAt: new Date() },
+    });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        message: "Pesanan tidak ditemukan atau sudah dikonfirmasi.",
+      };
+    }
+
+    revalidatePath("/pesanan");
+    revalidatePath("/mitra");
+    return { success: true, message: "Terima kasih! Pesanan ditandai diterima." };
+  } catch (error) {
+    console.error("CONFIRM_RECEIVED_BUYER_ERROR:", error);
+    return { success: false, message: "Gagal menyimpan konfirmasi" };
   }
 };

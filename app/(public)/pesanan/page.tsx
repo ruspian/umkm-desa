@@ -9,6 +9,8 @@ import { buyerOrderStatus, orderCode, orderExpiryCutoff } from "@/lib/order";
 import type { BuyerOrderStatus } from "@/lib/order";
 import { buildWaLink } from "@/lib/wa";
 import { formatCurrency } from "@/lib/formatRupiah";
+import { confirmReceivedByBuyer } from "@/lib/action";
+import ReceiveButton from "@/components/pesanan/ReceiveButton";
 
 export const metadata: Metadata = {
   title: "Pesanan saya",
@@ -31,6 +33,11 @@ const STATUS_VIEW: Record<BuyerOrderStatus, { label: string; className: string }
     label: "Batal otomatis",
     className: "bg-cabai-100 text-cabai-600",
   },
+};
+
+const RECEIVED_VIEW = {
+  label: "Diterima",
+  className: "bg-emerald-100 text-emerald-700",
 };
 
 const formatDate = (date: Date) =>
@@ -95,7 +102,17 @@ export default async function PesananPage() {
       ) : (
         <ul className="mt-8 space-y-5">
           {orders.map((order) => {
-            const status = STATUS_VIEW[buyerOrderStatus(order.status, order.createdAt)];
+            const buyerStatus = buyerOrderStatus(order.status, order.createdAt);
+            const status =
+              buyerStatus === "COMPLETED" && order.receivedAt
+                ? RECEIVED_VIEW
+                : STATUS_VIEW[buyerStatus];
+            const canConfirmReceived =
+              buyerStatus === "COMPLETED" && !order.receivedAt;
+            const confirmReceived = async () => {
+              "use server";
+              return confirmReceivedByBuyer(order.id);
+            };
             const parsed = storedOrderItemsSchema.safeParse(order.items);
             const items = parsed.success ? parsed.data : [];
             const code = orderCode(order.id);
@@ -152,6 +169,12 @@ export default async function PesananPage() {
                   <p className="font-display text-xl font-extrabold text-brand-700">
                     {formatCurrency(order.totalPrice)}
                   </p>
+                  {canConfirmReceived && (
+                    <ReceiveButton
+                      action={confirmReceived}
+                      label="Pesanan sudah diterima"
+                    />
+                  )}
                   {order.toko.noWhatsapp && (
                     <a
                       href={buildWaLink(
