@@ -1,21 +1,33 @@
 import { CloudinaryUpload, CloudinaryDelete } from "@/types/cloudinary";
 import { DeleteImage, uploadImage } from "./action";
+import { compressImage } from "./image-compress";
 
+// Batas setelah dikompres. Foto mentah dari kamera boleh jauh lebih besar.
 const LIMIT_MB = 1;
+const RAW_LIMIT_MB = 25;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export const uploadToCloudinarySigned = async ({
-  file,
+  file: original,
   folder = "umkm",
 }: CloudinaryUpload) => {
   // Validasi di sisi client hanya untuk kenyamanan. Pembatasan sebenarnya
   // ada di tanda tangan upload (format) dan di Cloudinary.
-  if (!ALLOWED_TYPES.includes(file.type)) {
+  if (!ALLOWED_TYPES.includes(original.type)) {
     throw new Error("Format foto harus JPG, PNG, atau WEBP.");
   }
 
+  if (original.size > RAW_LIMIT_MB * 1024 * 1024) {
+    throw new Error(`Foto terlalu besar! Maksimal ${RAW_LIMIT_MB}MB.`);
+  }
+
+  // Perkecil dulu di HP supaya unggahan cepat di internet yang lambat
+  const file = await compressImage(original);
+
   if (file.size > LIMIT_MB * 1024 * 1024) {
-    throw new Error(`Ukuran file terlalu besar! Maksimal ${LIMIT_MB}MB.`);
+    throw new Error(
+      `Foto masih terlalu besar setelah dikecilkan (maksimal ${LIMIT_MB}MB). Coba foto lain.`,
+    );
   }
 
   // Minta tanda tangan ke server (hanya folder yang dikirim, bukan filenya)
