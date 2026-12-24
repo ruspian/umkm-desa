@@ -23,6 +23,8 @@ import { prisma } from "@/lib/prisma";
 import {
   cancelOrder,
   confirmOrder,
+  confirmReceivedByBuyer,
+  confirmReceivedByToken,
   createOrder,
   getCartSnapshot,
 } from "@/lib/action";
@@ -398,5 +400,66 @@ describe("getCartSnapshot", () => {
     ]);
 
     expect(snapshot).toEqual([{ id: visible.id, price: 8_000, stock: 4 }]);
+  });
+});
+
+describe("konfirmasi diterima pembeli", () => {
+  // pesanan sudah selesai di sisi penjual; pembeli opsional login
+  const completedOrder = async (buyer?: { id: string; role: string }) => {
+    const seller = await seedSeller();
+    const product = await seedProduct(seller.toko.id);
+    loginAs(buyer ?? null);
+    const created = await order(seller.toko.id, [{ id: product.id, quantity: 1 }]);
+    loginAs(seller.user);
+    await confirmOrder(created.data!.orderId);
+    loginAs(null);
+    return prisma.order.findUniqueOrThrow({ where: { id: created.data!.orderId } });
+  };
+
+  it("penjual menyelesaikan pesanan: kunci link dibuat, belum dianggap diterima", async () => {
+    const done = await completedOrder();
+
+    expect(done.status).toBe("COMPLETED");
+    expect(done.receiveToken).toBeTruthy();
+    expect(done.receivedAt).toBeNull();
+  });
+
+  it("pembeli tamu bisa konfirmasi lewat link, dan konfirmasi ulang tetap aman", async () => {
+    const done = await completedOrder();
+
+    const first = await confirmReceivedByToken(done.receiveToken!);
+    const again = await confirmReceivedByToken(done.receiveToken!);
+
+    expect(first.success).toBe(true);
+    expect(again.success).toBe(true);
+    const saved = await prisma.order.findUniqueOrThrow({ where: { id: done.id } });
+    expect(saved.receivedAt).not.toBeNull();
+  });
+
+  it("kunci yang salah atau pesanan belum selesai ditolak", async () => {
+    expect((await confirmReceivedByToken("kunci-ngawur-1234")).success).toBe(false);
+
+    const seller = await seedSeller();
+    const product = await seedProduct(seller.toko.id);
+    const pending = await order(seller.toko.id, [{ id: product.id, quantity: 1 }]);
+    const saved = await prisma.order.findUniqueOrThrow({
+      where: { id: pending.data!.orderId },
+    });
+    expect(saved.receiveToken).toBeNull();
+  });
+
+  it("pembeli login konfirmasi dari Pesanan saya, orang lain tidak bisa", async () => {
+    const buyer = await seedBuyer();
+    const done = await completedOrder(buyer);
+
+    loginAs(await seedBuyer());
+    expect((await confirmReceivedByBuyer(done.id)).success).toBe(false);
+
+    loginAs(null);
+    expect((await confirmReceivedByBuyer(done.id)).success).toBe(false);
+
+    loginAs(buyer);
+    expect((await confirmReceivedByBuyer(done.id)).success).toBe(true);
+    expect((await confirmReceivedByBuyer(done.id)).success).toBe(false);
   });
 });

@@ -59,13 +59,14 @@ export const MitraBoard = ({
         <h1 className="text-4xl font-extrabold sm:text-5xl">Mitra UMKM</h1>
         <p className="mt-3 text-lg text-muted-foreground">
           Penjual yang sudah bergabung. Peringkat dihitung dari jumlah pembeli
-          berbeda yang pesanannya sudah dikonfirmasi selesai. Pesanan ulang dari
+          berbeda yang sudah mengonfirmasi pesanannya diterima. Pesanan ulang dari
           pembeli yang sama dan pesanan dari toko sendiri tidak dihitung.
         </p>
         {!anySales && ranked.length > 0 && (
           <p className="mt-3 rounded-xl border-[1.5px] border-ink bg-brand-100 px-4 py-3 text-sm">
-            Belum ada pesanan selesai, jadi urutannya sementara mengikuti
-            jumlah produk. Peringkat akan bergerak setelah pesanan pertama.
+            Belum ada pesanan yang dikonfirmasi pembeli, jadi urutannya
+            sementara mengikuti jumlah produk. Peringkat akan bergerak setelah
+            konfirmasi pertama.
           </p>
         )}
       </div>

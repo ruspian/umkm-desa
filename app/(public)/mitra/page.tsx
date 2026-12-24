@@ -7,7 +7,7 @@ import { MitraBoard, type Mitra } from "@/components/home/MitraBoard";
 
 export const metadata: Metadata = {
   title: "Mitra UMKM",
-  description: "Penjual yang sudah bergabung, diurutkan dari jumlah pembeli yang pesanannya selesai.",
+  description: "Penjual yang sudah bergabung, diurutkan dari jumlah pembeli yang sudah menerima pesanannya.",
 };
 
 export default async function MitraPage() {
@@ -26,7 +26,8 @@ export default async function MitraPage() {
       },
     }),
     prisma.order.findMany({
-      where: { status: "COMPLETED" },
+      // hanya pesanan yang sudah dikonfirmasi diterima pembeli
+      where: { status: "COMPLETED", receivedAt: { not: null } },
       select: { id: true, tokoId: true, buyerId: true, buyerWhatsapp: true },
     }),
     prisma.product.groupBy({

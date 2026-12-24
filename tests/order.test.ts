@@ -5,6 +5,7 @@ import {
   isOrderExpired,
   orderCode,
   orderExpiryCutoff,
+  receiveUrl,
 } from "@/lib/order";
 
 describe("orderCode", () => {
@@ -47,5 +48,16 @@ describe("buyerOrderStatus", () => {
   it("pesanan selesai atau batal tidak berubah walau sudah lama", () => {
     expect(buyerOrderStatus("COMPLETED", old, now)).toBe("COMPLETED");
     expect(buyerOrderStatus("CANCELLED", old, now)).toBe("CANCELLED");
+  });
+});
+
+describe("receiveUrl", () => {
+  it("menyusun link konfirmasi tanpa garis miring ganda", () => {
+    expect(receiveUrl("https://asli.test/", "abc123")).toBe(
+      "https://asli.test/terima/abc123",
+    );
+    expect(receiveUrl("https://asli.test", "abc123")).toBe(
+      "https://asli.test/terima/abc123",
+    );
   });
 });
