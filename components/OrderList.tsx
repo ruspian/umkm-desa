@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { formatCurrency } from "@/lib/formatRupiah";
+import { formatCurrency, formatRupiah } from "@/lib/formatRupiah";
 import { formatDateDisplay } from "@/lib/formatDate";
-import { buildWaLink } from "@/lib/wa";
+import { buildSellerReplyMessage, buildWaLink } from "@/lib/wa";
 import { orderCode } from "@/lib/order";
 import { toast } from "sonner";
 import { CheckCircle2, Clock, MessageCircle, Package, XCircle } from "lucide-react";
@@ -36,14 +36,30 @@ const TABS: { key: OrderTab; label: string; icon: React.ReactNode; active: strin
 
 export default function OrderList({
   initialOrders,
+  tokoName,
 }: {
   initialOrders: OrderRow[];
+  tokoName: string;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<OrderTab>("PENDING");
 
   const filteredOrders = initialOrders.filter((o) => o.status === activeTab);
+  const pendingCount = initialOrders.filter((o) => o.status === "PENDING").length;
+
+  const replyLink = (order: OrderRow) =>
+    buildWaLink(
+      order.buyerWhatsapp as string,
+      buildSellerReplyMessage({
+        status: order.status,
+        buyerName: order.buyerName,
+        code: orderCode(order.id),
+        tokoName,
+        lines: order.items,
+        total: formatRupiah(order.totalPrice),
+      }),
+    );
 
   const runAction = (
     action: (id: string) => Promise<{ success: boolean; message: string }>,
@@ -74,6 +90,11 @@ export default function OrderList({
           >
             <div className="flex items-center gap-2">
               {tab.icon} {tab.label}
+              {tab.key === "PENDING" && pendingCount > 0 && (
+                <span className="rounded-full bg-cabai-500 px-2 py-0.5 text-xs leading-none text-white">
+                  {pendingCount}
+                </span>
+              )}
             </div>
           </button>
         ))}
@@ -115,12 +136,12 @@ export default function OrderList({
                     </p>
                     {order.buyerWhatsapp && (
                       <a
-                        href={buildWaLink(order.buyerWhatsapp)}
+                        href={replyLink(order)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-bold text-green-600 hover:underline"
+                        className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-green-100 px-3 py-1.5 text-xs font-bold text-green-800 transition-colors hover:bg-green-200"
                       >
-                        <MessageCircle size={14} /> Hubungi
+                        <MessageCircle size={14} /> Hubungi pembeli
                       </a>
                     )}
                   </div>

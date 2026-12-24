@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useSite } from "@/providers/siteProvider";
@@ -8,6 +10,24 @@ import PanelSidebar, { type PanelMenuItem } from "@/components/PanelSidebar";
 
 const SidebarToko = ({ menuItems }: { menuItems: PanelMenuItem[] }) => {
   const { siteName, adminWa } = useSite();
+  const router = useRouter();
+
+  // Penjual sering pindah ke WhatsApp lalu kembali: segarkan angka pesanan
+  // baru setiap kali halaman ini terlihat lagi (paling cepat tiap 30 detik).
+  useEffect(() => {
+    let last = Date.now();
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - last < 30_000) return;
+      last = Date.now();
+      router.refresh();
+    };
+
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () =>
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+  }, [router]);
 
   const handleClickHubungi = () => {
     if (!adminWa) {
