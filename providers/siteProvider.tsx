@@ -8,6 +8,7 @@ const SiteContext = createContext<SiteSettings>({
   slogan: "",
   adminWa: "",
   isOpenSellerRegistration: true,
+  apkUrl: "",
 });
 
 export const SiteProvider = ({

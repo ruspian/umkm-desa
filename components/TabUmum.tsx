@@ -1,6 +1,6 @@
 import { SaveGeneralConfig } from "@/lib/action";
 import { UmumType } from "@/types/web.config";
-import { Globe, Save, Shield, Smartphone, Store } from "lucide-react";
+import { Download, Globe, Save, Shield, Smartphone, Store } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
     name: webConfig?.siteName || "",
     slogan: webConfig?.slogan || "",
     phone: webConfig?.contactWa || "",
+    apkUrl: webConfig?.apkUrl || "",
   });
   const [isMaintenance, setIsMaintenance] = useState(webConfig?.isMaintenance);
   const [isRegister, setIsRegister] = useState(webConfig?.isOpenRegistration);
@@ -47,6 +48,7 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
       isMaintenance: isMaintenance,
       isOpenRegistration: isRegister,
       isOpenSellerRegistration: isSellerRegister,
+      apkUrl: formData.apkUrl,
       trialDays: trial,
       defaultProductLimit: limit,
     };
@@ -230,6 +232,34 @@ const TabUmum = ({ webConfig }: { webConfig: UmumType }) => {
                 kuota lebih besar dari menu Toko.
               </p>
             </div>
+          </div>
+        </div>
+
+        <div data-reveal className="bg-white rounded-3xl p-8 md:p-12 pop-card">
+          <h3 className="text-2xl font-bold mb-2 flex items-center gap-3">
+            <Download className="text-brand-600" /> Aplikasi Android
+          </h3>
+          <p className="text-sm text-muted-foreground font-medium mb-8">
+            Isi dengan link berkas APK (mis. dari halaman Releases GitHub) supaya
+            menu &quot;Aplikasi&quot; muncul di situs. Kosongkan untuk
+            menyembunyikannya.
+          </p>
+          <div className="space-y-3">
+            <label
+              htmlFor="apkUrl"
+              className="text-xs font-bold text-muted-foreground ml-1"
+            >
+              Link unduh APK
+            </label>
+            <input
+              id="apkUrl"
+              type="url"
+              inputMode="url"
+              placeholder="https://github.com/.../releases/latest/download/AsliSini.apk"
+              value={formData.apkUrl}
+              onChange={(e) => handleChangeInput("apkUrl", e.target.value)}
+              className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+            />
           </div>
         </div>
 

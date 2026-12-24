@@ -9,6 +9,8 @@ import { useDebounce } from "use-debounce";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { NavbarProps } from "@/types/navbar";
 import { BrandLockup } from "@/components/brand/BrandLockup";
+import { useSite } from "@/providers/siteProvider";
+import { useInApp } from "@/lib/use-in-app";
 
 const NAV_LINKS = [
   { label: "Jelajah Produk", href: "/produk" },
@@ -18,6 +20,10 @@ const NAV_LINKS = [
 const Navbar: React.FC<NavbarProps> = ({ user }) => {
   const pathname = usePathname();
   const router = useRouter();
+  const { apkUrl } = useSite();
+  const inApp = useInApp();
+  const navLinks =
+    apkUrl && !inApp ? [...NAV_LINKS, { label: "Aplikasi", href: "/aplikasi" }] : NAV_LINKS;
   const searchParams = useSearchParams();
 
   const [searchQuery, setSearchQuery] = useState<string>(
@@ -68,7 +74,7 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
           </Link>
 
           <nav aria-label="Utama" className="hidden items-center gap-1 md:flex">
-            {NAV_LINKS.map((item) => {
+            {navLinks.map((item) => {
               const active = pathname.startsWith(item.href);
               return (
                 <Link
@@ -117,7 +123,7 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
           aria-label="Utama"
           className="flex gap-2 overflow-x-auto px-3 pb-2.5 sm:px-4 md:hidden"
         >
-          {NAV_LINKS.map((item) => {
+          {navLinks.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
               <Link

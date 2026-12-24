@@ -11,6 +11,8 @@ export type SiteSettings = {
   adminWa: string;
   // user biasa boleh mendaftar jadi penjual sendiri
   isOpenSellerRegistration: boolean;
+  // link unduh APK, kosong jika belum diatur
+  apkUrl: string;
 };
 
 // Pengaturan situs per instance. Satu kali baca database per request.
@@ -24,6 +26,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
         slogan: true,
         contactWa: true,
         isOpenSellerRegistration: true,
+        apkUrl: true,
       },
     });
 
@@ -32,6 +35,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
       slogan: config?.slogan?.trim() || "",
       adminWa: normalizeWa(config?.contactWa) || normalizeWa(DEFAULT_ADMIN_WA),
       isOpenSellerRegistration: config?.isOpenSellerRegistration ?? true,
+      apkUrl: config?.apkUrl?.trim() || "",
     };
   } catch (error) {
     console.error("Gagal membaca pengaturan situs:", error);
@@ -41,6 +45,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
       slogan: "",
       adminWa: normalizeWa(DEFAULT_ADMIN_WA),
       isOpenSellerRegistration: true,
+      apkUrl: "",
     };
   }
 });
