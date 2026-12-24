@@ -55,6 +55,9 @@ export const loginSchema = z.object({
 });
 export type LoginSchema = z.infer<typeof loginSchema>;
 
+// lupa password (kirim link ke email)
+export const forgotPasswordSchema = z.object({ email: emailField });
+
 // register schema
 export const registerSchema = z.object({
   username: z

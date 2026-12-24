@@ -18,6 +18,8 @@ const robots = (): MetadataRoute.Robots => {
         "/register",
         "/lupa-password",
         "/reset-password",
+        "/verifikasi-email",
+        "/terima",
         "/maintenance",
       ],
     },
