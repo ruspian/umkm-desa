@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { rankFair } from "@/lib/etalase";
 import { Suspense } from "react";
 import { SearchX } from "lucide-react";
 import { Category, Prisma, StatusProduct } from "@prisma/client";
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 const ITEMS_PER_PAGE = 12;
 
 const SORTS = [
+  { key: "pilihan", label: "Pilihan", orderBy: { createdAt: "desc" } },
   { key: "terbaru", label: "Terbaru", orderBy: { createdAt: "desc" } },
   { key: "termurah", label: "Termurah", orderBy: { price: "asc" } },
   { key: "termahal", label: "Termahal", orderBy: { price: "desc" } },
@@ -26,6 +28,9 @@ const SORTS = [
   label: string;
   orderBy: Prisma.ProductOrderByWithRelationInput;
 }[];
+
+// Jumlah produk terbaru yang diikutkan dalam pengurutan "Pilihan"
+const PILIHAN_POOL = 1000;
 
 const pick = (v: string | string[] | undefined) =>
   typeof v === "string" ? v : "";
@@ -67,17 +72,59 @@ export default async function ProdukPage({
       : {}),
   };
 
+  const include = { toko: { select: { namaToko: true, logo: true } } };
+  const skip = (currentPage - 1) * ITEMS_PER_PAGE;
+
+  const loadProducts = async () => {
+    if (sort.key !== "pilihan") {
+      return prisma.product.findMany({
+        where,
+        orderBy: sort.orderBy,
+        include,
+        skip,
+        take: ITEMS_PER_PAGE,
+      });
+    }
+
+    // "Pilihan": urutan adil antar toko (lib/etalase.ts). Diurutkan di memori dari
+    // kandidat terbaru, lalu halaman yang diminta saja yang dimuat lengkap.
+    const candidates = await prisma.product.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: PILIHAN_POOL,
+      select: {
+        id: true,
+        tokoId: true,
+        createdAt: true,
+        discount: true,
+        toko: { select: { createdAt: true } },
+      },
+    });
+
+    const pageIds = rankFair(
+      candidates.map((c) => ({
+        id: c.id,
+        tokoId: c.tokoId,
+        createdAt: c.createdAt,
+        discount: c.discount,
+        tokoCreatedAt: c.toko.createdAt,
+      })),
+    ).slice(skip, skip + ITEMS_PER_PAGE);
+
+    const rows = await prisma.product.findMany({
+      where: { id: { in: pageIds } },
+      include,
+    });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    return pageIds.flatMap((id) => byId.get(id) ?? []);
+  };
+
   const [totalItems, products] = await Promise.all([
     prisma.product.count({ where }),
-    prisma.product.findMany({
-      where,
-      orderBy: sort.orderBy,
-      include: { toko: { select: { namaToko: true, logo: true } } },
-      skip: (currentPage - 1) * ITEMS_PER_PAGE,
-      take: ITEMS_PER_PAGE,
-    }),
+    loadProducts(),
   ]);
-  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+  const browsable = sort.key === "pilihan" ? Math.min(totalItems, PILIHAN_POOL) : totalItems;
+  const totalPages = Math.ceil(browsable / ITEMS_PER_PAGE);
 
   const sortHref = (key: string) => {
     const p = new URLSearchParams();

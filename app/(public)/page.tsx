@@ -2,6 +2,7 @@ import HomeClient from "@/components/HomeClient";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { publicTokoWhere } from "@/lib/toko-status";
+import { pickSeeded, rankFair } from "@/lib/etalase";
 import { StatusProduct } from "@prisma/client";
 import { redirect } from "next/navigation";
 
@@ -23,10 +24,13 @@ export default async function HomePage({
   const session = await auth();
   const user = session?.user ?? null;
 
-  const includeToko = { toko: { select: { namaToko: true, logo: true } } };
+  const includeToko = {
+    toko: { select: { namaToko: true, logo: true, createdAt: true } },
+  };
 
-  // Etalase: produk terbaru yang disetujui, ada stok, tokonya terverifikasi
-  const featuredProducts = await prisma.product.findMany({
+  // Etalase: produk yang disetujui, ada stok, tokonya terverifikasi. Urutannya adil
+  // antar toko (lihat lib/etalase.ts), bukan sekadar yang terbaru.
+  const candidates = await prisma.product.findMany({
     where: {
       status: "Approved" as StatusProduct,
       stock: { gt: 0 },
@@ -34,21 +38,45 @@ export default async function HomePage({
     },
     include: includeToko,
     orderBy: { createdAt: "desc" },
-    take: 5,
+    take: 300,
   });
 
-  // Satu toko sungguhan untuk bagian "kisah": terbaru yang punya logo dan deskripsi
-  const kisah = await prisma.toko.findFirst({
+  const byId = new Map(candidates.map((p) => [p.id, p]));
+  const featuredProducts = rankFair(
+    candidates.map((p) => ({
+      id: p.id,
+      tokoId: p.tokoId,
+      createdAt: p.createdAt,
+      discount: p.discount,
+      tokoCreatedAt: p.toko.createdAt,
+    })),
+  )
+    .slice(0, 5)
+    .map((id) => byId.get(id)!);
+
+  // Satu toko sungguhan untuk bagian "kisah", bergilir antar toko yang punya logo dan deskripsi
+  const kisahCandidates = await prisma.toko.findMany({
     where: {
       ...publicTokoWhere(),
       logo: { not: null },
       deskripsi: { not: null },
     },
     orderBy: { createdAt: "desc" },
-    select: { namaToko: true, slug: true, deskripsi: true, logo: true, alamat: true },
+    take: 30,
+    select: {
+      id: true,
+      namaToko: true,
+      slug: true,
+      deskripsi: true,
+      logo: true,
+      alamat: true,
+    },
   });
+  const kisah = pickSeeded(
+    kisahCandidates.filter((t) => (t.deskripsi?.trim().length ?? 0) >= 40),
+  );
   const kisahToko =
-    kisah?.logo && kisah.deskripsi && kisah.deskripsi.trim().length >= 40
+    kisah?.logo && kisah.deskripsi
       ? {
           namaToko: kisah.namaToko,
           slug: kisah.slug,
