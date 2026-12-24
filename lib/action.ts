@@ -19,6 +19,7 @@ import {
   addressSchema,
   createOrderSchema,
   createUserSchema,
+  forgotPasswordSchema,
   EXTEND_DAY_OPTIONS,
   editProductSchema,
   loginSchema,
@@ -38,6 +39,10 @@ import { getWebConfig, WEB_CONFIG_ID } from "./config";
 import { hargaAkhir } from "./discount";
 import { normalizeWa } from "./wa";
 import { uniqueTokoSlug } from "./toko-slug";
+import { isMailConfigured, sendMail } from "./mail";
+import { resetPasswordEmail, verificationEmail } from "./mail-templates";
+import { getBaseUrl } from "./base-url";
+import { getSiteSettings } from "./site-settings";
 import {
   effectiveProductLimit,
   extendFrom,
@@ -158,6 +163,210 @@ const deleteImageIfUnreferenced = async (url: string) => {
 // Akun
 // ---------------------------------------------------------------------------
 
+const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // link verifikasi berlaku 24 jam
+const EMAIL_WINDOW_MS = 60 * 60 * 1000;
+const RESEND_VERIFY_MAX = 3;
+const FORGOT_MAX_PER_EMAIL = 3;
+const FORGOT_MAX_PER_IP = 8;
+
+const hashToken = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+
+// Kirim email verifikasi. Link memakai alamat situs dari pengaturan (bukan dari
+// header request) supaya tidak bisa dibelokkan ke domain lain.
+const sendVerificationEmail = async (user: {
+  id: string;
+  name: string | null;
+  email: string;
+}) => {
+  if (!isMailConfigured()) return false;
+
+  const token = randomBytes(32).toString("hex");
+
+  // hanya satu link aktif per email; link lama otomatis tidak berlaku
+  await prisma.$transaction([
+    prisma.verificationToken.deleteMany({ where: { identifier: user.email } }),
+    prisma.verificationToken.create({
+      data: {
+        identifier: user.email,
+        token: hashToken(token),
+        expires: new Date(Date.now() + VERIFY_TOKEN_TTL_MS),
+      },
+    }),
+  ]);
+
+  const { siteName } = await getSiteSettings();
+  const mail = verificationEmail({
+    siteName,
+    name: user.name ?? "pengguna",
+    url: `${getBaseUrl()}/verifikasi-email?token=${token}`,
+  });
+
+  return sendMail({ to: user.email, ...mail });
+};
+
+// Pengguna yang login meminta email verifikasi dikirim ulang
+export const ResendVerificationEmail = async () => {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return { success: false, message: "Silakan masuk dulu." };
+    }
+
+    if (!isMailConfigured()) {
+      return { success: false, message: "Pengiriman email belum diatur admin." };
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { id: true, name: true, email: true, emailVerified: true },
+    });
+
+    if (!user?.email) return { success: false, message: "Akun tidak ditemukan." };
+    if (user.emailVerified) {
+      return { success: true, message: "Email kamu sudah terverifikasi." };
+    }
+
+    const key = `verify:user:${user.id}`;
+    if (await isRateLimited(key, RESEND_VERIFY_MAX)) {
+      return {
+        success: false,
+        message: "Terlalu sering meminta email. Coba lagi satu jam lagi.",
+      };
+    }
+    await recordAttempt(key, EMAIL_WINDOW_MS);
+
+    const sent = await sendVerificationEmail({ ...user, email: user.email });
+
+    return sent
+      ? { success: true, message: "Email verifikasi dikirim. Cek kotak masuk dan folder spam." }
+      : { success: false, message: "Email gagal dikirim. Coba lagi nanti." };
+  } catch (error) {
+    console.error("gagal kirim ulang verifikasi:", error);
+    return { success: false, message: SERVER_ERROR };
+  }
+};
+
+// Halaman /verifikasi-email: apakah link masih berlaku?
+export const isVerifyTokenUsable = async (token: string) => {
+  if (!token || token.length > 128) return false;
+
+  const row = await prisma.verificationToken.findUnique({
+    where: { token: hashToken(token) },
+    select: { expires: true },
+  });
+
+  return !!row && row.expires > new Date();
+};
+
+// Pengguna menekan tombol verifikasi di halaman /verifikasi-email. Dipisah dari
+// membuka link supaya pemindai link di aplikasi email tidak memakainya duluan.
+export const VerifyEmailWithToken = async (token: string) => {
+  const INVALID = "Link verifikasi tidak valid atau sudah kedaluwarsa.";
+
+  try {
+    if (!token || token.length > 128) return { success: false, message: INVALID };
+
+    const tokenHash = hashToken(token);
+
+    await prisma.$transaction(async (tx) => {
+      const row = await tx.verificationToken.findUnique({
+        where: { token: tokenHash },
+      });
+
+      if (!row || row.expires <= new Date()) throw new ActionError(INVALID);
+
+      // hanya satu request yang bisa memakai link ini
+      const used = await tx.verificationToken.deleteMany({
+        where: { token: tokenHash },
+      });
+      if (used.count !== 1) throw new ActionError(INVALID);
+
+      await tx.user.updateMany({
+        where: { email: row.identifier, emailVerified: null },
+        data: { emailVerified: new Date() },
+      });
+    });
+
+    return { success: true, message: "Email berhasil diverifikasi!" };
+  } catch (error) {
+    if (error instanceof ActionError) {
+      return { success: false, message: error.message };
+    }
+
+    console.error("gagal verifikasi email:", error);
+    return { success: false, message: SERVER_ERROR };
+  }
+};
+
+// Pengguna yang lupa kata sandinya meminta link reset ke email. Jawabannya selalu sama
+// (ada atau tidaknya akun tidak boleh bisa ditebak dari sini).
+export const RequestPasswordResetEmail = async (data: { email: string }) => {
+  const GENERIC = {
+    success: true,
+    message:
+      "Kalau email itu terdaftar, link reset password sudah dikirim. Cek kotak masuk dan folder spam.",
+  };
+
+  try {
+    if (!isMailConfigured()) {
+      return {
+        success: false,
+        message: "Pengiriman email belum diatur. Hubungi admin.",
+      };
+    }
+
+    const validated = forgotPasswordSchema.safeParse(data);
+
+    if (!validated.success) {
+      return { success: false, message: validated.error.issues[0].message };
+    }
+
+    const { email } = validated.data;
+    const ipKey = `forgot:ip:${await getClientIp()}`;
+    const emailKey = `forgot:email:${email}`;
+
+    if (
+      (await isRateLimited(ipKey, FORGOT_MAX_PER_IP)) ||
+      (await isRateLimited(emailKey, FORGOT_MAX_PER_EMAIL))
+    ) {
+      return {
+        success: false,
+        message: "Terlalu banyak permintaan. Coba lagi satu jam lagi.",
+      };
+    }
+
+    await Promise.all([
+      recordAttempt(ipKey, EMAIL_WINDOW_MS),
+      recordAttempt(emailKey, EMAIL_WINDOW_MS),
+    ]);
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, password: true },
+    });
+
+    // akun tanpa password (mis. dibuat lewat penyedia login lain) tidak bisa direset
+    if (!user?.password) return GENERIC;
+
+    const { token } = await issuePasswordResetToken(user.id);
+    const { siteName } = await getSiteSettings();
+    const mail = resetPasswordEmail({
+      siteName,
+      name: user.name ?? "pengguna",
+      url: `${getBaseUrl()}/reset-password?token=${token}`,
+    });
+
+    await sendMail({ to: email, ...mail });
+
+    return GENERIC;
+  } catch (error) {
+    console.error("gagal kirim email reset password:", error);
+    return { success: false, message: SERVER_ERROR };
+  }
+};
+
 // fungsi register akun
 export const RegisterAction = async (data: Register) => {
   const validatedFields = registerSchema.safeParse(data);
@@ -201,7 +410,7 @@ export const RegisterAction = async (data: Register) => {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    await prisma.user.create({
+    const created = await prisma.user.create({
       data: {
         name: username,
         email,
@@ -212,8 +421,17 @@ export const RegisterAction = async (data: Register) => {
 
     await recordAttempt(ipKey, REGISTER_WINDOW_MS);
 
+    // gagal kirim email tidak menggagalkan pendaftaran; pengguna bisa kirim ulang
+    const verificationSent = await sendVerificationEmail({
+      id: created.id,
+      name: username,
+      email,
+    });
+
     return {
-      message: "Registrasi berhasil!",
+      message: verificationSent
+        ? "Registrasi berhasil! Cek email kamu untuk verifikasi."
+        : "Registrasi berhasil!",
       success: true,
     };
   } catch (error) {
@@ -432,6 +650,22 @@ const getOrigin = async () => {
   return host ? `${proto}://${host}` : (process.env.AUTH_URL ?? "");
 };
 
+// Buat token reset baru untuk user; hanya satu link aktif per user, link lama
+// otomatis tidak berlaku. Yang disimpan hanya hash-nya.
+const issuePasswordResetToken = async (userId: string) => {
+  const token = randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+
+  await prisma.$transaction([
+    prisma.passwordResetToken.deleteMany({ where: { userId } }),
+    prisma.passwordResetToken.create({
+      data: { userId, tokenHash: hashResetToken(token), expiresAt },
+    }),
+  ]);
+
+  return { token, expiresAt };
+};
+
 // Admin membuat link reset password sekali pakai untuk user yang lupa password.
 // Admin tidak pernah tahu password baru; user sendiri yang memilihnya.
 export const CreatePasswordResetLink = async (userId: string) => {
@@ -465,16 +699,7 @@ export const CreatePasswordResetLink = async (userId: string) => {
       return { message: "User tidak ditemukan!", success: false };
     }
 
-    const token = randomBytes(32).toString("hex");
-    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
-
-    // hanya satu link aktif per user; link lama otomatis tidak berlaku
-    await prisma.$transaction([
-      prisma.passwordResetToken.deleteMany({ where: { userId: user.id } }),
-      prisma.passwordResetToken.create({
-        data: { userId: user.id, tokenHash: hashResetToken(token), expiresAt },
-      }),
-    ]);
+    const { token, expiresAt } = await issuePasswordResetToken(user.id);
 
     return {
       message: "Link reset password dibuat.",
@@ -1511,6 +1736,22 @@ export const BecomeSeller = async () => {
         success: false,
         message: "Akun admin tidak bisa mendaftar sebagai penjual.",
       };
+    }
+
+    // kalau email diaktifkan, penjual mandiri wajib punya email terverifikasi
+    if (isMailConfigured()) {
+      const account = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { emailVerified: true },
+      });
+
+      if (!account?.emailVerified) {
+        return {
+          success: false,
+          message:
+            "Verifikasi email kamu dulu sebelum membuka toko. Cek email atau kirim ulang dari banner di atas.",
+        };
+      }
     }
 
     const { isOpenSellerRegistration } = await getWebConfig();
