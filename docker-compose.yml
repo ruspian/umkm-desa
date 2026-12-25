@@ -1,0 +1,47 @@
+# Menjalankan web di server sendiri:
+#   cp .env.example .env     (isi semua nilainya, lihat README "Server sendiri")
+#   docker compose up -d --build
+# Dengan Cloudflare Tunnel:
+#   docker compose --profile tunnel up -d --build
+
+services:
+  # Menjalankan migrasi database sekali, lalu selesai
+  migrate:
+    build:
+      context: .
+      target: migrate
+    env_file: .env
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME:-AsliSini}
+        NEXT_PUBLIC_ADMIN_WA: ${NEXT_PUBLIC_ADMIN_WA:-}
+        NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME:-}
+        NEXT_PUBLIC_CLOUDINARY_API_KEY: ${NEXT_PUBLIC_CLOUDINARY_API_KEY:-}
+    env_file: .env
+    environment:
+      # di belakang proxy/tunnel, Auth.js harus mempercayai header host
+      AUTH_TRUST_HOST: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # hanya bisa dibuka dari server itu sendiri; lalu lintas publik lewat tunnel
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+  # Menghubungkan server ke Cloudflare tanpa membuka port router.
+  # Butuh TUNNEL_TOKEN di .env. Di dasbor Cloudflare, arahkan public
+  # hostname ke http://app:3000
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN
+    depends_on:
+      - app
+    restart: unless-stopped

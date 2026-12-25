@@ -234,6 +234,45 @@ Set semua env di atas pada hosting. Di Vercel, `npm run build` sudah menjalankan
 produksi lebih dulu (`scripts/migrate.mjs`). Pastikan `AUTH_SECRET` terisi, karena tanpa itu
 login gagal. Setelah deploy, cek `/sitemap.xml` dan `/robots.txt`.
 
+## Server sendiri (Docker / Proxmox)
+
+Web bisa dijalankan di server sendiri dengan Docker, misalnya di VM Proxmox, sebagai server utama
+atau cadangan. Database tetap di Neon dan foto tetap di Cloudinary, jadi server tidak menyimpan
+data apa pun dan boleh mati kapan saja tanpa ada yang hilang.
+
+**Siapkan server**
+1. Buat VM Debian/Ubuntu di Proxmox (VM lebih mudah daripada LXC untuk Docker), pasang Docker
+   dan Docker Compose, lalu aktifkan agar jalan saat boot: `sudo systemctl enable docker`.
+2. Ambil kodenya: `git clone https://github.com/ruspian/umkm-desa.git && cd umkm-desa`.
+3. `cp .env.example .env` lalu isi semua nilainya. Gunakan nilai yang **sama persis** dengan
+   di Vercel (terutama `DATABASE_URL`, `AUTH_SECRET`, `CLOUDINARY_API_SECRET`), supaya pengguna
+   tetap login dan data sama kalau lalu lintas pindah antar server. Isi juga `AUTH_URL` dengan
+   alamat publik situs.
+
+**Jalankan**
+```bash
+docker compose up -d --build
+```
+Urutannya: migrasi database dijalankan dulu (layanan `migrate`), baru web (`app`) nyala di
+`127.0.0.1:3000`. Build pertama beberapa menit dan butuh internet (mengunduh font dan paket).
+
+**Buka ke internet tanpa membuka port router (Cloudflare Tunnel)**
+1. Di dasbor Cloudflare: Zero Trust > Networks > Tunnels > buat tunnel, salin tokennya ke `.env`
+   sebagai `TUNNEL_TOKEN`.
+2. Tambahkan *public hostname* (domain web) dengan service `http://app:3000`.
+3. Jalankan: `docker compose --profile tunnel up -d --build`.
+
+**Update ke versi terbaru**
+```bash
+git pull && docker compose up -d --build
+```
+
+**Catatan**
+- Perubahan `NEXT_PUBLIC_*` butuh build ulang (`--build`) karena nilainya ditanam saat build.
+- Kalau server dan Vercel sama-sama menjalankan migrasi, tidak masalah: migrasi aman diulang.
+- Tidak ada cadangan data di server ini. Aktifkan backup di Neon.
+- Cek status: `docker compose ps` dan `docker compose logs -f app`.
+
 ## Aplikasi Android
 
 Situs juga bisa dipasang sebagai aplikasi: dari Chrome lewat "Tambahkan ke layar utama" (PWA),
