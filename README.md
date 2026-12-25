@@ -262,6 +262,10 @@ Urutannya: migrasi database dijalankan dulu (layanan `migrate`), baru web (`app`
 2. Tambahkan *public hostname* (domain web) dengan service `http://app:3000`.
 3. Jalankan: `docker compose --profile tunnel up -d --build`.
 
+**Cadangan otomatis ke Vercel**
+Kalau server ini mati, lalu lintas bisa pindah ke Vercel secara otomatis lewat Cloudflare Worker
+gratis. Panduannya ada di [workers/failover/README.md](workers/failover/README.md).
+
 **Update ke versi terbaru**
 ```bash
 git pull && docker compose up -d --build

@@ -3,6 +3,7 @@
 .next
 node_modules
 mobile
+workers
 tests
 .env
 .env.*
