@@ -22,6 +22,8 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Hanya untuk image Docker (server sendiri). Di Vercel dibiarkan default.
+  ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   poweredByHeader: false,
   images: {
     remotePatterns: IMAGE_HOSTS.map((hostname) => ({
