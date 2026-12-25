@@ -105,7 +105,10 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
             <CartBadge />
 
             {isAuthenticated ? (
-              <ProfilDropdown user={user} />
+              // Di HP, menu akun ada di tab bar bawah
+              <div className="hidden md:block">
+                <ProfilDropdown user={user} />
+              </div>
             ) : (
               <Link
                 href="/login"
@@ -117,30 +120,6 @@ const Navbar: React.FC<NavbarProps> = ({ user }) => {
 
           </div>
         </div>
-
-        {/* Di HP, tautan utama pindah ke baris sendiri di bawah logo */}
-        <nav
-          aria-label="Utama"
-          className="flex gap-2 overflow-x-auto px-3 pb-2.5 sm:px-4 md:hidden"
-        >
-          {navLinks.map((item) => {
-            const active = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`shrink-0 rounded-full border-[1.5px] px-3.5 py-1.5 text-sm font-semibold ${
-                  active
-                    ? "border-ink bg-brand-200"
-                    : "border-ink/20 bg-card"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
 
         <div
           className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${ openSearch ?"max-h-24 opacity-100" : "max-h-0 opacity-0"

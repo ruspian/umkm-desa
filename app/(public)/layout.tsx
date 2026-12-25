@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import BottomNav from "@/components/nav/BottomNav";
 import { auth } from "@/lib/auth";
 import { getWebConfig } from "@/lib/config";
 import { redirect } from "next/navigation";
@@ -28,6 +29,12 @@ export default async function PublicLayout({
       <Navbar user={session?.user ?? null} />
       {children}
       <Footer />
+      {/* Ruang di bawah footer supaya tab bar HP tidak menutupi baris terakhir */}
+      <div
+        aria-hidden="true"
+        className="h-[calc(4.5rem+env(safe-area-inset-bottom,0px))] bg-ink-fixed md:hidden"
+      />
+      <BottomNav user={session?.user ?? null} />
     </>
   );
 }
