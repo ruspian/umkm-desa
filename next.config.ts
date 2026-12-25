@@ -21,7 +21,23 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// Domain publik dari AUTH_URL. Saat lalu lintas dialihkan ke Vercel lewat
+// Cloudflare Worker (workers/failover), Vercel menerima permintaan di alamat
+// vercel.app sementara browser mengirim Origin domain publik. Tanpa daftar ini,
+// Next.js menolak Server Action (login, pesan, dan lain-lain). Nilai dibaca
+// saat build, jadi AUTH_URL harus sudah terisi sebelum deploy.
+const publicHost = (() => {
+  try {
+    return process.env.AUTH_URL ? new URL(process.env.AUTH_URL).host : "";
+  } catch {
+    return "";
+  }
+})();
+
 const nextConfig: NextConfig = {
+  ...(publicHost
+    ? { experimental: { serverActions: { allowedOrigins: [publicHost] } } }
+    : {}),
   // Hanya untuk image Docker (server sendiri). Di Vercel dibiarkan default.
   ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   poweredByHeader: false,
