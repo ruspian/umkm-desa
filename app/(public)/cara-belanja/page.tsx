@@ -1,121 +1,115 @@
-import {
-  Search,
-  ShoppingCart,
-  MessageCircle,
-  CheckCircle,
-  ArrowRight,
-} from "lucide-react";
-import Link from "next/link";
+import type { Metadata } from "next";
+import ContactBand from "@/components/info/ContactBand";
+import InfoHeader from "@/components/info/InfoHeader";
 import { getSiteSettings } from "@/lib/site-settings";
-import { buildWaLink } from "@/lib/wa";
+
+export const metadata: Metadata = {
+  title: "Cara belanja",
+  description:
+    "Langkah memesan produk UMKM lewat WhatsApp: cari produk, isi keranjang, kirim pesanan, lalu konfirmasi saat barang sampai.",
+};
 
 export default async function CaraBelanjaPage() {
   const { siteName, adminWa } = await getSiteSettings();
 
   const steps = [
     {
-      icon: <Search size={32} />,
-      title: "Cari Produk",
-      desc: "Telusuri berbagai produk UMKM unggulan melalui kolom pencarian atau filter kategori yang tersedia.",
-      color: "bg-blue-500",
+      title: "Cari produk",
+      body: "Telusuri produk lewat kolom pencarian atau saring menurut kategori. Buka halaman produk untuk melihat foto, harga, stok, dan toko pembuatnya.",
     },
     {
-      icon: <ShoppingCart size={32} />,
-      title: "Masukkan Keranjang",
-      desc: "Pilih varian atau jumlah yang diinginkan, lalu klik 'Tambah ke Keranjang' untuk mengumpulkan belanjaan Anda.",
-      color: "bg-purple-500",
+      title: "Masukkan ke keranjang",
+      body: "Pilih jumlahnya, lalu tekan Tambah ke keranjang. Keranjang boleh berisi produk dari beberapa toko, tetapi tiap toko dipesan terpisah.",
     },
     {
-      icon: <MessageCircle size={32} />,
-      title: "Checkout via WA",
-      desc: "Klik tombol Checkout WhatsApp. Sistem akan mencatat pesanan Anda dan membuka chat otomatis ke penjual.",
-      color: "bg-green-500",
+      title: "Isi data dan kirim pesanan",
+      body: "Di keranjang, isi nama dan nomor WhatsApp, lalu tekan tombol pesan pada toko yang kamu pilih. Tidak perlu punya akun. Pesananmu tercatat dengan kode seperti #K3X9A, dan WhatsApp penjual terbuka dengan pesan yang sudah terisi. Kirim pesan itu supaya penjual tahu.",
     },
     {
-      icon: <CheckCircle size={32} />,
-      title: "Konfirmasi & Bayar",
-      desc: "Selesaikan detail pengiriman dan pembayaran langsung dengan penjual di WhatsApp. Aman dan kekeluargaan!",
-      color: "bg-brand-500",
+      title: "Tunggu penjual mengonfirmasi",
+      body: "Penjual membalas lewat WhatsApp dengan total pesanan dan menanyakan barang diambil atau diantar. Stok baru berkurang saat penjual mengonfirmasi. Ongkos kirim dan cara bayar kamu sepakati langsung dengan penjual.",
+    },
+    {
+      title: "Terima barang, lalu konfirmasi",
+      body: "Setelah barang sampai, buka tautan konfirmasi yang dikirim penjual di WhatsApp, lalu tekan Sudah diterima. Kalau kamu login, tombol yang sama ada di halaman Pesanan saya.",
+    },
+  ];
+
+  const rules = [
+    {
+      lead: "Menunggu paling lama 2 hari.",
+      text: "Pesanan yang belum diproses penjual dalam 2 hari dibatalkan otomatis. Kamu bisa memesan lagi atau menghubungi penjual.",
+    },
+    {
+      lead: "Maksimal 3 pesanan menunggu per toko.",
+      text: "Ada juga batas jumlah pesanan per jam untuk mencegah spam. Kalau terkena batas, coba lagi beberapa saat kemudian.",
+    },
+    {
+      lead: "Pembayaran di luar situs.",
+      text: `${siteName} tidak menerima uang. Bayar hanya ke rekening atau nomor yang disebut penjual lewat WhatsApp toko yang tertera di profilnya.`,
+    },
+    {
+      lead: "Toko sendiri tidak bisa dipesan.",
+      text: "Penjual tidak bisa memesan dari tokonya sendiri, supaya peringkat Mitra tetap jujur.",
+    },
+    {
+      lead: "Pantau di Pesanan saya.",
+      text: "Login untuk melihat status semua pesananmu: menunggu, dikonfirmasi penjual, dibatalkan, atau diterima.",
     },
   ];
 
   return (
-    <main className="max-w-5xl mx-auto px-4 py-16">
-      <div className="text-center mb-20 space-y-4">
-        <h1 data-reveal className="font-display text-5xl font-bold">
-          Gampang Banget <br />
-          Cara Belanjanya!
-        </h1>
-        <p className="text-muted-foreground font-medium max-w-lg mx-auto">
-          Ikuti 4 langkah mudah berikut untuk mendapatkan produk UMKM terbaik
-          langsung dari pembuatnya ke rumah Anda.
-        </p>
-      </div>
+    <main className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
+      <InfoHeader
+        title="Cara belanja"
+        intro={`Pesan langsung dari pembuat produknya lewat WhatsApp. Lima langkah dari cari sampai barang sampai di ${siteName}.`}
+      />
 
-      <div className="relative grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+      <ol className="mt-10">
         {steps.map((step, index) => (
-          <div
-            key={index}
-            data-reveal className="relative p-10 bg-white rounded-3xl transition-all group overflow-hidden pop-card"
+          <li
+            key={step.title}
+            className="relative pb-10 pl-14 last:pb-0 before:absolute before:top-10 before:bottom-1 before:left-[1.05rem] before:w-[1.5px] before:bg-ink/20 last:before:hidden"
           >
-            <span className="absolute -top-4 -right-4 text-[120px] font-bold text-gray-50 group-hover:text-brand-500/10 transition-colors z-0">
+            <span
+              aria-hidden="true"
+              className="absolute top-0 left-0 flex size-9 items-center justify-center rounded-full border-[1.5px] border-ink bg-brand-200 font-display font-extrabold"
+            >
               {index + 1}
             </span>
-
-            <div className="relative z-10 space-y-6">
-              <div
-                className={`w-16 h-16 ${step.color} text-white rounded-2xl flex items-center justify-center shadow-lg transform group-hover:rotate-6 transition-transform`}
-              >
-                {step.icon}
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-2xl font-bold tracking-tight">
-                  {step.title}
-                </h3>
-                <p className="text-muted-foreground font-medium leading-relaxed">
-                  {step.desc}
-                </p>
-              </div>
-            </div>
-          </div>
+            <h2 className="font-display text-xl font-extrabold tracking-tight">
+              {step.title}
+            </h2>
+            <p className="mt-2 max-w-xl leading-relaxed text-foreground/80">
+              {step.body}
+            </p>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <div className="mt-24 p-12 bg-ink rounded-3xl text-center space-y-8 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
+      <section className="mt-16">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight">
+          Yang perlu kamu tahu
+        </h2>
+        <ul className="mt-6 grid gap-x-12 gap-y-6 sm:grid-cols-2">
+          {rules.map((rule) => (
+            <li key={rule.lead} className="border-t-[1.5px] border-ink pt-4">
+              <p className="font-bold">{rule.lead}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {rule.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <div className="relative z-10">
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-white tracking-tight">
-            Sudah Paham Caranya? <br /> Yuk, Mulai Belanja Sekarang!
-          </h2>
-          <div className="flex flex-col md:flex-row gap-4 justify-center mt-10">
-            <Link
-              href="/"
-              className="px-10 py-5 bg-white text-foreground rounded-2xl font-bold hover:bg-brand-100 transition-all flex items-center justify-center gap-2"
-            >
-              Lihat Semua Produk <ArrowRight size={20} />
-            </Link>
-            {adminWa && (
-              <Link
-                href={buildWaLink(
-                  adminWa,
-                  `Halo Admin ${siteName}, saya ingin bertanya tentang produk.`,
-                )}
-                className="px-10 py-5 bg-transparent border-2 border-white/20 text-white rounded-2xl font-bold hover:bg-white/10 transition-all"
-              >
-                Tanya Admin
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-16 text-center">
-        <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 rounded-full text-xs font-bold text-muted-foreground">
-          <span className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
-          Sistem kami mencatat stok secara otomatis saat Anda Checkout WA
-        </div>
-      </div>
+      <ContactBand
+        title="Siap belanja?"
+        text="Lihat produk dari mitra UMKM, atau tanya admin kalau ada yang belum jelas."
+        siteName={siteName}
+        adminWa={adminWa}
+        primary={{ href: "/produk", label: "Lihat produk" }}
+      />
     </main>
   );
 }

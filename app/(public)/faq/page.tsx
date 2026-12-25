@@ -1,102 +1,239 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+import ContactBand from "@/components/info/ContactBand";
+import InfoHeader from "@/components/info/InfoHeader";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { getSiteSettings } from "@/lib/site-settings";
 
-import { useState } from "react";
-import { HelpCircle, ChevronDown, ShoppingBag, CreditCard } from "lucide-react";
-import { useSite } from "@/providers/siteProvider";
+export const metadata: Metadata = {
+  title: "Pusat bantuan",
+  description:
+    "Jawaban untuk pertanyaan seputar memesan, pembayaran, akun, dan membuka toko.",
+};
 
-export default function PusatBantuanPage() {
-  const { siteName } = useSite();
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+type Faq = { q: string; a: string };
+type Group = { id: string; title: string; items: Faq[] };
 
-  const faqs = [
+export default async function PusatBantuanPage() {
+  const { siteName, adminWa, apkUrl } = await getSiteSettings();
+
+  const groups: Group[] = [
     {
-      category: "Pemesanan",
-      icon: <ShoppingBag size={20} />,
-      questions: [
+      id: "memesan",
+      title: "Memesan",
+      items: [
         {
-          q: "Kenapa saya harus checkout via WhatsApp?",
-          a: `${siteName} menggunakan pendekatan personal. Dengan WhatsApp, Anda bisa bernegosiasi langsung dengan penjual terkait detail produk atau ongkos kirim yang paling murah.`,
+          q: "Apakah harus punya akun untuk memesan?",
+          a: "Tidak. Cukup isi nama dan nomor WhatsApp di keranjang. Dengan akun, kamu bisa memantau semua pesanan di halaman Pesanan saya.",
         },
         {
-          q: "Apakah stok barang selalu akurat?",
-          a: "Ya! Saat Anda klik tombol 'Checkout WA', sistem kami otomatis mencatatkan pesanan dan mengurangi stok sementara di dashboard penjual.",
+          q: "Kenapa memesannya lewat WhatsApp?",
+          a: `${siteName} mempertemukan kamu dengan pembuat produknya. Harga akhir, ongkos kirim, dan cara bayar dibicarakan langsung dengan penjual di WhatsApp, jadi bisa disesuaikan dengan kebutuhanmu.`,
+        },
+        {
+          q: "Apa yang terjadi setelah saya menekan tombol pesan?",
+          a: "Pesananmu tercatat dengan kode seperti #K3X9A, produknya keluar dari keranjang, dan WhatsApp penjual terbuka dengan pesan yang sudah terisi. Kirim pesan itu supaya penjual tahu ada pesanan baru.",
+        },
+        {
+          q: "Apakah stok langsung berkurang saat saya memesan?",
+          a: "Belum. Stok berkurang saat penjual mengonfirmasi pesananmu. Karena itu stok bisa habis sebelum pesananmu dikonfirmasi, dan penjual akan mengabari lewat WhatsApp.",
+        },
+        {
+          q: "Berapa lama pesanan menunggu penjual?",
+          a: "Paling lama 2 hari. Pesanan yang belum diproses penjual dalam 2 hari dibatalkan otomatis. Kamu bisa memesan lagi atau menghubungi penjual lewat WhatsApp.",
+        },
+        {
+          q: "Kenapa saya tidak bisa membuat pesanan baru?",
+          a: "Satu pembeli hanya boleh punya 3 pesanan yang masih menunggu di satu toko. Tunggu salah satunya diproses atau batal otomatis. Ada juga batas jumlah pesanan per jam untuk mencegah spam, jadi coba lagi beberapa saat kemudian.",
+        },
+        {
+          q: "Bagaimana melihat status pesanan?",
+          a: "Login, lalu buka halaman Pesanan saya (tab Pesanan di HP atau menu akun di desktop). Status yang muncul: menunggu penjual, dikonfirmasi penjual, dibatalkan, batal otomatis, dan diterima.",
+        },
+        {
+          q: "Apa itu konfirmasi diterima?",
+          a: "Setelah barang sampai, penjual mengirim tautan konfirmasi lewat WhatsApp. Buka tautan itu dan tekan Sudah diterima, atau tekan tombolnya di Pesanan saya kalau kamu login. Konfirmasimu yang dihitung untuk peringkat Mitra, jadi tekan hanya setelah barang benar-benar sampai.",
         },
       ],
     },
-
     {
-      category: "Pembayaran",
-      icon: <CreditCard size={20} />,
-      questions: [
+      id: "pembayaran",
+      title: "Pembayaran dan pengiriman",
+      items: [
         {
-          q: "Bagaimana metode pembayarannya?",
-          a: "Pembayaran dilakukan secara transfer langsung ke rekening penjual atau metode lain (E-Wallet/COD) yang disepakati saat chat di WhatsApp.",
+          q: "Bagaimana cara membayar?",
+          a: `Langsung ke penjual dengan cara yang kalian sepakati di WhatsApp, misalnya transfer bank, e-wallet, atau bayar di tempat kalau penjual melayani. Pembayaran tidak lewat ${siteName}.`,
+        },
+        {
+          q: "Apakah harga di halaman produk sudah termasuk ongkos kirim?",
+          a: "Belum. Harga di halaman produk adalah harga barang. Ongkos kirim atau pengambilan di tempat kamu bicarakan dengan penjual.",
+        },
+        {
+          q: "Bagaimana kalau barang tidak sesuai atau tidak dikirim?",
+          a: `${siteName} tidak memegang uang pembeli dan bukan pihak dalam jual-beli, jadi tidak ada pengembalian dana otomatis. Selesaikan dulu dengan penjual lewat WhatsApp. Kalau ada penipuan, laporkan ke admin dengan bukti chat. Admin bisa menindak mitra yang melanggar.`,
+        },
+        {
+          q: "Bagaimana menghindari penipuan?",
+          a: "Bayar hanya ke rekening atau nomor yang disebut penjual lewat nomor WhatsApp toko di profilnya. Waspadai permintaan yang mendesak atau yang mengajak pindah ke nomor lain.",
         },
       ],
     },
+    {
+      id: "akun",
+      title: "Akun",
+      items: [
+        {
+          q: "Bagaimana cara mendaftar dan masuk?",
+          a: "Daftar dengan nama pengguna, email, dan sandi. Masuk dengan email dan sandi yang sama.",
+        },
+        {
+          q: "Email verifikasi tidak masuk, bagaimana?",
+          a: "Cek folder spam. Kamu juga bisa kirim ulang dari banner di bagian atas halaman, maksimal 3 kali per jam. Tautan verifikasi berlaku 24 jam.",
+        },
+        {
+          q: "Saya lupa sandi.",
+          a: "Di halaman masuk, pilih tautan lupa sandi, isi emailmu, lalu ikuti tautan yang dikirim. Tautan berlaku 1 jam dan hanya bisa dipakai sekali.",
+        },
+        {
+          q: "Bagaimana mengubah nama, nomor WhatsApp, atau alamat?",
+          a: "Buka Pengaturan akun dari menu akun. Di sana kamu juga bisa mengganti foto dan sandi.",
+        },
+        {
+          q: "Bagaimana menghapus akun?",
+          a: "Hubungi admin lewat WhatsApp. Lihat Kebijakan Privasi untuk apa yang terjadi pada pesanan lama.",
+        },
+      ],
+    },
+    {
+      id: "mitra",
+      title: "Membuka toko",
+      items: [
+        {
+          q: "Bagaimana cara menjadi mitra?",
+          a: `Daftar akun dan verifikasi emailmu, lalu tekan tombol bergabung sebagai mitra di beranda ${siteName}. Lengkapi profil tokomu, lalu tambah produk.`,
+        },
+        {
+          q: "Kenapa toko atau produk saya belum tampil?",
+          a: "Produk baru ditinjau admin sebelum tampil. Toko juga baru tampil ke publik setelah diverifikasi admin dan selama masa aktifnya belum habis. Status produk bisa kamu lihat di dashboard toko.",
+        },
+        {
+          q: "Apa itu masa aktif toko dan batas produk?",
+          a: "Admin mengatur masa aktif toko (misalnya masa percobaan) dan jumlah maksimal produk. Kalau masa aktif habis, toko tidak tampil sampai diperpanjang admin. Datamu tidak dihapus.",
+        },
+        {
+          q: "Bagaimana memproses pesanan masuk?",
+          a: "Buka menu Orderan di dashboard toko. Tekan Konfirmasi untuk menerima pesanan (stok berkurang) atau batalkan kalau tidak bisa dipenuhi. Tombol Hubungi pembeli membuka WhatsApp dengan pesan yang sudah terisi. Setelah barang sampai, kirim tautan konfirmasi diterima ke pembeli.",
+        },
+        {
+          q: "Bagaimana peringkat Mitra dihitung?",
+          a: "Dari jumlah pesanan yang sudah dikonfirmasi diterima oleh pembeli. Pesanan palsu atau pesanan dari toko sendiri tidak dihitung, dan merekayasa peringkat melanggar Syarat dan Ketentuan.",
+        },
+      ],
+    },
+    ...(apkUrl
+      ? [
+          {
+            id: "aplikasi",
+            title: "Aplikasi Android",
+            items: [
+              {
+                q: "Bagaimana memasang aplikasi Android?",
+                a: "Buka menu Akun, pilih Pasang aplikasi Android, lalu unduh dan pasang berkasnya. Kalau Android menanyakan izin pemasangan dari sumber lain, izinkan untuk berkas ini.",
+              },
+              {
+                q: "Apakah akun dan pesanan di aplikasi sama dengan di situs?",
+                a: "Ya. Aplikasi membuka situs yang sama, jadi akun, keranjang tersimpan, dan pesananmu sama. Isi aplikasi ikut diperbarui saat situs diperbarui.",
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: groups.flatMap((group) =>
+      group.items.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    ),
+  };
+
   return (
-    <main className="max-w-4xl mx-auto px-4 py-16">
-      <div className="text-center space-y-4 mb-20">
-        <div className="inline-flex p-4 bg-brand-100 text-brand-600 rounded-3xl mb-4">
-          <HelpCircle size={40} />
-        </div>
-        <h1 data-reveal className="font-display text-5xl font-bold">
-          Pusat Bantuan
-        </h1>
-        <p className="text-muted-foreground font-medium">
-          Ada yang bisa kami bantu? Cari jawaban cepat di sini.
-        </p>
-      </div>
+    <main className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
 
-      <div className="space-y-12">
-        {faqs.map((group, groupIdx) => (
-          <div key={groupIdx} className="space-y-4">
-            <div className="flex items-center gap-2 mb-6 ml-4">
-              <div className="text-brand-600 font-bold">{group.icon}</div>
-              <h2 className="font-display text-xs font-bold text-muted-foreground">
-                {group.category}
-              </h2>
+      <InfoHeader
+        title="Pusat bantuan"
+        intro="Jawaban untuk pertanyaan yang paling sering muncul. Kalau belum ketemu, tanya admin lewat WhatsApp."
+      />
+
+      <nav aria-label="Topik" className="mt-8 flex flex-wrap gap-2">
+        {groups.map((group) => (
+          <a
+            key={group.id}
+            href={`#${group.id}`}
+            className="rounded-full border-[1.5px] border-ink bg-card px-4 py-1.5 text-sm font-bold transition-colors hover:bg-brand-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {group.title}
+          </a>
+        ))}
+      </nav>
+
+      <div className="mt-12 space-y-14">
+        {groups.map((group) => (
+          <section key={group.id} id={group.id} className="scroll-mt-24">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight">
+              {group.title}
+            </h2>
+            <div className="mt-4 border-t-[1.5px] border-ink">
+              {group.items.map((item) => (
+                <details
+                  key={item.q}
+                  className="group border-b border-ink/15"
+                >
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 font-bold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="mt-0.5 size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                    />
+                  </summary>
+                  <p className="pb-5 leading-relaxed text-foreground/80">
+                    {item.a}
+                  </p>
+                </details>
+              ))}
             </div>
-
-            <div className="space-y-4">
-              {group.questions.map((item, qIdx) => {
-                const globalIdx = groupIdx * 10 + qIdx;
-                const isOpen = openIndex === globalIdx;
-
-                return (
-                  <div
-                    key={qIdx}
-                    className={`border-[1.5px] border-ink/15 rounded-3xl overflow-hidden transition-all ${isOpen ?"bg-brand-50/30 border-brand-200" : "bg-white "}`}
-                  >
-                    <button
-                      onClick={() => setOpenIndex(isOpen ? null : globalIdx)}
-                      className="w-full px-8 py-6 flex items-center justify-between text-left"
-                    >
-                      <span className="font-bold text-foreground">
-                        {item.q}
-                      </span>
-                      <ChevronDown
-                        size={20}
-                        className={`text-muted-foreground transition-transform duration-300 ${isOpen ?"rotate-180 text-brand-600" : ""}`}
-                      />
-                    </button>
-
-                    {isOpen && (
-                      <div className="px-8 pb-6 animate-in slide-in-from-top-2 duration-300">
-                        <p className="text-muted-foreground text-sm leading-relaxed font-medium">
-                          {item.a}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          </section>
         ))}
       </div>
+
+      <ContactBand
+        title="Belum ketemu jawabannya?"
+        text="Tanya admin lewat WhatsApp. Sebutkan kode pesanan kalau pertanyaannya soal pesanan."
+        siteName={siteName}
+        adminWa={adminWa}
+      />
+
+      <p className="mt-8 text-sm text-muted-foreground">
+        Baca juga{" "}
+        <Link href="/terms" className="font-semibold underline underline-offset-4">
+          Syarat dan Ketentuan
+        </Link>{" "}
+        dan{" "}
+        <Link href="/privacy" className="font-semibold underline underline-offset-4">
+          Kebijakan Privasi
+        </Link>
+        .
+      </p>
     </main>
   );
 }
