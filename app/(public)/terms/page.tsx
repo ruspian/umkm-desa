@@ -1,92 +1,318 @@
-import { ShieldCheck, Scale, FileText, Lock, HelpCircle } from "lucide-react";
-import Link from "next/link";
+import type { Metadata } from "next";
+import ContactBand from "@/components/info/ContactBand";
+import InfoHeader from "@/components/info/InfoHeader";
+import LegalDocument, { type Clause } from "@/components/info/LegalDocument";
+import { A, P, Ul } from "@/components/info/prose";
+import { LEGAL_UPDATED } from "@/lib/legal";
 import { getSiteSettings } from "@/lib/site-settings";
+import { buildWaLink } from "@/lib/wa";
+
+export const metadata: Metadata = {
+  title: "Syarat dan ketentuan",
+  description:
+    "Aturan memakai platform: hak dan kewajiban pembeli dan mitra, pembayaran, barang terlarang, dan batas tanggung jawab.",
+};
 
 export default async function TermsPage() {
   const { siteName, adminWa } = await getSiteSettings();
 
-  const sections = [
+  const clauses: Clause[] = [
     {
-      icon: <FileText className="text-brand-600" />,
-      title: "Ketentuan Umum",
-      content:
-        `${siteName} adalah platform penghubung antara pelaku UMKM dengan pembeli. Dengan menggunakan layanan kami, Anda menyetujui untuk memberikan data yang akurat dan bertanggung jawab atas keamanan akun Anda sendiri.`,
+      id: "layanan",
+      title: "Tentang layanan",
+      body: (
+        <>
+          <P>
+            {siteName} adalah platform yang mempertemukan pembeli dengan pelaku
+            UMKM (disebut mitra). Kami menyediakan katalog produk, pencatatan
+            pesanan, dan dashboard untuk penjual.
+          </P>
+          <P>
+            {siteName} bukan penjual dan bukan pihak dalam jual-beli antara
+            pembeli dan mitra. Kami tidak memegang uang pembeli, tidak mengirim
+            barang, dan tidak menjamin kualitas barang. Pembayaran dan
+            pengiriman dilakukan langsung antara pembeli dan penjual di luar{" "}
+            {siteName}.
+          </P>
+          <P>
+            Dengan memakai situs atau aplikasi {siteName}, kamu menyetujui
+            ketentuan ini. Kalau tidak setuju, mohon berhenti menggunakannya.
+          </P>
+        </>
+      ),
     },
     {
-      icon: <Scale className="text-brand-600" />,
-      title: "Hak & Kewajiban Penjual",
-      content:
-        "Penjual wajib memastikan stok barang akurat. Transaksi dilakukan via WhatsApp, namun data pesanan yang tercatat di dashboard tetap menjadi acuan stok. Penjual dilarang menjual barang ilegal atau melanggar hak cipta.",
+      id: "akun",
+      title: "Akun",
+      body: (
+        <Ul>
+          <li>
+            Pembeli boleh memesan tanpa akun. Akun dibutuhkan untuk melihat
+            riwayat pesanan dan untuk membuka toko.
+          </li>
+          <li>
+            Isi data dengan benar dan jaga kerahasiaan sandimu. Semua kegiatan
+            dari akunmu menjadi tanggung jawabmu.
+          </li>
+          <li>
+            Satu orang satu akun. Jangan memakai identitas orang lain.
+          </li>
+          <li>
+            Email harus terverifikasi sebelum kamu membuka toko. Tautan
+            verifikasi berlaku 24 jam.
+          </li>
+          <li>
+            Pengguna di bawah 18 tahun sebaiknya didampingi orang tua atau
+            wali.
+          </li>
+        </Ul>
+      ),
     },
     {
-      icon: <ShieldCheck className="text-brand-600" />,
-      title: "Keamanan Transaksi",
-      content:
-        "Kami memfasilitasi pencatatan pesanan, namun pembayaran dilakukan langsung antara pembeli dan penjual. Pastikan Anda melakukan konfirmasi pembayaran hanya kepada nomor WhatsApp resmi yang tertera di profil toko.",
+      id: "pembeli",
+      title: "Ketentuan untuk pembeli",
+      body: (
+        <Ul>
+          <li>
+            Isi nama dan nomor WhatsApp yang benar dan bisa dihubungi. Penjual
+            memakai nomor itu untuk memproses pesananmu.
+          </li>
+          <li>
+            Pesanan di {siteName} adalah permintaan membeli. Jual-beli berlaku
+            setelah kamu dan penjual sepakat di WhatsApp tentang harga, ongkos
+            kirim, dan cara bayar.
+          </li>
+          <li>
+            Pesanan yang belum diproses penjual dalam 2 hari dibatalkan
+            otomatis.
+          </li>
+          <li>
+            Satu pembeli maksimal punya 3 pesanan menunggu di satu toko, dan
+            ada batas jumlah pesanan per jam untuk mencegah spam.
+          </li>
+          <li>
+            Dilarang membuat pesanan palsu atau main-main, mengirim spam, atau
+            memesan dari toko sendiri.
+          </li>
+          <li>
+            Tekan Sudah diterima hanya setelah barang benar-benar sampai.
+          </li>
+        </Ul>
+      ),
     },
     {
-      icon: <Lock className="text-brand-600" />,
-      title: "Privasi Data",
-      content:
-        `Data pribadi Anda hanya digunakan untuk keperluan transaksi dan pengembangan layanan ${siteName}. Kami tidak akan menjual data Anda kepada pihak ketiga tanpa persetujuan eksplisit dari Anda.`,
+      id: "mitra",
+      title: "Ketentuan untuk mitra",
+      body: (
+        <Ul>
+          <li>
+            Isi profil toko, harga, stok, dan deskripsi produk dengan jujur,
+            dan perbarui kalau berubah.
+          </li>
+          <li>
+            Produk baru ditinjau admin sebelum tampil, dan admin dapat
+            menyetujui atau menolaknya. Toko tampil ke publik setelah
+            diverifikasi admin dan selama masa aktifnya belum habis.
+          </li>
+          <li>
+            Masa aktif toko dan batas jumlah produk diatur admin dan bisa
+            berbeda antar toko.
+          </li>
+          <li>
+            Proses pesanan masuk dengan cepat: konfirmasi (stok berkurang) atau
+            batalkan, dan kabari pembeli lewat WhatsApp. Kirim tautan
+            konfirmasi diterima setelah barang sampai.
+          </li>
+          <li>
+            Kamu bertanggung jawab atas barang, kualitas, pengiriman, perizinan
+            usaha, dan layanan setelah penjualan.
+          </li>
+          <li>
+            Peringkat Mitra dihitung dari pesanan yang dikonfirmasi diterima
+            oleh pembeli. Dilarang merekayasa peringkat, misalnya dengan
+            pesanan palsu atau meminta pembeli menekan konfirmasi sebelum
+            barang sampai.
+          </li>
+        </Ul>
+      ),
+    },
+    {
+      id: "larangan",
+      title: "Barang dan perilaku yang dilarang",
+      body: (
+        <>
+          <P>Dilarang menjual atau mempromosikan:</P>
+          <Ul>
+            <li>
+              barang yang dilarang hukum Indonesia, termasuk narkotika, senjata,
+              dan barang curian;
+            </li>
+            <li>barang palsu atau yang melanggar hak cipta dan merek;</li>
+            <li>
+              barang berbahaya atau yang wajib berizin tetapi tidak berizin;
+            </li>
+            <li>
+              konten yang menipu, menyesatkan, bermuatan SARA, atau pornografi.
+            </li>
+          </Ul>
+          <P>Semua pengguna juga dilarang:</P>
+          <Ul>
+            <li>mengganggu sistem atau mencoba masuk tanpa izin;</li>
+            <li>mengambil data situs secara massal dengan alat otomatis;</li>
+            <li>memakai {siteName} untuk spam atau penipuan;</li>
+            <li>menyebarkan data pribadi orang lain.</li>
+          </Ul>
+        </>
+      ),
+    },
+    {
+      id: "pembayaran",
+      title: "Pembayaran dan pengiriman",
+      body: (
+        <>
+          <P>
+            Pembayaran dan pengiriman dilakukan langsung antara pembeli dan
+            penjual lewat WhatsApp. {siteName} tidak menerima atau menahan
+            pembayaran dan tidak menjadi penengah otomatis.
+          </P>
+          <Ul>
+            <li>
+              Bayar hanya ke rekening atau nomor yang disebut penjual lewat
+              nomor WhatsApp toko yang tertera di profilnya.
+            </li>
+            <li>
+              Waspadai permintaan yang mendesak atau yang mengajak pindah ke
+              nomor lain.
+            </li>
+            <li>
+              Kalau terjadi penipuan, laporkan ke admin dengan bukti chat.
+              Admin dapat menindak mitra yang melanggar, tetapi tidak dapat
+              mengembalikan uang.
+            </li>
+          </Ul>
+        </>
+      ),
+    },
+    {
+      id: "konten",
+      title: "Konten dan hak cipta",
+      body: (
+        <>
+          <P>
+            Foto, nama, dan deskripsi yang diunggah tetap milik pemiliknya.
+            Dengan mengunggahnya, mitra memberi {siteName} izin untuk
+            menampilkannya di situs dan aplikasi, termasuk pada pratinjau
+            tautan dan hasil pencarian, selama toko aktif.
+          </P>
+          <P>
+            Mitra menjamin berhak memakai konten yang diunggah. Nama, logo, dan
+            desain {siteName} milik pengelola dan tidak boleh disalin tanpa
+            izin.
+          </P>
+        </>
+      ),
+    },
+    {
+      id: "penindakan",
+      title: "Moderasi dan penonaktifan",
+      body: (
+        <>
+          <P>
+            Admin berhak menolak atau menghapus produk, menonaktifkan toko,
+            dan menutup akun yang melanggar ketentuan ini. Pelanggaran berat
+            seperti penipuan atau barang terlarang dapat ditindak tanpa
+            pemberitahuan lebih dulu.
+          </P>
+          <P>
+            Toko yang masa aktifnya habis tidak tampil sampai diperpanjang.
+            Datanya tidak dihapus.
+          </P>
+        </>
+      ),
+    },
+    {
+      id: "tanggung-jawab",
+      title: "Batas tanggung jawab",
+      body: (
+        <>
+          <P>
+            Layanan diberikan apa adanya. Kami berusaha menjaga situs tetap
+            berjalan, tetapi tidak menjamin tanpa gangguan, misalnya karena
+            perawatan, gangguan jaringan, atau masalah pada pihak ketiga.
+          </P>
+          <P>
+            Sejauh diizinkan hukum, {siteName} tidak bertanggung jawab atas:
+          </P>
+          <Ul>
+            <li>
+              kerugian dari transaksi antara pembeli dan penjual, termasuk
+              barang yang tidak sesuai, terlambat, atau tidak dikirim;
+            </li>
+            <li>penipuan oleh pihak lain;</li>
+            <li>kerugian karena sandi atau tautan pribadimu bocor;</li>
+            <li>
+              gangguan layanan pihak ketiga seperti WhatsApp dan penyedia
+              hosting.
+            </li>
+          </Ul>
+        </>
+      ),
+    },
+    {
+      id: "perubahan",
+      title: "Perubahan ketentuan",
+      body: (
+        <P>
+          Ketentuan ini dapat berubah. Versi terbaru selalu ada di halaman ini
+          dengan tanggal pembaruan di bagian atas. Kalau kamu terus memakai{" "}
+          {siteName} setelah perubahan, kamu dianggap menyetujuinya.
+        </P>
+      ),
+    },
+    {
+      id: "hukum",
+      title: "Hukum yang berlaku",
+      body: (
+        <P>
+          Ketentuan ini tunduk pada hukum Republik Indonesia. Perselisihan
+          diusahakan selesai lewat musyawarah. Kalau tidak berhasil, diselesaikan
+          lewat jalur hukum yang berlaku di Indonesia.
+        </P>
+      ),
+    },
+    {
+      id: "kontak",
+      title: "Kontak",
+      body: (
+        <P>
+          Pertanyaan tentang ketentuan ini bisa kamu sampaikan ke admin
+          {adminWa ? (
+            <>
+              {" "}
+              lewat{" "}
+              <A href={buildWaLink(adminWa)}>WhatsApp</A>
+            </>
+          ) : null}
+          .
+        </P>
+      ),
     },
   ];
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-16">
-      <div className="text-center space-y-4 mb-20">
-        <div className="inline-flex p-4 bg-brand-100 text-brand-600 rounded-3xl mb-4">
-          <Scale size={40} />
-        </div>
-        <h1 data-reveal className="font-display text-5xl font-bold">
-          Syarat & Ketentuan
-        </h1>
-        <p className="text-muted-foreground font-medium max-w-xl mx-auto leading-relaxed">
-          Terakhir diperbarui: 4 Februari 2026. Mohon baca dengan seksama aturan
-          main di platform {siteName}.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-12">
-        {sections.map((section, index) => (
-          <section
-            key={index}
-            className="group flex flex-col md:flex-row gap-8 p-8 rounded-3xl border-[1.5px] border-ink/15 hover:border-brand-200 transition-all hover:bg-brand-50/30"
-          >
-            <div className="shrink-0 w-16 h-16 bg-white rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-              {section.icon}
-            </div>
-            <div className="space-y-3">
-              <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
-                {section.title}
-              </h2>
-              <p className="text-muted-foreground leading-relaxed font-medium">
-                {section.content}
-              </p>
-            </div>
-          </section>
-        ))}
-      </div>
-
-      <div className="mt-20 p-10 bg-ink rounded-3xl text-center space-y-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-brand-600/20 blur-3xl" />
-        <HelpCircle className="mx-auto text-brand-500" size={48} />
-        <h3 className="text-2xl font-bold text-white">
-          Punya Pertanyaan?
-        </h3>
-        <p className="text-cream/70 max-w-md mx-auto">
-          Jika ada poin yang kurang jelas, tim dukungan kami siap membantu Anda
-          memahami lebih lanjut.
-        </p>
-        {adminWa && (
-          <Link
-            href={`https://wa.me/${adminWa}`}
-            className="px-8 py-4 bg-brand-500 hover:bg-brand-600 text-ink-fixed rounded-2xl font-bold transition-all pop-btn"
-          >
-            Hubungi Admin {siteName}
-          </Link>
-        )}
-      </div>
+    <main className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+      <InfoHeader
+        title="Syarat dan ketentuan"
+        intro={`Aturan main memakai ${siteName}, untuk pembeli maupun mitra. Baca sebentar sebelum memesan atau membuka toko.`}
+        meta={`Terakhir diperbarui ${LEGAL_UPDATED}`}
+      />
+      <LegalDocument clauses={clauses} />
+      <ContactBand
+        title="Ada poin yang kurang jelas?"
+        text="Tanya admin sebelum kamu memesan atau membuka toko."
+        siteName={siteName}
+        adminWa={adminWa}
+      />
     </main>
   );
 }
