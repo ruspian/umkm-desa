@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+// Pengaturan SMTP baru terbaca saat server berjalan (di Docker, .env tidak ada
+// saat build). Tanpa ini halaman dibekukan saat build dengan email "mati".
+export const dynamic = "force-dynamic";
+
 const LupaPasswordPage = () => (
   <LupaPasswordClient mailEnabled={isMailConfigured()} />
 );
