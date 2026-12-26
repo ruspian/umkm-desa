@@ -46,6 +46,8 @@ model User {
   emailVerified DateTime?
   image         String?
   password      String?   // Wajib untuk Credentials/JWT
+  // Sesi yang dibuat sebelum waktu ini tidak berlaku lagi
+  passwordChangedAt DateTime?
   role          Role      @default(USER)
   toko          Toko?
   alamat        String? @db.Text
