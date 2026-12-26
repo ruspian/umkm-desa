@@ -4,12 +4,7 @@ import { redirect } from "next/navigation";
 import PromoKit from "@/components/PromoKit";
 import { auth } from "@/lib/auth";
 import { getBaseUrl } from "@/lib/base-url";
-import {
-  buildPromoCaptions,
-  buildQrMatrix,
-  displayUrl,
-  tokoShareUrl,
-} from "@/lib/promo";
+import { buildPromoCaptions, tokoCardInput, tokoShareUrl } from "@/lib/promo";
 import { prisma } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/site-settings";
 import { isTokoActive } from "@/lib/toko-status";
@@ -62,13 +57,31 @@ export default async function KartuPromosiPage() {
       )}
 
       <PromoKit
-        slug={toko.slug}
-        name={toko.namaToko}
-        siteName={siteName}
-        shortUrl={displayUrl(url)}
-        qr={buildQrMatrix(url)}
-        logoUrl={toko.logo}
-        captions={buildPromoCaptions(toko.namaToko, url)}
+        cards={[
+          {
+            id: "toko",
+            label: "Tokoku",
+            fileBase: toko.slug,
+            alt: `Kartu promosi ${toko.namaToko}`,
+            input: tokoCardInput({
+              name: toko.namaToko,
+              siteName,
+              url,
+              logoUrl: toko.logo,
+            }),
+            captions: buildPromoCaptions(toko.namaToko, url),
+            captionsHint:
+              "Pasang gambar kartu di status, lalu tempel teks ini sebagai keterangan.",
+            tips: {
+              title: "Supaya pembeli mau scan",
+              items: [
+                "Tempel di etalase, meja kasir, atau kemasan, setinggi mata.",
+                "Bilang ke pembeli: scan, pilih produk, lalu kirim pesanan.",
+                "Balas chat pelanggan lama dengan link tokomu, bukan menjawab satu-satu.",
+              ],
+            },
+          },
+        ]}
       />
     </div>
   );

@@ -1,29 +1,32 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Copy, Download, Printer, Send, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useInApp } from "@/lib/use-in-app";
 import { buildWaShareLink } from "@/lib/wa";
-import {
-  PROMO_SIZES,
-  renderPromoCard,
-  type PromoCardInput,
-  type PromoFormat,
-} from "@/lib/promo-card";
-import type { PromoCaption, QrMatrix } from "@/lib/promo";
+import { PROMO_SIZES, renderPromoCard, type PromoFormat } from "@/lib/promo-card";
+import type { PromoCaption, PromoCardInput } from "@/lib/promo";
 
-type PromoKitProps = {
-  slug: string;
-  name: string;
-  siteName: string;
-  shortUrl: string;
-  qr: QrMatrix;
-  logoUrl: string | null;
+// Satu kartu promosi lengkap dengan teks pendampingnya. Halaman penjual hanya
+// punya satu kartu (tokonya); halaman admin punya beberapa untuk sasaran berbeda.
+export type PromoCardSpec = {
+  id: string;
+  // nama tab sasaran, mis. "Untuk pembeli"; hanya tampil kalau kartunya lebih dari satu
+  label: string;
+  // dasar nama berkas unduhan
+  fileBase: string;
+  alt: string;
+  input: PromoCardInput;
   captions: PromoCaption[];
+  captionsHint: string;
+  tips: { title: string; items: string[] };
 };
 
-type RenderedCard = { format: PromoFormat; blob: Blob; url: string };
+type PromoKitProps = { cards: PromoCardSpec[] };
+
+// `key` = kartu + ukuran, supaya gambar kartu lain tidak tampil sesaat saat berpindah tab
+type RenderedCard = { key: string; blob: Blob; url: string };
 
 const FORMATS: { id: PromoFormat; label: string; hint: string; file: string }[] = [
   {
@@ -95,32 +98,16 @@ const printImage = (url: string) => {
   img.src = url;
 };
 
-const PromoKit = ({
-  slug,
-  name,
-  siteName,
-  shortUrl,
-  qr,
-  logoUrl,
-  captions,
-}: PromoKitProps) => {
+const PromoKit = ({ cards }: PromoKitProps) => {
   const inApp = useInApp();
   const canShareFiles = useCanShareFiles();
+  const [cardId, setCardId] = useState(cards[0]?.id);
+  const spec = cards.find((item) => item.id === cardId) ?? cards[0];
+  const { input, captions } = spec;
   const [format, setFormat] = useState<PromoFormat>("story");
   const [card, setCard] = useState<RenderedCard | null>(null);
-  const [failedFormat, setFailedFormat] = useState<PromoFormat | null>(null);
-
-  const input = useMemo<PromoCardInput>(
-    () => ({
-      name,
-      siteName,
-      shortUrl,
-      qr,
-      logoUrl,
-      markUrl: "/brand/asli-sini-logo-256.png",
-    }),
-    [name, siteName, shortUrl, qr, logoUrl],
-  );
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const renderKey = `${spec.id}:${format}`;
 
   useEffect(() => {
     let cancelled = false;
@@ -130,24 +117,24 @@ const PromoKit = ({
       .then((blob) => {
         if (cancelled) return;
         objectUrl = URL.createObjectURL(blob);
-        setCard({ format, blob, url: objectUrl });
-        setFailedFormat(null);
+        setCard({ key: renderKey, blob, url: objectUrl });
+        setFailedKey(null);
       })
       .catch(() => {
-        if (!cancelled) setFailedFormat(format);
+        if (!cancelled) setFailedKey(renderKey);
       });
 
     return () => {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [format, input]);
+  }, [format, input, renderKey]);
 
   const current = FORMATS.find((f) => f.id === format) ?? FORMATS[0];
-  const ready = card?.format === format ? card : null;
-  const failed = failedFormat === format;
+  const ready = card?.key === renderKey ? card : null;
+  const failed = failedKey === renderKey;
   const size = PROMO_SIZES[format];
-  const fileName = `kartu-${slug}-${current.file}.png`;
+  const fileName = `kartu-${spec.fileBase}-${current.file}.png`;
 
   const handleDownload = () => {
     if (ready) downloadBlobUrl(ready.url, fileName);
@@ -182,6 +169,26 @@ const PromoKit = ({
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,22rem)_1fr]">
       <section aria-label="Pratinjau kartu" className="space-y-4">
+        {cards.length > 1 && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Sasaran kartu">
+            {cards.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={item.id === spec.id}
+                onClick={() => setCardId(item.id)}
+                className={`rounded-2xl border border-ink px-4 py-2 text-sm font-bold transition-colors ${
+                  item.id === spec.id
+                    ? "bg-brand-500 text-ink-fixed"
+                    : "bg-white text-foreground hover:bg-crust"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="flex gap-2">
           {FORMATS.map((item) => (
             <button
@@ -207,7 +214,7 @@ const PromoKit = ({
               src={ready.url}
               width={size.width}
               height={size.height}
-              alt={`Kartu promosi ${name}`}
+              alt={spec.alt}
               className="h-auto w-full rounded-2xl"
             />
           ) : (
@@ -270,7 +277,7 @@ const PromoKit = ({
         <div>
           <h2 className="font-display text-2xl font-extrabold">Teks siap kirim</h2>
           <p className="mt-1 font-medium text-muted-foreground">
-            Pasang gambar kartu di status, lalu tempel teks ini sebagai keterangan.
+            {spec.captionsHint}
           </p>
         </div>
 
@@ -303,11 +310,11 @@ const PromoKit = ({
         ))}
 
         <div className="rounded-3xl bg-crust p-5">
-          <h3 className="font-bold text-foreground">Supaya pembeli mau scan</h3>
+          <h3 className="font-bold text-foreground">{spec.tips.title}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm font-medium text-foreground">
-            <li>Tempel di etalase, meja kasir, atau kemasan, setinggi mata.</li>
-            <li>Bilang ke pembeli: scan, pilih produk, lalu kirim pesanan.</li>
-            <li>Balas chat pelanggan lama dengan link tokomu, bukan menjawab satu-satu.</li>
+            {spec.tips.items.map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
           </ul>
         </div>
       </section>

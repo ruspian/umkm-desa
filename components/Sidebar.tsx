@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Store,
   BoxIcon,
+  QrCode,
 } from "lucide-react";
 import PanelSidebar, { type PanelMenuItem } from "@/components/PanelSidebar";
 
@@ -25,6 +26,11 @@ const menuItems: PanelMenuItem[] = [
     name: "Kurasi Toko",
     icon: <ShieldCheck size={20} />,
     href: "/admin/kurasi-toko",
+  },
+  {
+    name: "Template Promosi",
+    icon: <QrCode size={20} />,
+    href: "/admin/promosi",
   },
   {
     name: "Konfigurasi",
