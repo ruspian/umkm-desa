@@ -3,6 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Copy, Download, Printer, Send, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  getNativeShare,
+  isShareCancelled,
+  shareImageNative,
+} from "@/lib/native-share";
 import { useInApp } from "@/lib/use-in-app";
 import { buildWaShareLink } from "@/lib/wa";
 import { PROMO_SIZES, renderPromoCard, type PromoFormat } from "@/lib/promo-card";
@@ -57,6 +62,14 @@ const useCanShareFiles = () =>
     () => false,
   );
 
+// Di aplikasi Android, gambar dibagikan lewat lembar bagikan bawaan HP
+const useNativeShare = () =>
+  useSyncExternalStore(
+    subscribeNothing,
+    () => getNativeShare() !== null,
+    () => false,
+  );
+
 const downloadBlobUrl = (url: string, fileName: string) => {
   const link = document.createElement("a");
   link.href = url;
@@ -101,6 +114,7 @@ const printImage = (url: string) => {
 const PromoKit = ({ cards }: PromoKitProps) => {
   const inApp = useInApp();
   const canShareFiles = useCanShareFiles();
+  const nativeShare = useNativeShare();
   const [cardId, setCardId] = useState(cards[0]?.id);
   const spec = cards.find((item) => item.id === cardId) ?? cards[0];
   const { input, captions } = spec;
@@ -138,6 +152,17 @@ const PromoKit = ({ cards }: PromoKitProps) => {
 
   const handleDownload = () => {
     if (ready) downloadBlobUrl(ready.url, fileName);
+  };
+
+  const handleShareNative = async () => {
+    if (!ready) return;
+
+    try {
+      await shareImageNative(ready.blob, fileName, captions[0]?.text);
+    } catch (error) {
+      if (isShareCancelled(error)) return;
+      toast.error("Gambar tidak bisa dibagikan. Coba lagi atau buka lewat Chrome.");
+    }
   };
 
   const handleShareImage = async () => {
@@ -233,16 +258,27 @@ const PromoKit = ({ cards }: PromoKitProps) => {
         <p className="text-sm font-medium text-muted-foreground">{current.hint}</p>
 
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={handleDownload}
-            disabled={!ready}
-            className="pop-btn inline-flex items-center gap-2 rounded-2xl bg-brand-500 px-5 py-3 text-sm font-bold text-ink-fixed disabled:opacity-50"
-          >
-            <Download size={16} /> Unduh gambar
-          </button>
+          {nativeShare ? (
+            <button
+              type="button"
+              onClick={handleShareNative}
+              disabled={!ready}
+              className="pop-btn inline-flex items-center gap-2 rounded-2xl bg-brand-500 px-5 py-3 text-sm font-bold text-ink-fixed disabled:opacity-50"
+            >
+              <Share2 size={16} /> Bagikan atau simpan gambar
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={!ready}
+              className="pop-btn inline-flex items-center gap-2 rounded-2xl bg-brand-500 px-5 py-3 text-sm font-bold text-ink-fixed disabled:opacity-50"
+            >
+              <Download size={16} /> Unduh gambar
+            </button>
+          )}
 
-          {canShareFiles && (
+          {canShareFiles && !nativeShare && (
             <button
               type="button"
               onClick={handleShareImage}
@@ -253,7 +289,7 @@ const PromoKit = ({ cards }: PromoKitProps) => {
             </button>
           )}
 
-          {format === "print" && (
+          {format === "print" && !nativeShare && (
             <button
               type="button"
               onClick={() => ready && printImage(ready.url)}
@@ -265,10 +301,11 @@ const PromoKit = ({ cards }: PromoKitProps) => {
           )}
         </div>
 
-        {inApp && (
+        {inApp && !nativeShare && (
           <p className="rounded-2xl bg-crust p-4 text-sm font-medium text-foreground">
             Kalau tombol unduh tidak bekerja di aplikasi, buka halaman ini lewat
-            Chrome di HP atau komputer.
+            Chrome di HP atau komputer, atau pasang aplikasi AsliSini versi
+            terbaru.
           </p>
         )}
       </section>
