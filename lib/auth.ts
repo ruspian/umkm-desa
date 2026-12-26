@@ -88,12 +88,23 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           image: true,
           role: true,
           emailVerified: true,
+          passwordChangedAt: true,
           toko: { select: { id: true } },
         },
       });
 
       // akun sudah dihapus: batalkan sesi
       if (!fresh) return null;
+
+      // password diganti atau direset setelah token ini dibuat: sesi lama
+      // (mis. yang dicuri) tidak boleh tetap hidup
+      if (
+        fresh.passwordChangedAt &&
+        typeof token.iat === "number" &&
+        token.iat * 1000 < fresh.passwordChangedAt.getTime()
+      ) {
+        return null;
+      }
 
       token.name = fresh.name ?? "";
       token.email = fresh.email ?? "";

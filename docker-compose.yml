@@ -25,6 +25,9 @@ services:
     environment:
       # di belakang proxy/tunnel, Auth.js harus mempercayai header host
       AUTH_TRUST_HOST: "true"
+      # IP pengunjung dibaca dari header yang ditulis ulang Cloudflare, bukan
+      # X-Forwarded-For yang bisa dipalsukan (dipakai untuk pembatas laju)
+      TRUSTED_IP_HEADER: cf-connecting-ip
     depends_on:
       migrate:
         condition: service_completed_successfully

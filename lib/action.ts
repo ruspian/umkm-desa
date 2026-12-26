@@ -1,5 +1,6 @@
 "use server";
 
+import { pickClientIp } from "./client-ip";
 import { prisma } from "./prisma";
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "crypto";
@@ -79,7 +80,12 @@ import {
 // ---------------------------------------------------------------------------
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_PER_EMAIL = 30;
 const UPLOAD_WINDOW_MS = 10 * 60 * 1000;
+const UPLOAD_DAY_MS = 24 * 60 * 60 * 1000;
+const UPLOAD_MAX_PER_USER_DAY = 60;
+const UPLOAD_MAX_PER_IP_HOUR = 60;
+const UPLOAD_IP_WINDOW_MS = 60 * 60 * 1000;
 const REGISTER_WINDOW_MS = 60 * 60 * 1000;
 
 class ActionError extends Error {}
@@ -113,7 +119,7 @@ const generateTempPassword = (length = 10) =>
 
 const getClientIp = async () => {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  return pickClientIp((name) => h.get(name), process.env.TRUSTED_IP_HEADER);
 };
 
 // Gambar boleh dihapus kalau tidak dipakai siapa pun, atau dipakai milik
@@ -472,12 +478,17 @@ export const LoginAction = async (data: unknown) => {
 
   const { email, password } = validatedFields.data;
 
-  // batasi percobaan login per email dan per IP
+  // Batasi percobaan login. Kunci email+IP (5x) menahan tebak password dari
+  // satu tempat tanpa membuat orang lain bisa mengunci akun korban. Batas per
+  // email saja (30x) menahan tebakan yang disebar lewat banyak IP.
+  const ip = await getClientIp();
   const emailKey = `login:email:${email}`;
-  const ipKey = `login:ip:${await getClientIp()}`;
+  const emailIpKey = `login:email-ip:${email}:${ip}`;
+  const ipKey = `login:ip:${ip}`;
 
   if (
-    (await isRateLimited(emailKey, 5)) ||
+    (await isRateLimited(emailIpKey, 5)) ||
+    (await isRateLimited(emailKey, LOGIN_MAX_PER_EMAIL)) ||
     (await isRateLimited(ipKey, 20))
   ) {
     return {
@@ -501,6 +512,7 @@ export const LoginAction = async (data: unknown) => {
       switch (error.type) {
         case "CredentialsSignin":
           await Promise.all([
+            recordAttempt(emailIpKey, LOGIN_WINDOW_MS),
             recordAttempt(emailKey, LOGIN_WINDOW_MS),
             recordAttempt(ipKey, LOGIN_WINDOW_MS),
           ]);
@@ -788,7 +800,7 @@ export const ResetPasswordWithToken = async (data: {
 
       await tx.user.update({
         where: { id: row.userId },
-        data: { password: passwordHash },
+        data: { password: passwordHash, passwordChangedAt: new Date() },
       });
 
       // buang sisa token user ini
@@ -925,12 +937,20 @@ export const SaveGeneralSettingUser = async (data: Users) => {
 
     const before = await prisma.user.findUnique({
       where: { id },
-      select: { image: true },
+      select: { image: true, email: true },
     });
+
+    // email baru belum terbukti milik user ini, jadi verifikasinya diulang
+    const emailChanged = before?.email !== email;
 
     const saveUser = await prisma.user.update({
       where: { id },
-      data: { name, email, image: image || null },
+      data: {
+        name,
+        email,
+        image: image || null,
+        ...(emailChanged ? { emailVerified: null } : {}),
+      },
       select: { id: true, name: true, email: true, image: true },
     });
 
@@ -1066,13 +1086,16 @@ export const UpdateSecurityConfig = async (data: SecurityType) => {
 
     await prisma.user.update({
       where: { id: session.user.id },
-      data: { password: await bcrypt.hash(newPassword, 12) },
+      data: {
+        password: await bcrypt.hash(newPassword, 12),
+        passwordChangedAt: new Date(),
+      },
     });
 
     revalidatePath("/admin/konfigurasi");
 
     return {
-      message: "Password berhasil diubah!",
+      message: "Password berhasil diubah! Masuk lagi dengan password baru.",
       success: true,
     };
   } catch (error) {
@@ -1102,7 +1125,15 @@ export const uploadImage = async (data?: { folder?: string }) => {
 
   // batasi jumlah upload per user
   const key = `upload:${session.user.id}`;
-  if (await isRateLimited(key, 20)) {
+  const dayKey = `upload:day:${session.user.id}`;
+  const ip = await getClientIp();
+  const ipKey = `upload:ip:${ip}`;
+
+  if (
+    (await isRateLimited(key, 20)) ||
+    (await isRateLimited(dayKey, UPLOAD_MAX_PER_USER_DAY)) ||
+    (ip !== "unknown" && (await isRateLimited(ipKey, UPLOAD_MAX_PER_IP_HOUR)))
+  ) {
     return {
       success: false,
       message: "Terlalu banyak upload, coba lagi beberapa menit lagi.",
@@ -1110,7 +1141,11 @@ export const uploadImage = async (data?: { folder?: string }) => {
   }
 
   try {
-    await recordAttempt(key, UPLOAD_WINDOW_MS);
+    await Promise.all([
+      recordAttempt(key, UPLOAD_WINDOW_MS),
+      recordAttempt(dayKey, UPLOAD_DAY_MS),
+      recordAttempt(ipKey, UPLOAD_IP_WINDOW_MS),
+    ]);
 
     return {
       success: true,
