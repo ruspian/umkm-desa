@@ -268,8 +268,34 @@ gratis. Panduannya ada di [workers/failover/README.md](workers/failover/README.m
 
 **Update ke versi terbaru**
 ```bash
-git pull && docker compose up -d --build
+git pull && docker compose --profile tunnel up -d --build
 ```
+
+**Deploy otomatis**
+Supaya server tidak tertinggal dari Vercel, skrip `scripts/deploy.sh` mengecek cabang `main` dan membangun
+ulang kalau ada commit baru. Tanpa perubahan, skrip langsung selesai tanpa melakukan apa-apa. Pasang lewat
+cron milik root (ganti path sesuai lokasi folder di servermu):
+```bash
+sudo crontab -e
+```
+```
+*/5 * * * * bash /home/pian/umkm-desa/scripts/deploy.sh >> /var/log/asli-deploy.log 2>&1
+```
+Cara kerjanya:
+- Setiap 5 menit: `git fetch`, bandingkan dengan `origin/main`, dan kalau berbeda, `git merge --ff-only`
+  lalu `docker compose --profile tunnel up -d --build`.
+- Setelah build, skrip menunggu container `app` sehat (maksimal 180 detik). Kalau tidak sehat, skrip kembali ke
+  commit sebelumnya dan tidak mengulang commit yang gagal itu sampai ada commit baru.
+- Kalau build gagal, container lama tetap berjalan, jadi web tidak mati.
+- Hanya satu deploy berjalan pada satu waktu.
+- Lihat hasilnya dengan `tail -f /var/log/asli-deploy.log`.
+
+Pengaturan lewat variabel lingkungan di baris cron: `DEPLOY_BRANCH` (bawaan `main`) dan
+`DEPLOY_HEALTH_TIMEOUT` (detik, bawaan 180).
+
+Yang tidak ikut otomatis: perubahan di `.env`. Setelah mengubah `.env`, jalankan
+`docker compose --profile tunnel up -d --force-recreate` sendiri. Folder harus bersih dari perubahan lokal
+pada berkas yang ikut berubah di `main`, kalau tidak penggabungan ditolak dan log menunjukkan galatnya.
 
 **Catatan**
 - Perubahan `NEXT_PUBLIC_*` butuh build ulang (`--build`) karena nilainya ditanam saat build.
