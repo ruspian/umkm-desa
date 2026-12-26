@@ -9,6 +9,7 @@ import {
   Save,
   CheckCircle,
   Trash2,
+  Truck,
   X,
 } from "lucide-react";
 import { TokoProps, TokoType } from "@/types/toko";
@@ -21,6 +22,13 @@ import Image from "next/image";
 import { CreateToko } from "@/lib/action";
 import { useRouter } from "next/navigation";
 import { tokoSchema } from "@/lib/zod";
+import {
+  FULFILLMENT_HINT,
+  FULFILLMENT_LABEL,
+  FULFILLMENT_METHODS,
+  normalizeFulfillment,
+  type Fulfillment,
+} from "@/lib/fulfillment";
 
 export default function PenjualProfileClient({
   dataToko,
@@ -32,6 +40,8 @@ export default function PenjualProfileClient({
     logo: dataToko?.logo || "",
     alamat: dataToko?.alamat || "",
     noWhatsapp: dataToko?.noWhatsapp || "",
+    fulfillment: normalizeFulfillment(dataToko?.fulfillment),
+    deliveryNote: dataToko?.deliveryNote || "",
   });
 
   const router = useRouter();
@@ -41,6 +51,21 @@ export default function PenjualProfileClient({
       ...prev,
       [name]: value,
     }));
+  };
+
+  // Minimal satu cara terima harus tetap aktif, kalau tidak pembeli tidak bisa memesan
+  const handleToggleFulfillment = (method: Fulfillment) => {
+    const current = normalizeFulfillment(formData.fulfillment);
+    const next = current.includes(method)
+      ? current.filter((item) => item !== method)
+      : [...current, method];
+
+    if (next.length === 0) {
+      toast.error("Pilih minimal satu cara terima barang.");
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, fulfillment: normalizeFulfillment(next) }));
   };
 
   const handleUploadLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -147,7 +172,7 @@ export default function PenjualProfileClient({
           <div className="rounded-3xl p-8 md:p-10 border-[1.5px] border-ink/15 shadow-sm space-y-8">
             <h3 className="text-2xl font-bold flex items-center gap-3">
               <Store className="text-brand-600" size={24} />{" "}
-              <span className="text-background">
+              <span className="text-foreground">
                 Informasi Toko
               </span>
             </h3>
@@ -190,7 +215,7 @@ export default function PenjualProfileClient({
           <div className="rounded-3xl p-8 md:p-10 border-[1.5px] border-ink/15 shadow-sm space-y-8">
             <h3 className="text-2xl font-bold flex items-center gap-3">
               <MapPin className="text-brand-600" size={24} />{" "}
-              <span className="text-background">
+              <span className="text-foreground">
                 Kontak & Lokasi
               </span>
             </h3>
@@ -231,6 +256,63 @@ export default function PenjualProfileClient({
                 />
               </div>
             </div>
+          </div>
+
+          <div className="rounded-3xl p-8 md:p-10 border-[1.5px] border-ink/15 shadow-sm space-y-6">
+            <h3 className="text-2xl font-bold flex items-center gap-3">
+              <Truck className="text-brand-600" size={24} />{" "}
+              <span className="text-foreground">Cara Terima Barang</span>
+            </h3>
+            <p className="text-sm font-medium text-muted-foreground">
+              Pilih cara yang kamu layani. Pembeli memilih salah satunya saat
+              memesan, jadi tidak ada yang mengira barangnya diantar kalau kamu
+              tidak mengantar.
+            </p>
+
+            <div className="grid gap-3 md:grid-cols-2">
+              {FULFILLMENT_METHODS.map((method) => {
+                const checked = normalizeFulfillment(formData.fulfillment).includes(method);
+
+                return (
+                  <label
+                    key={method}
+                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border-[1.5px] p-4 transition-colors focus-within:ring-2 focus-within:ring-brand-500/40 ${
+                      checked ? "border-ink bg-brand-100" : "border-ink/25 bg-crust"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => handleToggleFulfillment(method)}
+                      className="mt-1 size-4 accent-brand-600"
+                    />
+                    <span className="space-y-0.5">
+                      <span className="block font-bold">{FULFILLMENT_LABEL[method]}</span>
+                      <span className="block text-xs font-medium text-muted-foreground">
+                        {FULFILLMENT_HINT[method]}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+
+            {normalizeFulfillment(formData.fulfillment).includes("DELIVERY") && (
+              <div className="space-y-2">
+                <label htmlFor="deliveryNote" className="text-xs font-bold ml-1">
+                  Catatan pengantaran (boleh dikosongkan)
+                </label>
+                <input
+                  id="deliveryNote"
+                  type="text"
+                  maxLength={100}
+                  value={formData.deliveryNote ?? ""}
+                  onChange={(e) => handleInputChange("deliveryNote", e.target.value)}
+                  placeholder="Contoh: dalam desa gratis, luar desa ongkir Rp5.000"
+                  className="w-full px-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
+                />
+              </div>
+            )}
           </div>
         </div>
 

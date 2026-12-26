@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { CheckCircle2, Clock, MessageCircle, Package, XCircle } from "lucide-react";
 import { cancelOrder, confirmOrder } from "@/lib/action";
 import { OrderRow } from "@/types/order";
+import { FULFILLMENT_LABEL } from "@/lib/fulfillment";
 
 type OrderTab = "PENDING" | "COMPLETED" | "CANCELLED";
 
@@ -59,6 +60,7 @@ export default function OrderList({
         code: orderCode(order.id),
         tokoName,
         lines: order.items,
+        fulfillment: order.fulfillment,
         total: formatRupiah(order.totalPrice),
         receiveUrl:
           order.status === "COMPLETED" && order.receiveToken && !order.receivedAt
@@ -128,6 +130,11 @@ export default function OrderList({
                     <span className="text-xs font-medium text-muted-foreground">
                       {formatDateDisplay(order.createdAt)}
                     </span>
+                    {order.fulfillment && (
+                      <span className="rounded-full bg-crust px-3 py-1 text-xs font-bold text-foreground">
+                        {FULFILLMENT_LABEL[order.fulfillment]}
+                      </span>
+                    )}
                     {order.status === "COMPLETED" && (
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-bold ${

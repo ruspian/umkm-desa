@@ -1,3 +1,5 @@
+import type { Fulfillment } from "@/lib/fulfillment";
+
 export interface CartItem {
   id: string;
   name: string;
@@ -21,6 +23,15 @@ export interface CartSnapshotItem {
   id: string;
   price: number;
   stock: number;
+  tokoId?: string;
+  fulfillment?: Fulfillment[];
+  deliveryNote?: string | null;
+}
+
+// cara terima barang yang dilayani sebuah toko (dari server)
+export interface CartTokoOptions {
+  fulfillment: Fulfillment[];
+  deliveryNote: string | null;
 }
 
 export interface CartStore {

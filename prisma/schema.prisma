@@ -26,6 +26,13 @@ enum Category {
   Lainnya
 }
 
+// Cara pembeli menerima barang. Penjual memilih yang dilayani tokonya,
+// pembeli memilih salah satunya saat memesan.
+enum FulfillmentMethod {
+  PICKUP
+  DELIVERY
+}
+
 enum Role {
   USER
   ADMIN
@@ -69,6 +76,12 @@ model Toko {
   activeUntil  DateTime?
   // Batas jumlah produk khusus toko ini. null = ikut batas bawaan di WebConfig.
   productLimit Int?
+
+  // Cara terima barang yang dilayani toko. Bawaan: hanya ambil di warung,
+  // supaya pembeli tidak mengira barangnya diantar kalau penjual tidak melayani.
+  fulfillment  FulfillmentMethod[] @default([PICKUP])
+  // Catatan pengantaran, misalnya batas wilayah dan ongkir
+  deliveryNote String?
   
   // Relasi ke User
   userId      String   @unique
@@ -189,6 +202,8 @@ model Order {
 
   items         Json        // Salinan produk (id, nama, harga, jumlah) saat dipesan
   totalPrice    Int
+  // Cara terima yang dipilih pembeli. null = pesanan lama sebelum pilihan ini ada.
+  fulfillment   FulfillmentMethod?
   status        StatusOrder @default(PENDING)
   createdAt     DateTime    @default(now())
 

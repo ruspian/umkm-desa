@@ -27,6 +27,7 @@ type SeedToko = {
   verified?: boolean;
   activeUntil?: Date | null;
   noWhatsapp?: string;
+  fulfillment?: ("PICKUP" | "DELIVERY")[];
 };
 
 // Penjual + toko. Produk ikut terhapus saat user dihapus (cascade).
@@ -44,6 +45,8 @@ export const seedSeller = async (options: SeedToko = {}) => {
       noWhatsapp: options.noWhatsapp ?? randomWa(),
       isVerified: options.verified ?? true,
       activeUntil: options.activeUntil ?? null,
+      // tanpa opsi ini, bawaan database berlaku (hanya ambil di warung)
+      ...(options.fulfillment ? { fulfillment: options.fulfillment } : {}),
       userId: user.id,
     },
   });

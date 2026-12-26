@@ -23,11 +23,11 @@ export default async function CaraBelanjaPage() {
     },
     {
       title: "Isi data dan kirim pesanan",
-      body: "Di keranjang, isi nama dan nomor WhatsApp, lalu tekan tombol pesan pada toko yang kamu pilih. Tidak perlu punya akun. Pesananmu tercatat dengan kode seperti #K3X9A, dan WhatsApp penjual terbuka dengan pesan yang sudah terisi. Kirim pesan itu supaya penjual tahu.",
+      body: "Di keranjang, isi nama dan nomor WhatsApp. Pilih ambil di warung atau diantar sesuai layanan toko (kalau diantar, tulis alamatmu), lalu tekan tombol pesan pada toko yang kamu pilih. Tidak perlu punya akun. Pesananmu tercatat dengan kode seperti #K3X9A, dan WhatsApp penjual terbuka dengan pesan yang sudah terisi. Kirim pesan itu supaya penjual tahu.",
     },
     {
       title: "Tunggu penjual mengonfirmasi",
-      body: "Penjual membalas lewat WhatsApp dengan total pesanan dan menanyakan barang diambil atau diantar. Stok baru berkurang saat penjual mengonfirmasi. Ongkos kirim dan cara bayar kamu sepakati langsung dengan penjual.",
+      body: "Penjual membalas lewat WhatsApp dengan total pesanan dan cara kamu menerima barangnya. Stok baru berkurang saat penjual mengonfirmasi. Ongkos kirim (kalau ada) dan cara bayar kamu sepakati langsung dengan penjual.",
     },
     {
       title: "Terima barang, lalu konfirmasi",

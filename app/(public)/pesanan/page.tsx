@@ -10,6 +10,7 @@ import type { BuyerOrderStatus } from "@/lib/order";
 import { buildWaLink } from "@/lib/wa";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { confirmReceivedByBuyer } from "@/lib/action";
+import { FULFILLMENT_LABEL } from "@/lib/fulfillment";
 import ReceiveButton from "@/components/pesanan/ReceiveButton";
 
 export const metadata: Metadata = {
@@ -145,6 +146,11 @@ export default async function PesananPage() {
                 >
                   {order.toko.namaToko}
                 </Link>
+                {order.fulfillment && (
+                  <span className="ml-2 rounded-full bg-crust px-3 py-1 text-xs font-bold">
+                    {FULFILLMENT_LABEL[order.fulfillment]}
+                  </span>
+                )}
 
                 <ul className="mt-3 divide-y divide-ink/10 text-sm">
                   {items.map((item) => (

@@ -2,13 +2,14 @@ import ProductListSeller from "@/components/ProductListSeller";
 import { auth } from "@/lib/auth";
 import { hargaAkhir } from "@/lib/discount";
 import { prisma } from "@/lib/prisma";
-import { CalendarDays, MapPin, Package } from "lucide-react";
+import { Bike, CalendarDays, MapPin, Package, Store } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ShareToko from "@/components/ShareToko";
 import { getSiteSettings } from "@/lib/site-settings";
 import { isTokoActive } from "@/lib/toko-status";
+import { FULFILLMENT_LABEL, normalizeFulfillment } from "@/lib/fulfillment";
 
 // Judul dan gambar pratinjau saat link toko dibagikan (WhatsApp, dll)
 export const generateMetadata = async ({
@@ -107,6 +108,8 @@ export default async function TokoProfilePage({
     image: sellerInfo?.logo ?? null,
     joined: sellerInfo?.createdAt,
     totalProducts: sellerInfo?._count?.products,
+    fulfillment: normalizeFulfillment(sellerInfo.fulfillment),
+    deliveryNote: sellerInfo.deliveryNote,
   };
 
   // Olah data produk di dalam map
@@ -175,6 +178,26 @@ export default async function TokoProfilePage({
                 Bergabung {joinedLabel}
               </span>
             </div>
+            <div className="flex flex-wrap justify-center gap-2 text-sm font-bold md:justify-start">
+              {seller.fulfillment.map((method) => (
+                <span
+                  key={method}
+                  className="flex items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-brand-100 px-3 py-1"
+                >
+                  {method === "DELIVERY" ? (
+                    <Bike size={15} className="text-brand-700" />
+                  ) : (
+                    <Store size={15} className="text-brand-700" />
+                  )}
+                  {FULFILLMENT_LABEL[method]}
+                </span>
+              ))}
+            </div>
+            {seller.fulfillment.includes("DELIVERY") && seller.deliveryNote && (
+              <p className="text-sm font-medium text-muted-foreground">
+                Pengantaran: {seller.deliveryNote}
+              </p>
+            )}
             {seller.bio && (
               <p className="mx-auto max-w-2xl leading-relaxed text-muted-foreground md:mx-0">
                 {seller.bio}
