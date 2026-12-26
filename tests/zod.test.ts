@@ -63,6 +63,37 @@ describe("tokoSchema", () => {
   });
 });
 
+describe("tokoSchema: logo opsional", () => {
+  const base = {
+    namaToko: "Toko Maju",
+    deskripsi: "Menjual hasil kebun desa.",
+    alamat: "Jl. Mawar No. 1, Desa Sukamaju",
+    noWhatsapp: "081234567890",
+    fulfillment: ["PICKUP", "DELIVERY"],
+  };
+
+  it("logo dikosongkan: valid dan disimpan sebagai null", () => {
+    expect(tokoSchema.parse({ ...base, logo: "" }).logo).toBeNull();
+    expect(tokoSchema.parse({ ...base, logo: null }).logo).toBeNull();
+    expect(tokoSchema.parse(base).logo).toBeNull();
+  });
+
+  it("logo dari upload aplikasi tetap lolos", () => {
+    const url = "https://res.cloudinary.com/demo/image/upload/v1/umkm/logo.jpg";
+
+    expect(tokoSchema.parse({ ...base, logo: url }).logo).toBe(url);
+  });
+
+  it("link logo dari luar tetap ditolak", () => {
+    const result = tokoSchema.safeParse({
+      ...base,
+      logo: "https://example.com/logo.png",
+    });
+
+    expect(result.success).toBe(false);
+  });
+});
+
 describe("tokoSchema: cara terima barang", () => {
   const base = {
     namaToko: "Toko Maju",

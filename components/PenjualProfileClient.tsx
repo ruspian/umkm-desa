@@ -122,7 +122,9 @@ export default function PenjualProfileClient({
     const validate = tokoSchema.safeParse(formData);
 
     if (!validate.success) {
-      toast.error(validate.error.message);
+      toast.error(
+        validate.error.issues[0]?.message ?? "Data toko belum lengkap",
+      );
       return;
     }
 

@@ -138,7 +138,12 @@ export const tokoSchema = z.object({
     .min(10, "Deskripsi minimal 10 karakter!")
     .max(1000, "Deskripsi maksimal 1000 karakter"),
 
-  logo: imageUrlField("Logo"),
+  // Logo boleh dikosongkan (toko tanpa logo tampil dengan inisial).
+  // String kosong disimpan sebagai null.
+  logo: z
+    .union([z.literal(""), imageUrlField("Logo")])
+    .nullish()
+    .transform((value) => value || null),
 
   alamat: z
     .string()
