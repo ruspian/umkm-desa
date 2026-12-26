@@ -36,6 +36,10 @@ export default async function PusatBantuanPage() {
           a: "Pesananmu tercatat dengan kode seperti #K3X9A, produknya keluar dari keranjang, dan WhatsApp penjual terbuka dengan pesan yang sudah terisi. Kirim pesan itu supaya penjual tahu ada pesanan baru.",
         },
         {
+          q: "Barangnya diantar atau harus diambil?",
+          a: "Tergantung tokonya. Setiap toko memilih cara yang dilayani: ambil di warung, diantar, atau keduanya. Cara yang tersedia terlihat di halaman toko dan di keranjang. Kalau memilih diantar, tulis alamatmu di keranjang. Alamat itu hanya ikut di pesan WhatsApp ke penjual dan tidak disimpan di situs.",
+        },
+        {
           q: "Apakah stok langsung berkurang saat saya memesan?",
           a: "Belum. Stok berkurang saat penjual mengonfirmasi pesananmu. Karena itu stok bisa habis sebelum pesananmu dikonfirmasi, dan penjual akan mengabari lewat WhatsApp.",
         },

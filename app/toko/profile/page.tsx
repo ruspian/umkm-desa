@@ -1,6 +1,7 @@
 import PenjualProfileClient from "@/components/PenjualProfileClient";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { normalizeFulfillment } from "@/lib/fulfillment";
 import { redirect } from "next/navigation";
 
 export default async function PenjualProfilePage() {
@@ -20,6 +21,8 @@ export default async function PenjualProfilePage() {
     logo: dataToko?.logo || "",
     alamat: dataToko?.alamat || "",
     noWhatsapp: dataToko?.noWhatsapp || "",
+    fulfillment: normalizeFulfillment(dataToko?.fulfillment),
+    deliveryNote: dataToko?.deliveryNote || "",
   };
 
   const tokoVerified = dataToko?.isVerified;

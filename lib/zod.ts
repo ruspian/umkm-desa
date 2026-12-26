@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FULFILLMENT_METHODS, normalizeFulfillment } from "./fulfillment";
 import { isAllowedImageUrl } from "./image-hosts";
 import { normalizeWa } from "./wa";
 
@@ -146,6 +147,21 @@ export const tokoSchema = z.object({
     .max(100, "Alamat maksimal 100 karakter"),
 
   noWhatsapp: waField,
+
+  // Cara terima barang yang dilayani toko. Kalau tidak dikirim (halaman lama),
+  // pilihan yang sudah tersimpan tidak diubah.
+  fulfillment: z
+    .array(z.enum(FULFILLMENT_METHODS))
+    .min(1, "Pilih minimal satu cara terima barang")
+    .transform((list) => normalizeFulfillment(list))
+    .optional(),
+
+  deliveryNote: z
+    .string()
+    .trim()
+    .max(100, "Catatan pengantaran maksimal 100 karakter")
+    .nullish()
+    .transform((value) => value || null),
 });
 export type TokoSchema = z.infer<typeof tokoSchema>;
 
@@ -256,6 +272,8 @@ export const securitySchema = z
 // Harga, nama, dan total dihitung ulang di server.
 export const createOrderSchema = z.object({
   tokoId: z.string().min(1, "Toko tidak valid"),
+  // Cara terima yang dipilih pembeli. Boleh kosong kalau toko hanya melayani satu cara.
+  fulfillment: z.enum(FULFILLMENT_METHODS).optional(),
   // Pembeli tidak wajib punya akun, jadi nama dan WhatsApp diisi di keranjang
   buyer: z.object({
     name: z

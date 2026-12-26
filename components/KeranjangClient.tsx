@@ -6,7 +6,13 @@ import { createOrder, getCartSnapshot } from "@/lib/action";
 import { formatCurrency } from "@/lib/formatRupiah";
 import { buildOrderMessage, buildWaLink } from "@/lib/wa";
 import { useCart } from "@/store/cart";
-import { CartItem } from "@/types/cart";
+import { CartItem, CartTokoOptions } from "@/types/cart";
+import FulfillmentPicker, {
+  EMPTY_RECEIVE,
+  MIN_ADDRESS_LENGTH,
+  type ReceiveState,
+} from "@/components/FulfillmentPicker";
+import { normalizeFulfillment, pickFulfillment } from "@/lib/fulfillment";
 import { MessageCircle, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -58,6 +64,10 @@ export default function KeranjangClient({ account }: KeranjangClientProps) {
   const { items, buyer, updateQuantity, removeItem, setBuyer, syncItems } =
     useCart();
   const [sendingToko, setSendingToko] = useState<string | null>(null);
+  // cara terima yang dilayani tiap toko (dari server) dan pilihan pembeli
+  const [tokoOptions, setTokoOptions] = useState<Record<string, CartTokoOptions>>({});
+  const [receive, setReceive] = useState<Record<string, ReceiveState>>({});
+  const [triedToko, setTriedToko] = useState<string | null>(null);
   const rowRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
   // Isi keranjang tersimpan di browser, jadi baru dirender setelah di client
@@ -84,6 +94,15 @@ export default function KeranjangClient({ account }: KeranjangClientProps) {
 
     getCartSnapshot(ids)
       .then((snapshot) => {
+        const options: Record<string, CartTokoOptions> = {};
+        for (const entry of snapshot) {
+          options[entry.tokoId] = {
+            fulfillment: normalizeFulfillment(entry.fulfillment),
+            deliveryNote: entry.deliveryNote,
+          };
+        }
+        setTokoOptions(options);
+
         const removed = syncItems(snapshot);
         if (removed.length > 0) {
           toast.info(
@@ -131,21 +150,43 @@ export default function KeranjangClient({ account }: KeranjangClientProps) {
       return;
     }
 
+    // Pilihan hanya diwajibkan kalau data toko sudah dimuat. Kalau belum, server
+    // yang menolak dengan pesan yang jelas.
+    const options = tokoOptions[tokoId];
+    const state = receive[tokoId] ?? EMPTY_RECEIVE;
+    const method = options ? pickFulfillment(options.fulfillment, state.method) : null;
+    const address = state.address.trim();
+
+    if (options && (!method || (method === "DELIVERY" && address.length < MIN_ADDRESS_LENGTH))) {
+      setTriedToko(tokoId);
+      toast.error(
+        !method
+          ? "Pilih cara terima barang dulu."
+          : "Isi alamat pengantaran dengan lengkap.",
+      );
+      return;
+    }
+
     setSendingToko(tokoId);
     toast.promise(
       async () => {
         // Server menghitung ulang nama, harga, stok, dan total.
         const res = await createOrder({
           tokoId,
+          fulfillment: method ?? undefined,
           items: itemsToko.map((i) => ({ id: i.id, quantity: i.quantity })),
           buyer: { name: buyer.name, whatsapp: buyer.whatsapp },
         });
 
         if (!res.success || !res.data) throw new Error(res.message);
 
-        const { items: orderItems, tokoWhatsapp, code } = res.data;
+        const { items: orderItems, tokoWhatsapp, code, fulfillment } = res.data;
 
-        const message = buildOrderMessage(orderItems, code);
+        // cara terima dari server (sudah dicek terhadap layanan toko)
+        const message = buildOrderMessage(orderItems, code, {
+          method: fulfillment,
+          address,
+        });
 
         // Hapus item dari keranjang setelah pesanan tersimpan
         itemsToko.forEach((item) => removeItem(item.id));
@@ -351,6 +392,17 @@ export default function KeranjangClient({ account }: KeranjangClientProps) {
                   </li>
                 ))}
               </ul>
+
+              {tokoOptions[tokoId] && (
+                <FulfillmentPicker
+                  options={tokoOptions[tokoId]}
+                  value={receive[tokoId] ?? EMPTY_RECEIVE}
+                  onChange={(next) =>
+                    setReceive((prev) => ({ ...prev, [tokoId]: next }))
+                  }
+                  showErrors={triedToko === tokoId}
+                />
+              )}
 
               <footer className="flex flex-col gap-4 border-t-[1.5px] border-ink bg-crust px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>

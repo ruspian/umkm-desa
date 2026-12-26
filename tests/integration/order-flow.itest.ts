@@ -73,6 +73,98 @@ describe("createOrder", () => {
     expect(saved.totalPrice).toBe(51_000);
   });
 
+  describe("cara terima barang", () => {
+    const orderWith = (
+      tokoId: string,
+      productId: string,
+      fulfillment?: "PICKUP" | "DELIVERY",
+    ) =>
+      createOrder({
+        tokoId,
+        fulfillment,
+        items: [{ id: productId, quantity: 1 }],
+        buyer: { name: "Budi", whatsapp: randomWa() },
+      });
+
+    it("toko baru hanya melayani ambil di warung, dan pesanan memakainya otomatis", async () => {
+      const { toko } = await seedSeller();
+      const p = await seedProduct(toko.id);
+
+      expect(toko.fulfillment).toEqual(["PICKUP"]);
+
+      const result = await orderWith(toko.id, p.id);
+
+      expect(result.success).toBe(true);
+      expect(result.data?.fulfillment).toBe("PICKUP");
+
+      const saved = await prisma.order.findUniqueOrThrow({
+        where: { id: result.data!.orderId },
+      });
+      expect(saved.fulfillment).toBe("PICKUP");
+    });
+
+    it("menolak pengantaran di toko yang tidak mengantar, tanpa mengurangi apa pun", async () => {
+      const { toko } = await seedSeller();
+      const p = await seedProduct(toko.id);
+
+      const result = await orderWith(toko.id, p.id, "DELIVERY");
+
+      expect(result.success).toBe(false);
+      expect(result.message).toContain("tidak melayani pengantaran");
+      expect(await prisma.order.count({ where: { tokoId: toko.id } })).toBe(0);
+    });
+
+    it("toko dua cara: pilihan pembeli disimpan", async () => {
+      const { toko } = await seedSeller({ fulfillment: ["PICKUP", "DELIVERY"] });
+      const p = await seedProduct(toko.id);
+
+      const result = await orderWith(toko.id, p.id, "DELIVERY");
+
+      expect(result.success).toBe(true);
+      expect(result.data?.fulfillment).toBe("DELIVERY");
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id: result.data!.orderId } }))
+          .fulfillment,
+      ).toBe("DELIVERY");
+    });
+
+    it("toko dua cara: pembeli wajib memilih", async () => {
+      const { toko } = await seedSeller({ fulfillment: ["PICKUP", "DELIVERY"] });
+      const p = await seedProduct(toko.id);
+
+      const result = await orderWith(toko.id, p.id);
+
+      expect(result.success).toBe(false);
+      expect(result.message).toContain("Pilih cara terima");
+    });
+
+    it("toko yang hanya mengantar: otomatis diantar, ambil di warung ditolak", async () => {
+      const { toko } = await seedSeller({ fulfillment: ["DELIVERY"] });
+      const p = await seedProduct(toko.id);
+
+      expect((await orderWith(toko.id, p.id, "PICKUP")).success).toBe(false);
+
+      const auto = await orderWith(toko.id, p.id);
+      expect(auto.success).toBe(true);
+      expect(auto.data?.fulfillment).toBe("DELIVERY");
+    });
+
+    it("snapshot keranjang memuat layanan toko", async () => {
+      const { toko } = await seedSeller({ fulfillment: ["PICKUP", "DELIVERY"] });
+      const p = await seedProduct(toko.id);
+      await prisma.toko.update({
+        where: { id: toko.id },
+        data: { deliveryNote: "Dalam desa gratis" },
+      });
+
+      const [entry] = await getCartSnapshot([p.id]);
+
+      expect(entry.tokoId).toBe(toko.id);
+      expect(entry.fulfillment).toEqual(["PICKUP", "DELIVERY"]);
+      expect(entry.deliveryNote).toBe("Dalam desa gratis");
+    });
+  });
+
   it("mengaitkan pesanan ke akun kalau pembeli login", async () => {
     const { toko } = await seedSeller();
     const p = await seedProduct(toko.id);
@@ -402,7 +494,16 @@ describe("getCartSnapshot", () => {
       "tidak-ada",
     ]);
 
-    expect(snapshot).toEqual([{ id: visible.id, price: 8_000, stock: 4 }]);
+    expect(snapshot).toEqual([
+      {
+        id: visible.id,
+        price: 8_000,
+        stock: 4,
+        tokoId: toko.id,
+        fulfillment: ["PICKUP"],
+        deliveryNote: null,
+      },
+    ]);
   });
 });
 

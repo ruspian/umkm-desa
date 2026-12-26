@@ -1,3 +1,5 @@
+import type { Fulfillment } from "./fulfillment";
+
 // Normalisasi nomor WhatsApp ke format internasional tanpa tanda "+"
 // (format yang dipakai wa.me). Contoh: "0812-3456-789" -> "628123456789"
 export const normalizeWa = (raw: string | null | undefined): string => {
@@ -26,15 +28,35 @@ export const buildWaShareLink = (message: string): string =>
 
 export type OrderLine = { name: string; quantity: number };
 
-// Pesan pesanan yang langsung ke inti: salam, barang, jumlah. Kode pesanan
-// (kalau ada) ditaruh di akhir supaya penjual bisa mencocokkannya.
+export type ReceiveChoice = {
+  method: Fulfillment;
+  // alamat antar, hanya dipakai kalau method DELIVERY
+  address?: string;
+};
+
+// Baris cara terima di pesan pembeli. Alamat tidak disimpan di database, jadi
+// pesan WhatsApp inilah satu-satunya tempat penjual mendapat alamatnya.
+const receiveLines = (receive?: ReceiveChoice): string => {
+  if (!receive) return "";
+
+  if (receive.method === "PICKUP") return "\n\nCara terima: ambil di warung";
+
+  const address = receive.address?.trim();
+  return address
+    ? `\n\nCara terima: diantar\nAlamat: ${address}`
+    : "\n\nCara terima: diantar";
+};
+
+// Pesan pesanan yang langsung ke inti: salam, barang, jumlah, cara terima. Kode
+// pesanan (kalau ada) ditaruh di akhir supaya penjual bisa mencocokkannya.
 export const buildOrderMessage = (
   lines: OrderLine[],
   code?: string,
+  receive?: ReceiveChoice,
 ): string => {
   const rows = lines.map((l) => `- ${l.name} x${l.quantity}`).join("\n");
   const tail = code ? `\n\nKode pesanan: ${code}` : "";
-  return `Assalamualaikum, saya mau pesan:\n${rows}${tail}`;
+  return `Assalamualaikum, saya mau pesan:\n${rows}${receiveLines(receive)}${tail}`;
 };
 
 export type SellerReplyStatus = "PENDING" | "COMPLETED" | "CANCELLED";
@@ -50,6 +72,8 @@ export const buildSellerReplyMessage = (input: {
   total: string;
   // link konfirmasi diterima, ikut dikirim di pesan pesanan selesai
   receiveUrl?: string | null;
+  // cara terima yang dipilih pembeli (kosong untuk pesanan lama)
+  fulfillment?: Fulfillment | null;
 }): string => {
   const name = input.buyerName?.trim() || "Kak";
   const rows = input.lines.map((l) => `- ${l.name} x${l.quantity}`).join("\n");
@@ -65,5 +89,12 @@ export const buildSellerReplyMessage = (input: {
     return `Halo ${name}, mohon maaf pesanan ${input.code} di ${input.tokoName} kami batalkan. Silakan hubungi kami kalau mau memesan lagi.`;
   }
 
-  return `Halo ${name}, pesanan ${input.code} di ${input.tokoName} sudah kami terima:\n${rows}\n\nTotal ${input.total}. Mau diambil atau diantar?`;
+  const closing =
+    input.fulfillment === "PICKUP"
+      ? "Barangnya bisa diambil di warung kami. Kabari kalau mau datang ya."
+      : input.fulfillment === "DELIVERY"
+        ? "Barangnya kami antar ke alamat yang kamu kirim. Kalau alamatnya belum lengkap, kirim ulang ya."
+        : "Mau diambil atau diantar?";
+
+  return `Halo ${name}, pesanan ${input.code} di ${input.tokoName} sudah kami terima:\n${rows}\n\nTotal ${input.total}. ${closing}`;
 };

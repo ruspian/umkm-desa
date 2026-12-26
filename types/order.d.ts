@@ -1,4 +1,5 @@
 import { StatusOrder } from "@prisma/client";
+import type { Fulfillment } from "@/lib/fulfillment";
 
 // satu baris produk di dalam pesanan
 export interface OrderItem {
@@ -18,6 +19,8 @@ export interface OrderRow {
   expiresAt: string;
   buyerName: string | null;
   buyerWhatsapp: string | null;
+  // cara terima yang dipilih pembeli (null = pesanan lama)
+  fulfillment: Fulfillment | null;
   // kapan pembeli mengonfirmasi barang diterima (null = belum)
   receivedAt: string | null;
   // kunci link konfirmasi, hanya ada setelah pesanan selesai

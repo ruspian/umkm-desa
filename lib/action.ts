@@ -37,6 +37,11 @@ import {
 import { AuthError } from "next-auth";
 import { getWebConfig, WEB_CONFIG_ID } from "./config";
 import { hargaAkhir } from "./discount";
+import {
+  chooseFulfillment,
+  normalizeFulfillment,
+  type Fulfillment,
+} from "./fulfillment";
 import { normalizeWa } from "./wa";
 import { uniqueTokoSlug } from "./toko-slug";
 import { isMailConfigured, sendMail } from "./mail";
@@ -1543,7 +1548,7 @@ export const CreateToko = async (data: TokoType) => {
       };
     }
 
-    const { namaToko, deskripsi, logo, alamat, noWhatsapp } =
+    const { namaToko, deskripsi, logo, alamat, noWhatsapp, fulfillment, deliveryNote } =
       validateFields.data;
 
     // Cek apakah user SUDAH punya toko sebelumnya
@@ -1574,6 +1579,9 @@ export const CreateToko = async (data: TokoType) => {
         logo,
         alamat,
         noWhatsapp,
+        deliveryNote,
+        // tidak dikirim = jangan ubah pilihan yang sudah tersimpan
+        ...(fulfillment ? { fulfillment } : {}),
       },
       create: {
         namaToko,
@@ -1581,6 +1589,8 @@ export const CreateToko = async (data: TokoType) => {
         logo,
         alamat,
         noWhatsapp,
+        deliveryNote,
+        ...(fulfillment ? { fulfillment } : {}),
         slug: newSlug,
         userId: session.user.id,
         isVerified: false,
@@ -2013,6 +2023,7 @@ export const SaveProfilAdminConfig = async (data: ProfilAdminType) => {
 // harga, stok, dan total dihitung ulang dari database.
 export const createOrder = async (data: {
   tokoId: string;
+  fulfillment?: Fulfillment;
   items: { id: string; quantity: number }[];
   buyer: { name: string; whatsapp: string };
 }) => {
@@ -2028,7 +2039,7 @@ export const createOrder = async (data: {
     };
   }
 
-  const { tokoId, items, buyer } = validated.data;
+  const { tokoId, items, buyer, fulfillment: chosenFulfillment } = validated.data;
 
   // Tanpa akun, pembatas inilah yang menahan spam
   const ip = await getClientIp();
@@ -2065,7 +2076,14 @@ export const createOrder = async (data: {
         price: true,
         discount: true,
         stock: true,
-        toko: { select: { namaToko: true, noWhatsapp: true, userId: true } },
+        toko: {
+          select: {
+            namaToko: true,
+            noWhatsapp: true,
+            userId: true,
+            fulfillment: true,
+          },
+        },
       },
     });
 
@@ -2084,6 +2102,9 @@ export const createOrder = async (data: {
     ) {
       throw new ActionError("Kamu tidak bisa memesan dari tokomu sendiri.");
     }
+
+    const fulfillmentChoice = chooseFulfillment(toko.fulfillment, chosenFulfillment);
+    if (!fulfillmentChoice.ok) throw new ActionError(fulfillmentChoice.message);
 
     const orderItems: OrderItem[] = products.map((product) => {
       const quantity = quantityById.get(product.id) as number;
@@ -2146,6 +2167,7 @@ export const createOrder = async (data: {
         buyerWhatsapp: buyer.whatsapp,
         items: orderItems as unknown as Prisma.InputJsonValue,
         totalPrice,
+        fulfillment: fulfillmentChoice.method,
         status: "PENDING",
       },
     });
@@ -2165,6 +2187,7 @@ export const createOrder = async (data: {
         code: orderCode(newOrder.id),
         totalPrice,
         items: orderItems,
+        fulfillment: fulfillmentChoice.method,
         tokoName: toko.namaToko,
         tokoWhatsapp: toko.noWhatsapp,
       },
@@ -2194,13 +2217,22 @@ export const getCartSnapshot = async (ids: string[]) => {
       status: "Approved",
       toko: publicTokoWhere(),
     },
-    select: { id: true, price: true, discount: true, stock: true },
+    select: {
+      id: true,
+      price: true,
+      discount: true,
+      stock: true,
+      toko: { select: { id: true, fulfillment: true, deliveryNote: true } },
+    },
   });
 
   return products.map((p) => ({
     id: p.id,
     price: hargaAkhir(p.price, p.discount),
     stock: p.stock,
+    tokoId: p.toko.id,
+    fulfillment: normalizeFulfillment(p.toko.fulfillment),
+    deliveryNote: p.toko.deliveryNote,
   }));
 };
 

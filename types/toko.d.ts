@@ -1,3 +1,5 @@
+import type { Fulfillment } from "@/lib/fulfillment";
+
 export type TokoType = {
   id?: string;
   userId?: string;
@@ -16,6 +18,9 @@ export type TokoType = {
   slug?: string;
   activeUntil?: Date | null;
   productLimit?: number | null;
+  // cara terima barang yang dilayani toko
+  fulfillment?: Fulfillment[];
+  deliveryNote?: string | null;
   _count?: { products: number };
 };
 

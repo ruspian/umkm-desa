@@ -52,6 +52,28 @@ describe("buildOrderMessage", () => {
   });
 });
 
+describe("buildOrderMessage: cara terima", () => {
+  const lines = [{ name: "Kopi", quantity: 1 }];
+
+  it("ambil di warung: satu baris, tanpa alamat", () => {
+    expect(buildOrderMessage(lines, "#K3X9A", { method: "PICKUP", address: "diabaikan" })).toBe(
+      "Assalamualaikum, saya mau pesan:\n- Kopi x1\n\nCara terima: ambil di warung\n\nKode pesanan: #K3X9A",
+    );
+  });
+
+  it("diantar: memuat alamat yang sudah dirapikan", () => {
+    expect(
+      buildOrderMessage(lines, "#K3X9A", { method: "DELIVERY", address: "  Dusun 2, RT 03  " }),
+    ).toBe(
+      "Assalamualaikum, saya mau pesan:\n- Kopi x1\n\nCara terima: diantar\nAlamat: Dusun 2, RT 03\n\nKode pesanan: #K3X9A",
+    );
+  });
+
+  it("diantar tanpa alamat: tidak menulis baris alamat kosong", () => {
+    expect(buildOrderMessage(lines, undefined, { method: "DELIVERY" })).not.toContain("Alamat:");
+  });
+});
+
 describe("buildSellerReplyMessage", () => {
   const base = {
     buyerName: "Budi",
@@ -69,6 +91,22 @@ describe("buildSellerReplyMessage", () => {
     expect(text).toContain("- Keripik Pisang x2");
     expect(text).toContain("Rp 30.000");
     expect(text).toContain("diambil atau diantar");
+  });
+
+  it("pesanan baru menyesuaikan penutup dengan cara terima yang dipilih", () => {
+    const pickup = buildSellerReplyMessage({ ...base, status: "PENDING", fulfillment: "PICKUP" });
+    expect(pickup).toContain("diambil di warung");
+    expect(pickup).not.toContain("diambil atau diantar");
+
+    const delivery = buildSellerReplyMessage({ ...base, status: "PENDING", fulfillment: "DELIVERY" });
+    expect(delivery).toContain("kami antar");
+    expect(delivery).not.toContain("diambil atau diantar");
+  });
+
+  it("pesanan lama tanpa pilihan tetap menanyakan diambil atau diantar", () => {
+    expect(buildSellerReplyMessage({ ...base, status: "PENDING", fulfillment: null })).toContain(
+      "diambil atau diantar",
+    );
   });
 
   it("selesai dan batal punya pesan sendiri", () => {

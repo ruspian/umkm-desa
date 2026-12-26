@@ -63,6 +63,62 @@ describe("tokoSchema", () => {
   });
 });
 
+describe("tokoSchema: cara terima barang", () => {
+  const base = {
+    namaToko: "Toko Maju",
+    deskripsi: "Menjual hasil kebun desa.",
+    logo: "https://res.cloudinary.com/demo/image/upload/v1/umkm/logo.jpg",
+    alamat: "Jl. Mawar No. 1, Desa Sukamaju",
+    noWhatsapp: "081234567890",
+  };
+
+  it("tanpa field cara terima: pilihan tersimpan tidak diubah (undefined)", () => {
+    const result = tokoSchema.parse(base);
+
+    expect(result.fulfillment).toBeUndefined();
+    expect(result.deliveryNote).toBeNull();
+  });
+
+  it("menormalkan pilihan dan merapikan catatan", () => {
+    const result = tokoSchema.parse({
+      ...base,
+      fulfillment: ["DELIVERY", "PICKUP", "DELIVERY"],
+      deliveryNote: "  Dalam desa gratis  ",
+    });
+
+    expect(result.fulfillment).toEqual(["PICKUP", "DELIVERY"]);
+    expect(result.deliveryNote).toBe("Dalam desa gratis");
+  });
+
+  it("menolak daftar kosong, nilai asing, dan catatan terlalu panjang", () => {
+    expect(tokoSchema.safeParse({ ...base, fulfillment: [] }).success).toBe(false);
+    expect(tokoSchema.safeParse({ ...base, fulfillment: ["KURIR"] }).success).toBe(false);
+    expect(tokoSchema.safeParse({ ...base, deliveryNote: "x".repeat(101) }).success).toBe(false);
+  });
+
+  it("catatan kosong disimpan sebagai null", () => {
+    expect(tokoSchema.parse({ ...base, deliveryNote: "   " }).deliveryNote).toBeNull();
+  });
+});
+
+describe("createOrderSchema: cara terima", () => {
+  const order = {
+    tokoId: "t1",
+    items: [{ id: "p1", quantity: 1 }],
+    buyer: { name: "Budi", whatsapp: "081234567890" },
+  };
+
+  it("cara terima boleh dikosongkan", () => {
+    expect(createOrderSchema.safeParse(order).success).toBe(true);
+  });
+
+  it("menerima PICKUP dan DELIVERY, menolak yang lain", () => {
+    expect(createOrderSchema.safeParse({ ...order, fulfillment: "PICKUP" }).success).toBe(true);
+    expect(createOrderSchema.safeParse({ ...order, fulfillment: "DELIVERY" }).success).toBe(true);
+    expect(createOrderSchema.safeParse({ ...order, fulfillment: "KURIR" }).success).toBe(false);
+  });
+});
+
 describe("auth schemas", () => {
   it("login tidak menegakkan aturan password baru", () => {
     expect(loginSchema.safeParse({ email: "a@b.id", password: LEGACY_PASSWORD }).success).toBe(true);

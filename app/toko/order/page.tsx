@@ -7,6 +7,7 @@ import { storedOrderItemsSchema } from "@/lib/zod";
 import { OrderRow } from "@/types/order";
 import { getBaseUrl } from "@/lib/base-url";
 import { ORDER_EXPIRY_MS, orderExpiryCutoff } from "@/lib/order";
+import { parseFulfillment } from "@/lib/fulfillment";
 
 export default async function TokoOrderPage() {
   const session = await auth();
@@ -46,6 +47,7 @@ export default async function TokoOrderPage() {
       expiresAt: new Date(order.createdAt.getTime() + ORDER_EXPIRY_MS).toISOString(),
       buyerName: order.buyerName,
       buyerWhatsapp: order.buyerWhatsapp,
+      fulfillment: parseFulfillment(order.fulfillment),
       receivedAt: order.receivedAt?.toISOString() ?? null,
       receiveToken: order.receiveToken,
       items: parsed.success ? parsed.data : [],
