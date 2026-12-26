@@ -7,6 +7,7 @@ import { orderExpiryCutoff } from "@/lib/order";
 import {
   LayoutDashboard,
   PackagePlus,
+  QrCode,
   Store,
   ShoppingBag,
   ShoppingCart,
@@ -62,6 +63,11 @@ export default async function PenjualLayout({
       icon: <ShoppingCart size={22} />,
       href: "/toko/order",
       badge: pendingOrders,
+    },
+    {
+      name: "Kartu Promosi",
+      icon: <QrCode size={22} />,
+      href: "/toko/promosi",
     },
   ];
 
