@@ -1,4 +1,10 @@
-import { AlertTriangle, CalendarClock, Link2, PackageCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarClock,
+  Link2,
+  PackageCheck,
+  QrCode,
+} from "lucide-react";
 import Link from "next/link";
 import ShareToko from "@/components/ShareToko";
 import { formatDateDisplay } from "@/lib/formatDate";
@@ -96,7 +102,15 @@ const TokoStatusCard = ({
             /{slug}
           </p>
           {isVerified && !expired ? (
-            <ShareToko slug={slug} name={name} />
+            <div className="space-y-3">
+              <ShareToko slug={slug} name={name} />
+              <Link
+                href="/toko/promosi"
+                className="inline-flex items-center gap-2 text-sm font-bold text-brand-700 underline"
+              >
+                <QrCode size={16} /> Buat kartu QR untuk dicetak
+              </Link>
+            </div>
           ) : (
             <p className="text-sm text-muted-foreground">
               Link bisa dibagikan setelah toko diverifikasi dan masih aktif.
