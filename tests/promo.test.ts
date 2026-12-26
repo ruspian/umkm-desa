@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildBuyerCaptions,
   buildPromoCaptions,
   buildQrMatrix,
+  buildSellerCaptions,
+  buyerCardInput,
   displayUrl,
+  sellerCardInput,
+  tokoCardInput,
   tokoShareUrl,
 } from "@/lib/promo";
 import { wrapLines } from "@/lib/promo-card";
@@ -111,5 +116,61 @@ describe("wrapLines", () => {
 
   it("teks kosong tidak menghasilkan baris", () => {
     expect(wrapLines(measure, "   ", 100, 2)).toEqual([]);
+  });
+});
+
+describe("isi kartu promosi", () => {
+  const base = "https://aslisini.my.id";
+
+  it("kartu toko: judul nama toko dan QR ke link toko", () => {
+    const card = tokoCardInput({
+      name: "Keripik Bu Sari",
+      siteName: "AsliSini",
+      url: `${base}/keripik-bu-sari`,
+      logoUrl: null,
+    });
+
+    expect(card.headline).toEqual(["Pesan online", "di sini"]);
+    expect(card.title).toBe("Keripik Bu Sari");
+    expect(card.shortUrl).toBe("aslisini.my.id/keripik-bu-sari");
+    expect(card.qr).toEqual(buildQrMatrix(`${base}/keripik-bu-sari`));
+  });
+
+  it("kartu pembeli: judul memakai slogan situs, boleh kosong", () => {
+    const withSlogan = buyerCardInput({ siteName: "AsliSini", slogan: "Asli dari sini", url: base });
+    const without = buyerCardInput({ siteName: "AsliSini", slogan: "", url: base });
+
+    expect(withSlogan.title).toBe("Asli dari sini");
+    expect(without.title).toBe("");
+    expect(withSlogan.shortUrl).toBe("aslisini.my.id");
+  });
+
+  it("kartu ajakan UMKM: tanpa judul dan QR ke halaman daftar", () => {
+    const card = sellerCardInput({ siteName: "AsliSini", url: `${base}/register` });
+
+    expect(card.headline).toEqual(["Punya usaha?", "Buka toko online"]);
+    expect(card.title).toBe("");
+    expect(card.qr).toEqual(buildQrMatrix(`${base}/register`));
+  });
+});
+
+describe("teks promosi admin", () => {
+  it("teks pembeli dan penjual memuat nama situs dan link", () => {
+    const buyer = buildBuyerCaptions("AsliSini", "https://aslisini.my.id");
+    const seller = buildSellerCaptions("AsliSini", "https://aslisini.my.id/register");
+
+    for (const caption of buyer) {
+      expect(caption.text).toContain("AsliSini");
+      expect(caption.text).toContain("https://aslisini.my.id");
+    }
+    for (const caption of seller) {
+      expect(caption.text).toContain("AsliSini");
+      expect(caption.text).toContain("https://aslisini.my.id/register");
+    }
+  });
+
+  it("id teks unik di dalam satu daftar", () => {
+    const ids = buildSellerCaptions("A", "https://a.id").map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

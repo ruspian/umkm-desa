@@ -1,4 +1,4 @@
-import type { QrMatrix } from "@/lib/promo";
+import type { PromoCardInput } from "@/lib/promo";
 
 // Kartu promosi toko digambar langsung di canvas, jadi gambar yang tampil di
 // layar sama persis dengan berkas PNG yang diunduh atau dibagikan.
@@ -9,16 +9,6 @@ export type PromoFormat = "story" | "print";
 export const PROMO_SIZES: Record<PromoFormat, { width: number; height: number }> = {
   story: { width: 1080, height: 1920 },
   print: { width: 1748, height: 2480 },
-};
-
-export type PromoCardInput = {
-  name: string;
-  siteName: string;
-  // alamat tanpa "https://", dicetak di bawah QR
-  shortUrl: string;
-  qr: QrMatrix;
-  logoUrl: string | null;
-  markUrl: string;
 };
 
 const INK = "#1f1d1b";
@@ -179,12 +169,17 @@ const textBlock = (
 };
 
 const headlineBlock = (layout: Layout): Block => {
-  const { u, fonts } = layout;
+  const { ctx, input, fonts, contentWidth, u } = layout;
+  const fontOf = (size: number) => `800 ${size}px ${fonts.display}`;
+
+  // judul memakai ukuran yang sama di kedua baris, dikecilkan sampai baris terpanjang muat
+  const longest = input.headline.reduce((a, b) => (b.length > a.length ? b : a), "");
+  const size = fitFontSize(ctx, longest, fontOf, 104 * u, contentWidth);
 
   return textBlock(layout, {
-    lines: ["Pesan online", "di sini"],
-    font: `800 ${104 * u}px ${fonts.display}`,
-    lineHeight: 108 * u,
+    lines: input.headline,
+    font: fontOf(size),
+    lineHeight: size * (108 / 104),
     color: INK,
   });
 };
@@ -225,11 +220,13 @@ const logoBlock = (layout: Layout): Block | null => {
   };
 };
 
-const nameBlock = (layout: Layout): Block => {
+const titleBlock = (layout: Layout): Block | null => {
   const { ctx, input, fonts, contentWidth, u } = layout;
+  if (!input.title.trim()) return null;
+
   const font = `800 ${68 * u}px ${fonts.display}`;
   ctx.font = font;
-  const lines = wrapLines((t) => ctx.measureText(t).width, input.name, contentWidth, 2);
+  const lines = wrapLines((t) => ctx.measureText(t).width, input.title, contentWidth, 2);
 
   return textBlock(layout, { lines, font, lineHeight: 76 * u, color: BRAND_DARK });
 };
@@ -274,7 +271,7 @@ const qrBlock = (layout: Layout): Block => {
 
 const stepsBlock = (layout: Layout): Block => {
   const { ctx, fonts, contentWidth, u } = layout;
-  const text = "Scan, pilih produk, lalu kirim pesanan.";
+  const text = layout.input.steps;
   const fontOf = (size: number) => `600 ${size}px ${fonts.body}`;
   const size = fitFontSize(ctx, text, fontOf, 38 * u, contentWidth);
 
@@ -343,11 +340,12 @@ const footerBlock = (layout: Layout): Block => {
 const buildBlocks = (layout: Layout): { block: Block; gapAfter: number }[] => {
   const { u } = layout;
   const logo = logoBlock(layout);
+  const title = titleBlock(layout);
 
   return [
     { block: headlineBlock(layout), gapAfter: 44 * u },
     ...(logo ? [{ block: logo, gapAfter: 20 * u }] : []),
-    { block: nameBlock(layout), gapAfter: 52 * u },
+    ...(title ? [{ block: title, gapAfter: 52 * u }] : []),
     { block: qrBlock(layout), gapAfter: 62 * u },
     { block: stepsBlock(layout), gapAfter: 34 * u },
     { block: urlPillBlock(layout), gapAfter: 70 * u },
