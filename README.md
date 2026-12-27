@@ -84,6 +84,7 @@ types/        definisi TypeScript
    | `AUTH_URL` | Opsional. Alamat situs; dipakai juga untuk sitemap dan pratinjau link. Di Vercel otomatis memakai domain produksi |
    | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Akun Cloudinary |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Opsional. Akun SMTP untuk email verifikasi dan lupa password (lihat "Email"). Kalau kosong, fitur email mati dan lupa password lewat WhatsApp admin |
+   | `CRON_SECRET` | Opsional. Mengaktifkan pengingat masa aktif toko lewat email (lihat "Email") |
    | `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_ADMIN_WA` | Opsional, nilai awal saja. Yang dipakai situs adalah isian di Admin > Konfigurasi > Umum |
    | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` | Hanya untuk membuat admin pertama |
 
@@ -208,6 +209,29 @@ user, dan kunci SMTP dari dasbor layanannya; kodenya tidak perlu diubah.
 - `/lupa-password` mengirim link reset ke email (berlaku 1 jam, sekali pakai). Jawabannya selalu
   sama untuk email terdaftar maupun tidak, dan dibatasi per email dan per IP.
 - Akun yang sudah ada sebelum fitur ini dianggap terverifikasi.
+- Pengguna yang resmi jadi penjual (lewat "Daftar jadi penjual") menerima email selamat datang
+  berisi ajakan melengkapi profil toko.
+
+### Pengingat masa aktif toko
+
+Toko yang masa aktifnya (`activeUntil`) akan habis dalam 3 hari menerima email pengingat sekali
+(bukan setiap hari), berisi ajakan menghubungi admin lewat WhatsApp untuk perpanjang. Kalau masa
+aktif lewat tanpa diperpanjang, toko otomatis disembunyikan dari daftar publik (tanpa email
+tambahan saat itu terjadi).
+
+Fitur ini butuh satu baris cron tambahan yang memanggil endpoint `GET
+/api/cron/pengingat-masa-aktif` sekali sehari, dengan header `Authorization: Bearer <CRON_SECRET>`.
+Tanpa `CRON_SECRET` diisi, endpoint ini selalu menolak (401) dan tidak ada email terkirim.
+
+```bash
+sudo crontab -e
+```
+```
+0 8 * * * curl -s -H "Authorization: Bearer isi-CRON_SECRET-di-sini" https://aslisini.my.id/api/cron/pengingat-masa-aktif >> /var/log/asli-pengingat.log 2>&1
+```
+Ganti domain sesuai punyamu, dan samakan tokennya dengan `CRON_SECRET` di `.env`. Di Vercel (server
+cadangan), bisa dipasang lewat Vercel Cron ([vercel.com/docs/cron-jobs](https://vercel.com/docs/cron-jobs))
+kalau dibutuhkan, dengan endpoint dan secret yang sama.
 
 ## Lupa kata sandi
 
