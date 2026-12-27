@@ -13,6 +13,31 @@ type TemplateInput = {
   url: string;
 };
 
+type NoticeInput = {
+  siteName: string;
+  name: string;
+  url: string;
+};
+
+// Layout polos tanpa tombol, dipakai untuk email yang isinya informasi,
+// bukan ajakan klik satu link aksi (verifikasi/reset).
+const noticeLayout = (
+  siteName: string,
+  heading: string,
+  body: string,
+  linkLabel: string,
+  url: string,
+) => `<!doctype html>
+<html lang="id"><body style="margin:0;background:#fff8ec;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+<div style="max-width:480px;margin:0 auto;padding:24px">
+<p style="font-size:20px;font-weight:bold;margin:0 0 16px">${escapeHtml(siteName)}</p>
+<div style="background:#ffffff;border:2px solid #1c1917;border-radius:16px;padding:24px">
+<h1 style="font-size:20px;margin:0 0 12px">${escapeHtml(heading)}</h1>
+<p style="line-height:1.6;margin:0 0 20px;white-space:pre-line">${body}</p>
+<p style="margin:0"><a href="${escapeHtml(url)}" style="color:#f48c26;font-weight:bold;text-decoration:none">${escapeHtml(linkLabel)} &rarr;</a></p>
+</div>
+</div></body></html>`;
+
 const layout = (
   siteName: string,
   heading: string,
@@ -62,3 +87,47 @@ export const resetPasswordEmail = (
     "Kalau kamu tidak memintanya, abaikan email ini. Password kamu tidak berubah.",
   ),
 });
+
+export const sellerWelcomeEmail = (
+  input: NoticeInput & { tokoUrl: string },
+): Omit<MailInput, "to"> => {
+  const body = `Halo ${input.name}, terima kasih sudah mau dan percaya pada ${input.siteName}.\n\nSekarang lengkapi dulu profil tokomu (nama, alamat, nomor WhatsApp, dan cara pembeli menerima barang). Setelah itu admin akan memverifikasi tokomu supaya bisa tampil dan mulai dilihat pembeli.`;
+
+  return {
+    subject: `Selamat bergabung di ${input.siteName}`,
+    text: `${body.replace(/\n\n/g, "\n\n")}\n\nLengkapi profil toko: ${input.tokoUrl}`,
+    html: noticeLayout(
+      input.siteName,
+      "Selamat bergabung!",
+      escapeHtml(body),
+      "Lengkapi profil toko",
+      input.tokoUrl,
+    ),
+  };
+};
+
+export const trialReminderEmail = (
+  input: NoticeInput & {
+    daysLeft: number;
+    untilDate: string;
+    adminWa: string;
+  },
+): Omit<MailInput, "to"> => {
+  const hari = input.daysLeft <= 1 ? "besok" : `${input.daysLeft} hari lagi`;
+  const whatsapp = input.adminWa
+    ? `Hubungi admin lewat WhatsApp untuk perpanjang: https://wa.me/${input.adminWa}`
+    : "Hubungi admin untuk perpanjang.";
+  const body = `Halo ${input.name}, masa aktif toko ${input.name} di ${input.siteName} akan habis ${hari} (${input.untilDate}).\n\nKalau sudah lewat, toko kamu akan disembunyikan dari pembeli sampai diperpanjang lagi. ${whatsapp}`;
+
+  return {
+    subject: `Masa aktif tokomu di ${input.siteName} akan habis ${hari}`,
+    text: `${body}\n\nBuka toko: ${input.url}`,
+    html: noticeLayout(
+      input.siteName,
+      "Masa aktif tokomu akan habis",
+      escapeHtml(body),
+      "Buka halaman toko",
+      input.url,
+    ),
+  };
+};

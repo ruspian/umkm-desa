@@ -78,6 +78,10 @@ model Toko {
   activeUntil  DateTime?
   // Batas jumlah produk khusus toko ini. null = ikut batas bawaan di WebConfig.
   productLimit Int?
+  // Nilai activeUntil saat pengingat masa tenggang terakhir dikirim. Dipakai
+  // supaya satu masa aktif hanya diingatkan sekali; berubah lagi begitu admin
+  // memperpanjang, jadi pengingat baru bisa terkirim mendekati tanggal baru.
+  remindedActiveUntil DateTime?
 
   // Cara terima barang yang dilayani toko. Bawaan: hanya ambil di warung,
   // supaya pembeli tidak mengira barangnya diantar kalau penjual tidak melayani.

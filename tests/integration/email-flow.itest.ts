@@ -165,6 +165,26 @@ describe("verifikasi email", () => {
   });
 });
 
+describe("selamat datang jadi penjual", () => {
+  it("terkirim sekali saat BecomeSeller berhasil", async () => {
+    const { email, user } = await register();
+    loginAs({ id: user.id, role: "USER" });
+    await VerifyEmailWithToken(tokenFrom(lastMailTo(email)!.text));
+
+    outbox.length = 0;
+    const res = await BecomeSeller();
+    expect(res.success).toBe(true);
+
+    const mail = lastMailTo(email)!;
+    expect(mail.text).toContain("percaya pada");
+    expect(mail.text).toContain("/toko/profile");
+
+    outbox.length = 0;
+    expect((await BecomeSeller()).success).toBe(true);
+    expect(lastMailTo(email)).toBeUndefined();
+  });
+});
+
 describe("lupa password lewat email", () => {
   const seedAccount = async (plain = oldCred) => {
     const email = uniqueEmail();

@@ -46,7 +46,11 @@ import {
 import { normalizeWa } from "./wa";
 import { uniqueTokoSlug } from "./toko-slug";
 import { isMailConfigured, sendMail } from "./mail";
-import { resetPasswordEmail, verificationEmail } from "./mail-templates";
+import {
+  resetPasswordEmail,
+  sellerWelcomeEmail,
+  verificationEmail,
+} from "./mail-templates";
 import { getBaseUrl } from "./base-url";
 import { getSiteSettings } from "./site-settings";
 import {
@@ -1809,12 +1813,32 @@ export const BecomeSeller = async () => {
     }
 
     // updateMany + syarat role USER: tidak menurunkan admin atau menimpa role lain
-    await prisma.user.updateMany({
+    const changed = await prisma.user.updateMany({
       where: { id: session.user.id, role: "USER" },
       data: { role: "PENJUAL" },
     });
 
     revalidatePath("/admin/users");
+
+    // gagal kirim email tidak menggagalkan pendaftaran jadi penjual. Email dan
+    // nama diambil ulang dari database (bukan dari sesi) supaya selalu akurat.
+    if (changed.count > 0) {
+      const account = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { email: true, name: true },
+      });
+
+      if (account?.email) {
+        const { siteName } = await getSiteSettings();
+        const mail = sellerWelcomeEmail({
+          siteName,
+          name: account.name ?? "pengguna",
+          url: getBaseUrl(),
+          tokoUrl: `${getBaseUrl()}/toko/profile`,
+        });
+        await sendMail({ to: account.email, ...mail });
+      }
+    }
 
     return {
       success: true,
