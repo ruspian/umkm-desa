@@ -22,7 +22,7 @@ const LEGACY_PASSWORD = "1".repeat(6);
 const validProduct = {
   nama: "Keripik Pisang",
   price: 15000,
-  images: "https://res.cloudinary.com/demo/image/upload/v1/umkm/a.jpg",
+  images: ["https://res.cloudinary.com/demo/image/upload/v1/umkm/a.jpg"],
   stock: 10,
   description: "Keripik pisang renyah khas desa.",
   category: "Makanan",
@@ -43,9 +43,26 @@ describe("productSchema", () => {
     ["harga negatif", { price: -1 }],
     ["stok negatif", { stock: -5 }],
     ["kategori ngawur", { category: "Semua" }],
-    ["gambar dari host lain", { images: "https://evil.example/x.jpg" }],
+    ["gambar dari host lain", { images: ["https://evil.example/x.jpg"] }],
+    ["tanpa foto sama sekali", { images: [] }],
   ])("menolak %s", (_label, override) => {
     expect(productSchema.safeParse({ ...validProduct, ...override }).success).toBe(false);
+  });
+
+  it("menerima sampai 4 foto", () => {
+    const images = Array.from(
+      { length: 4 },
+      (_, i) => `https://res.cloudinary.com/demo/image/upload/v1/umkm/${i}.jpg`,
+    );
+    expect(productSchema.safeParse({ ...validProduct, images }).success).toBe(true);
+  });
+
+  it("menolak lebih dari 4 foto", () => {
+    const images = Array.from(
+      { length: 5 },
+      (_, i) => `https://res.cloudinary.com/demo/image/upload/v1/umkm/${i}.jpg`,
+    );
+    expect(productSchema.safeParse({ ...validProduct, images }).success).toBe(false);
   });
 });
 

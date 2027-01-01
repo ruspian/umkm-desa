@@ -1,25 +1,13 @@
 "use client";
 
 import { EditProduct } from "@/lib/action";
-import {
-  deleteFromCloudinary,
-  uploadToCloudinarySigned,
-} from "@/lib/cloudinary";
 import { KategoriIcon, KategoriType } from "@/types/category";
 import { EditProductProps, ProductType } from "@/types/product";
-import {
-  ImagePlus,
-  Hash,
-  Type,
-  CirclePercent,
-  CirclePile,
-  ChevronDown,
-  ListTodo,
-} from "lucide-react";
-import Image from "next/image";
+import { Hash, Type, CirclePercent, CirclePile, ChevronDown, ListTodo } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import ProductImagesField from "./ProductImagesField";
 
 export default function EditProductClient({
   product,
@@ -31,7 +19,7 @@ export default function EditProductClient({
     description: product.description || "",
     category: product.category || ("Semua" as KategoriType),
     price: product.price || 0,
-    images: product.images || "",
+    images: product.images || [],
     discount: product.discount || 0,
     stock: product.stock || 0,
   });
@@ -46,64 +34,11 @@ export default function EditProductClient({
     }));
   };
 
-  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files;
-
-    if (!file) return;
-
-    toast.promise(
-      async () => {
-        const url = await uploadToCloudinarySigned({
-          file: file[0],
-          folder: "umkm",
-          resourceType: "image",
-        });
-
-        setFormData((prev) => ({
-          ...prev,
-          images: url,
-        }));
-      },
-      {
-        loading: "Tunggu sebentar...",
-        success: "Foto berhasil diupload!",
-        error: (err) => {
-          return err.message;
-        },
-      },
-    );
-  };
-
-  const handleDeleteImage = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-
-    toast.promise(
-      async () => {
-        await deleteFromCloudinary({
-          url: formData.images,
-          resourceType: "image",
-        });
-
-        setFormData((prev) => ({
-          ...prev,
-          images: "",
-        }));
-      },
-      {
-        loading: "Tunggu sebentar...",
-        success: "Foto berhasil dihapus.",
-        error: (err) => {
-          return err.message;
-        },
-      },
-    );
-  };
-
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (
-      !formData.images ||
+      formData.images.length === 0 ||
       !formData.nama ||
       !formData.price ||
       !formData.stock
@@ -159,47 +94,11 @@ export default function EditProductClient({
               Foto Produk
             </label>
 
-            {formData.images ? (
-              <div className="relative aspect-video md:aspect-2/1 rounded-3xl overflow-hidden group border-[1.5px] border-ink shadow-pop-sm">
-                <Image
-                  src={formData?.images}
-                  alt="Preview Produk"
-                  fill
-                  sizes="(min-width:768px) 600px, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    onClick={handleDeleteImage}
-                    className="bg-red-500 text-white px-6 py-2 rounded-2xl font-bold text-sm hover:bg-red-600 transition-all"
-                    disabled={isSubmitting || !verified}
-                  >
-                    Hapus
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <label className="border-4 border-dashed border-ink/15 rounded-3xl p-12 flex flex-col items-center justify-center group hover:border-brand-200 transition-colors cursor-pointer bg-crust/50">
-                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-brand-600 group-hover:scale-110 transition-transform mb-4">
-                  <ImagePlus size={32} />
-                </div>
-                <p className="font-bold text-foreground text-center">
-                  Klik untuk upload foto utama
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Maksimal 1MB, format JPG/PNG
-                </p>
-                <input
-                  type="file"
-                  className="hidden"
-                  accept="image/*"
-                  onChange={handleUploadImage}
-                  disabled={isSubmitting || !verified}
-                />
-              </label>
-            )}
+            <ProductImagesField
+              images={formData.images}
+              onChange={(images) => handleChangeInput("images", images)}
+              disabled={isSubmitting || !verified}
+            />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

@@ -89,7 +89,7 @@ const PenjualDashboardClient = ({
                 >
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border-[1.5px] border-ink">
                     <Image
-                      src={product.images}
+                      src={product.images[0]}
                       alt={product.name}
                       fill
                       sizes="64px"

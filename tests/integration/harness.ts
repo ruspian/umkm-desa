@@ -80,7 +80,7 @@ export const seedProduct = async (
       price: overrides.price ?? 10_000,
       discount: overrides.discount ?? 0,
       stock: overrides.stock ?? 10,
-      images: "https://example.com/a.jpg",
+      images: ["https://example.com/a.jpg"],
       status: overrides.status ?? "Approved",
       tokoId,
     },

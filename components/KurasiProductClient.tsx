@@ -60,7 +60,7 @@ const KurasiProductClient = ({
             >
               <div className="relative h-64 w-full bg-gray-100 overflow-hidden">
                 <Image
-                  src={product.images}
+                  src={product.images[0]}
                   alt={product.name as string}
                   fill
                   sizes="(min-width:1024px) 25vw, (min-width:768px) 50vw, 100vw"

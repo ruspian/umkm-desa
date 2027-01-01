@@ -7,7 +7,7 @@ export type ProductType = {
   description: string;
   discount: number;
   stock: number;
-  images: string;
+  images: string[];
   category: KategoriType;
   slug?: string;
   status?: "Pending" | "Approved" | "Rejected";
@@ -37,7 +37,7 @@ export type ProductAdminType = {
   price: number;
   stock: number;
   discount: number;
-  images: string;
+  images: string[];
   createdAt: Date;
   category: KategoriType;
   description: string;
@@ -66,7 +66,7 @@ export type HomeProductType = {
   stock: number;
   discount: number | null;
   slug: string;
-  images: string;
+  images: string[];
   category: KategoriType;
   description: string;
   toko: {

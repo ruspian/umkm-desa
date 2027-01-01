@@ -10,7 +10,7 @@ type ProductList = {
   id: string;
   name: string;
   price: number;
-  images: string;
+  images: string[];
   slug: string;
   discount: number;
   hasDiscount: boolean;
@@ -57,7 +57,7 @@ const ProductListSeller = ({
             >
               <div className="relative aspect-[4/5] overflow-hidden border-b-[1.5px] border-ink bg-crust">
                 <Image
-                  src={product.images}
+                  src={product.images[0]}
                   alt={product.name}
                   fill
                   sizes="(min-width:1024px) 22vw, 50vw"

@@ -135,26 +135,32 @@ const canManageAsset = async (
 ) => {
   if (role === "ADMIN") return true;
 
-  const needle = `/${publicId}.`;
+  const needle = `%/${publicId}.%`;
 
-  const [product, toko, user] = await Promise.all([
-    prisma.product.findFirst({
-      where: { images: { contains: needle } },
-      select: { toko: { select: { userId: true } } },
-    }),
+  // images sekarang array (bukan satu kolom teks), jadi dicek via unnest
+  // di SQL mentah -- filter Prisma biasa (contains) tidak jalan di array.
+  const [productOwners, toko, user] = await Promise.all([
+    prisma.$queryRaw<{ userId: string }[]>`
+      SELECT DISTINCT t."userId" AS "userId"
+      FROM "Product" p
+      JOIN "Toko" t ON t.id = p."tokoId"
+      WHERE EXISTS (SELECT 1 FROM unnest(p.images) img WHERE img LIKE ${needle})
+    `,
     prisma.toko.findFirst({
-      where: { logo: { contains: needle } },
+      where: { logo: { contains: needle.slice(1, -1) } },
       select: { userId: true },
     }),
     prisma.user.findFirst({
-      where: { image: { contains: needle } },
+      where: { image: { contains: needle.slice(1, -1) } },
       select: { id: true },
     }),
   ]);
 
-  const owners = [product?.toko.userId, toko?.userId, user?.id].filter(
-    (id): id is string => !!id,
-  );
+  const owners = [
+    ...productOwners.map((p) => p.userId),
+    toko?.userId,
+    user?.id,
+  ].filter((id): id is string => !!id);
 
   return owners.length === 0 || owners.includes(userId);
 };
@@ -164,14 +170,18 @@ const deleteImageIfUnreferenced = async (url: string) => {
   const publicId = extractPublicId(url);
   if (!publicId) return;
 
-  const needle = `/${publicId}.`;
-  const [product, toko, user] = await Promise.all([
-    prisma.product.findFirst({ where: { images: { contains: needle } } }),
-    prisma.toko.findFirst({ where: { logo: { contains: needle } } }),
-    prisma.user.findFirst({ where: { image: { contains: needle } } }),
+  const needle = `%/${publicId}.%`;
+  const [productRows, toko, user] = await Promise.all([
+    prisma.$queryRaw<{ id: string }[]>`
+      SELECT p.id FROM "Product" p
+      WHERE EXISTS (SELECT 1 FROM unnest(p.images) img WHERE img LIKE ${needle})
+      LIMIT 1
+    `,
+    prisma.toko.findFirst({ where: { logo: { contains: needle.slice(1, -1) } } }),
+    prisma.user.findFirst({ where: { image: { contains: needle.slice(1, -1) } } }),
   ]);
 
-  if (!product && !toko && !user) await destroyByUrlQuietly(url);
+  if (productRows.length === 0 && !toko && !user) await destroyByUrlQuietly(url);
 };
 
 // ---------------------------------------------------------------------------
@@ -877,7 +887,7 @@ export const DeleteUser = async (id: string) => {
     const urls = [
       target.image,
       target.toko?.logo,
-      ...(target.toko?.products.map((p) => p.images) ?? []),
+      ...(target.toko?.products.flatMap((p) => p.images) ?? []),
     ];
     await Promise.all(urls.map((url) => destroyByUrlQuietly(url)));
 
@@ -1269,7 +1279,7 @@ export const AddProduct = async (data: ProductType) => {
     // jika belum terverifikasi, tidak dapat menambahkan produk
     if (!toko?.isVerified) {
       // hapus gambar yang baru diupload (kalau belum dipakai data lain)
-      await deleteImageIfUnreferenced(images);
+      await Promise.all(images.map(deleteImageIfUnreferenced));
 
       return {
         message: "Toko belum terverifikasi, Hubungi Admin!",
@@ -1278,7 +1288,7 @@ export const AddProduct = async (data: ProductType) => {
     }
 
     if (toko.activeUntil && toko.activeUntil <= new Date()) {
-      await deleteImageIfUnreferenced(images);
+      await Promise.all(images.map(deleteImageIfUnreferenced));
 
       return {
         message: "Masa aktif toko sudah habis. Hubungi admin untuk perpanjangan.",
@@ -1290,7 +1300,7 @@ export const AddProduct = async (data: ProductType) => {
     const limit = effectiveProductLimit(toko.productLimit, defaultProductLimit);
 
     if (limit !== null && toko._count.products >= limit) {
-      await deleteImageIfUnreferenced(images);
+      await Promise.all(images.map(deleteImageIfUnreferenced));
 
       return {
         message: `Batas ${limit} produk sudah tercapai. Hapus produk lama atau hubungi admin untuk menambah batas.`,
@@ -1397,11 +1407,17 @@ export const EditProduct = async (data: ProductType) => {
     }
 
     // Kalau isi yang dinilai kurator berubah, produk harus dikurasi ulang.
-    // Perubahan stok dan diskon tidak perlu kurasi ulang.
+    // Perubahan stok dan diskon tidak perlu kurasi ulang. Foto dibandingkan
+    // sebagai himpunan supaya sekadar menata ulang urutan (ganti sampul)
+    // tidak memicu kurasi ulang.
+    const imagesChanged =
+      JSON.stringify([...product.images].sort()) !==
+      JSON.stringify([...images].sort());
+
     const needsReview =
       product.name !== nama ||
       product.description !== description ||
-      product.images !== images ||
+      imagesChanged ||
       product.category !== category ||
       product.price !== price;
 
@@ -1422,10 +1438,10 @@ export const EditProduct = async (data: ProductType) => {
       },
     });
 
-    // hapus foto lama dari Cloudinary setelah data baru tersimpan
-    if (images !== product.images) {
-      await destroyByUrlQuietly(product.images);
-    }
+    // hapus foto yang sudah tidak dipakai lagi dari Cloudinary (yang masih
+    // dipakai di urutan baru tetap dibiarkan)
+    const removedImages = product.images.filter((url) => !images.includes(url));
+    await Promise.all(removedImages.map((url) => destroyByUrlQuietly(url)));
 
     revalidatePath("/toko/produk-saya");
     revalidatePath("/admin/products");
@@ -1504,7 +1520,7 @@ export const DeleteProduct = async (id: string) => {
       where: { id },
     });
 
-    await destroyByUrlQuietly(product.images);
+    await Promise.all(product.images.map((url) => destroyByUrlQuietly(url)));
 
     revalidatePath("/toko/produk-saya");
     revalidatePath("/admin/products");
@@ -1701,7 +1717,7 @@ export const DeleteToko = async (id: string) => {
 
     // Gambar dihapus setelah database berhasil, supaya tidak ada produk
     // yang tinggal nama tanpa foto kalau transaksi gagal.
-    const urls = [toko.logo, ...toko.products.map((p) => p.images)];
+    const urls = [toko.logo, ...toko.products.flatMap((p) => p.images)];
     await Promise.all(urls.map((url) => destroyByUrlQuietly(url)));
 
     revalidatePath("/admin/toko");
