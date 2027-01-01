@@ -1,5 +1,15 @@
 import { KategoriType } from "./category";
 
+// Satu baris varian (warna/ukuran dsb). id ada kalau sudah tersimpan di
+// database, kosong untuk baris baru yang belum disubmit dari form.
+export type ProductVariantDisplay = {
+  id?: string;
+  option1?: string;
+  option2?: string;
+  price: number;
+  stock: number;
+};
+
 export type ProductType = {
   id: string;
   nama?: string;
@@ -11,6 +21,10 @@ export type ProductType = {
   category: KategoriType;
   slug?: string;
   status?: "Pending" | "Approved" | "Rejected";
+  hasVariants?: boolean;
+  variantOption1Name?: string;
+  variantOption2Name?: string;
+  variants?: ProductVariantDisplay[];
 };
 
 export type ProductProps = {
@@ -59,6 +73,15 @@ export type ProductAdminProps = {
   totalPages: number;
 };
 
+// satu varian seperti tersimpan di database (id selalu ada)
+export type ProductVariantRow = {
+  id: string;
+  option1: string | null;
+  option2: string | null;
+  price: number;
+  stock: number;
+};
+
 export type HomeProductType = {
   id: string;
   name: string;
@@ -69,6 +92,12 @@ export type HomeProductType = {
   images: string[];
   category: KategoriType;
   description: string;
+  hasVariants: boolean;
+  variantOption1Name: string | null;
+  variantOption2Name: string | null;
+  // hanya diisi di halaman detail produk (butuh join); di kartu listing
+  // cukup hasVariants buat label "Mulai dari"
+  variants?: ProductVariantRow[];
   toko: {
     id?: string | null;
     namaToko?: string | null;

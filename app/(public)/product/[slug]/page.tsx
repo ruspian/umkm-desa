@@ -16,6 +16,7 @@ const getProduct = cache((slug: string) =>
   prisma.product.findUnique({
     where: { slug },
     include: {
+      variants: { orderBy: { createdAt: "asc" } },
       toko: {
         select: {
           id: true,

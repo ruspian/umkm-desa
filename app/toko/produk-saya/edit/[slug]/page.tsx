@@ -13,6 +13,7 @@ const EditProductPage = async ({
   const product = await prisma.product.findUnique({
     where: { slug: slug },
     include: {
+      variants: { orderBy: { createdAt: "asc" } },
       toko: {
         select: {
           isVerified: true,
@@ -36,6 +37,16 @@ const EditProductPage = async ({
     category: product.category,
     description: product.description,
     slug: product.slug,
+    hasVariants: product.hasVariants,
+    variantOption1Name: product.variantOption1Name ?? undefined,
+    variantOption2Name: product.variantOption2Name ?? undefined,
+    variants: product.variants.map((v) => ({
+      id: v.id,
+      option1: v.option1 ?? undefined,
+      option2: v.option2 ?? undefined,
+      price: v.price,
+      stock: v.stock,
+    })),
   };
   return (
     <EditProductClient

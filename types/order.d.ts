@@ -7,6 +7,8 @@ export interface OrderItem {
   name: string;
   quantity: number;
   price: number;
+  // diisi kalau item ini memesan varian tertentu (warna/ukuran dsb)
+  variantId?: string;
 }
 
 // pesanan yang ditampilkan di dashboard penjual

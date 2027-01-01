@@ -5,6 +5,7 @@ import {
   webConfigSchema,
   loginSchema,
   productSchema,
+  productVariantItemSchema,
   registerSchema,
   resetPasswordSchema,
   tokoSchema,
@@ -63,6 +64,49 @@ describe("productSchema", () => {
       (_, i) => `https://res.cloudinary.com/demo/image/upload/v1/umkm/${i}.jpg`,
     );
     expect(productSchema.safeParse({ ...validProduct, images }).success).toBe(false);
+  });
+
+  it("menerima produk dengan varian (hasVariants + variants)", () => {
+    const withVariants = {
+      ...validProduct,
+      hasVariants: true,
+      variantOption1Name: "Warna",
+      variantOption2Name: "Ukuran",
+      variants: [
+        { option1: "Merah", option2: "M", price: 15000, stock: 5 },
+        { option1: "Merah", option2: "L", price: 16000, stock: 3 },
+      ],
+    };
+    expect(productSchema.safeParse(withVariants).success).toBe(true);
+  });
+
+  it("hasVariants default false kalau tidak diisi", () => {
+    const parsed = productSchema.safeParse(validProduct);
+    expect(parsed.success && parsed.data.hasVariants).toBe(false);
+  });
+});
+
+describe("productVariantItemSchema", () => {
+  const validVariant = { option1: "Merah", option2: "M", price: 15000, stock: 5 };
+
+  it("menerima varian yang valid", () => {
+    expect(productVariantItemSchema.safeParse(validVariant).success).toBe(true);
+  });
+
+  it("menerima varian tanpa option2 (axis kedua tidak dipakai)", () => {
+    const rest = { option1: validVariant.option1, price: validVariant.price, stock: validVariant.stock };
+    expect(productVariantItemSchema.safeParse(rest).success).toBe(true);
+  });
+
+  it.each([
+    ["harga di bawah minimum", { price: 100 }],
+    ["harga bukan bilangan bulat", { price: 15000.5 }],
+    ["stok negatif", { stock: -1 }],
+    ["stok bukan bilangan bulat", { stock: 1.5 }],
+  ])("menolak %s", (_label, override) => {
+    expect(
+      productVariantItemSchema.safeParse({ ...validVariant, ...override }).success,
+    ).toBe(false);
   });
 });
 

@@ -4,6 +4,7 @@ import type { CartItem } from "@/types/cart";
 
 const item = (over: Partial<CartItem> = {}): CartItem => ({
   id: "p1",
+  productId: "p1",
   name: "Keripik",
   price: 10000,
   image: "x.jpg",
