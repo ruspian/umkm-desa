@@ -87,6 +87,35 @@ export const seedProduct = async (
   });
 };
 
+export const seedProductWithVariants = async (
+  tokoId: string,
+  variants: { option1?: string; option2?: string; price: number; stock: number }[],
+  overrides: Partial<{
+    discount: number;
+    status: "Pending" | "Approved" | "Rejected";
+  }> = {},
+) => {
+  const id = uid();
+  return prisma.product.create({
+    data: {
+      name: `Produk Varian ${id}`,
+      slug: `produk-varian-${id}`,
+      description: "Produk uji dengan varian",
+      price: Math.min(...variants.map((v) => v.price)),
+      discount: overrides.discount ?? 0,
+      stock: variants.reduce((sum, v) => sum + v.stock, 0),
+      images: ["https://example.com/a.jpg"],
+      status: overrides.status ?? "Approved",
+      tokoId,
+      hasVariants: true,
+      variantOption1Name: "Warna",
+      variantOption2Name: variants.some((v) => v.option2) ? "Ukuran" : null,
+      variants: { create: variants },
+    },
+    include: { variants: true },
+  });
+};
+
 export const loginAs = (user: { id: string; role: string } | null) => {
   mock.session = user ? { user: { id: user.id, role: user.role } } : null;
 };

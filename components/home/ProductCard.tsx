@@ -67,6 +67,7 @@ export const ProductCard = ({ product: p, large, isNew }: ProductCardProps) => {
             className={`font-display font-extrabold text-brand-700 ${ large ?"text-2xl" : "text-base"
             }`}
           >
+            {p.hasVariants && "Mulai "}
             {formatCurrency(finalPrice)}
           </span>
           {discount > 0 && (

@@ -25,6 +25,7 @@ import {
   editProductSchema,
   loginSchema,
   productSchema,
+  type ProductVariantItem,
   profileSchema,
   registerSchema,
   resetPasswordSchema,
@@ -1242,6 +1243,89 @@ export const DeleteImage = async (data: CloudinaryDelete) => {
 // ---------------------------------------------------------------------------
 
 // fungsi tambah produk
+// Validasi aturan bisnis varian yang tidak bisa dicek di zod (lihat komentar
+// di productSchema pada lib/zod.ts): kombinasi dobel, konsistensi option2
+// dengan variantOption2Name, minimal 1 varian. Kalau valid, sekalian hitung
+// price (termurah) & stock (total) yang akan dipakai sebagai ringkasan di
+// Product.
+type VariantInput = ProductVariantItem;
+
+const prepareVariants = (
+  variantOption1Name: string | undefined,
+  variantOption2Name: string | undefined,
+  variants: VariantInput[] | undefined,
+):
+  | { ok: true; price: number; stock: number; data: VariantInput[] }
+  | { ok: false; message: string } => {
+  if (!variantOption1Name) {
+    return {
+      ok: false,
+      message: 'Nama varian (misal "Warna") wajib diisi.',
+    };
+  }
+
+  const list = variants ?? [];
+
+  if (list.length === 0) {
+    return { ok: false, message: "Tambahkan minimal 1 varian." };
+  }
+
+  const seen = new Set<string>();
+
+  for (const v of list) {
+    if (!v.option1) {
+      return {
+        ok: false,
+        message: `Isi nilai "${variantOption1Name}" untuk setiap varian.`,
+      };
+    }
+
+    if (variantOption2Name && !v.option2) {
+      return {
+        ok: false,
+        message: `Isi nilai "${variantOption2Name}" untuk setiap varian.`,
+      };
+    }
+
+    if (!variantOption2Name && v.option2) {
+      return {
+        ok: false,
+        message:
+          "Ada nilai varian kedua padahal nama varian kedua belum diisi.",
+      };
+    }
+
+    const key = `${v.option1}::${v.option2 ?? ""}`;
+
+    if (seen.has(key)) {
+      return {
+        ok: false,
+        message: "Ada kombinasi varian yang sama persis, hapus salah satu.",
+      };
+    }
+
+    seen.add(key);
+  }
+
+  return {
+    ok: true,
+    price: Math.min(...list.map((v) => v.price)),
+    stock: list.reduce((sum, v) => sum + v.stock, 0),
+    data: list,
+  };
+};
+
+// tanda tangan ringkas satu set varian, dipakai buat membandingkan "apakah
+// varian berubah" tanpa peduli urutan barisnya
+const variantsSignature = (
+  list: { option1: string | null; option2: string | null; price: number; stock: number }[],
+) =>
+  JSON.stringify(
+    [...list]
+      .map((v) => `${v.option1 ?? ""}|${v.option2 ?? ""}|${v.price}|${v.stock}`)
+      .sort(),
+  );
+
 export const AddProduct = async (data: ProductType) => {
   const session = await auth();
 
@@ -1262,8 +1346,41 @@ export const AddProduct = async (data: ProductType) => {
       };
     }
 
-    const { nama, description, images, stock, discount, price, category } =
-      validateFields.data;
+    const {
+      nama,
+      description,
+      images,
+      stock,
+      discount,
+      price,
+      category,
+      hasVariants,
+      variantOption1Name,
+      variantOption2Name,
+      variants,
+    } = validateFields.data;
+
+    let finalPrice = price;
+    let finalStock = stock;
+    let variantsToCreate: VariantInput[] = [];
+
+    if (hasVariants) {
+      const prepared = prepareVariants(
+        variantOption1Name,
+        variantOption2Name,
+        variants,
+      );
+
+      if (!prepared.ok) {
+        await Promise.all(images.map(deleteImageIfUnreferenced));
+
+        return { message: prepared.message, success: false };
+      }
+
+      finalPrice = prepared.price;
+      finalStock = prepared.stock;
+      variantsToCreate = prepared.data;
+    }
 
     const toko = await prisma.toko.findUnique({
       where: { userId: session.user.id },
@@ -1316,12 +1433,27 @@ export const AddProduct = async (data: ProductType) => {
         description,
         slug: makeSlug(nama),
         images,
-        stock,
+        stock: finalStock,
         discount,
-        price,
+        price: finalPrice,
         category: category as Prisma.ProductCreateInput["category"],
         tokoId,
         status: "Pending",
+        hasVariants,
+        variantOption1Name: hasVariants ? variantOption1Name : null,
+        variantOption2Name: hasVariants ? (variantOption2Name ?? null) : null,
+        ...(hasVariants
+          ? {
+              variants: {
+                create: variantsToCreate.map((v) => ({
+                  option1: v.option1 ?? null,
+                  option2: v.option2 ?? null,
+                  price: v.price,
+                  stock: v.stock,
+                })),
+              },
+            }
+          : {}),
       },
     });
 
@@ -1365,8 +1497,20 @@ export const EditProduct = async (data: ProductType) => {
       };
     }
 
-    const { id, nama, description, images, stock, discount, price, category } =
-      validateFields.data;
+    const {
+      id,
+      nama,
+      description,
+      images,
+      stock,
+      discount,
+      price,
+      category,
+      hasVariants,
+      variantOption1Name,
+      variantOption2Name,
+      variants,
+    } = validateFields.data;
 
     // Cek status verifikasi toko
     const tokoId = await checkTokoVerified(session.user.id);
@@ -1387,6 +1531,12 @@ export const EditProduct = async (data: ProductType) => {
         price: true,
         category: true,
         status: true,
+        hasVariants: true,
+        variantOption1Name: true,
+        variantOption2Name: true,
+        variants: {
+          select: { option1: true, option2: true, price: true, stock: true },
+        },
         toko: { select: { userId: true } },
       },
     });
@@ -1406,6 +1556,26 @@ export const EditProduct = async (data: ProductType) => {
       };
     }
 
+    let finalPrice = price;
+    let finalStock = stock;
+    let variantsToCreate: VariantInput[] = [];
+
+    if (hasVariants) {
+      const prepared = prepareVariants(
+        variantOption1Name,
+        variantOption2Name,
+        variants,
+      );
+
+      if (!prepared.ok) {
+        return { message: prepared.message, success: false };
+      }
+
+      finalPrice = prepared.price;
+      finalStock = prepared.stock;
+      variantsToCreate = prepared.data;
+    }
+
     // Kalau isi yang dinilai kurator berubah, produk harus dikurasi ulang.
     // Perubahan stok dan diskon tidak perlu kurasi ulang. Foto dibandingkan
     // sebagai himpunan supaya sekadar menata ulang urutan (ganti sampul)
@@ -1414,12 +1584,27 @@ export const EditProduct = async (data: ProductType) => {
       JSON.stringify([...product.images].sort()) !==
       JSON.stringify([...images].sort());
 
+    const variantsChanged =
+      Boolean(product.hasVariants) !== Boolean(hasVariants) ||
+      (product.variantOption1Name ?? undefined) !== variantOption1Name ||
+      (product.variantOption2Name ?? undefined) !== variantOption2Name ||
+      variantsSignature(product.variants) !==
+        variantsSignature(
+          variantsToCreate.map((v) => ({
+            option1: v.option1 ?? null,
+            option2: v.option2 ?? null,
+            price: v.price,
+            stock: v.stock,
+          })),
+        );
+
     const needsReview =
       product.name !== nama ||
       product.description !== description ||
       imagesChanged ||
       product.category !== category ||
-      product.price !== price;
+      product.price !== finalPrice ||
+      variantsChanged;
 
     const nextStatus: StatusProduct =
       needsReview && product.status !== "Pending" ? "Pending" : product.status;
@@ -1430,11 +1615,27 @@ export const EditProduct = async (data: ProductType) => {
         name: nama,
         description,
         images,
-        stock,
+        stock: finalStock,
         discount,
-        price,
+        price: finalPrice,
         category: category as Prisma.ProductUpdateInput["category"],
         status: nextStatus,
+        hasVariants,
+        variantOption1Name: hasVariants ? variantOption1Name : null,
+        variantOption2Name: hasVariants ? (variantOption2Name ?? null) : null,
+        variants: {
+          deleteMany: {},
+          ...(hasVariants
+            ? {
+                create: variantsToCreate.map((v) => ({
+                  option1: v.option1 ?? null,
+                  option2: v.option2 ?? null,
+                  price: v.price,
+                  stock: v.stock,
+                })),
+              }
+            : {}),
+        },
       },
     });
 
@@ -2099,7 +2300,7 @@ export const SaveProfilAdminConfig = async (data: ProfilAdminType) => {
 export const createOrder = async (data: {
   tokoId: string;
   fulfillment?: Fulfillment;
-  items: { id: string; quantity: number }[];
+  items: { id: string; quantity: number; variantId?: string }[];
   buyer: { name: string; whatsapp: string };
 }) => {
   // Login opsional: pembeli tamu cukup mengisi nama dan WhatsApp
@@ -2132,15 +2333,28 @@ export const createOrder = async (data: {
   }
 
   try {
-    // gabungkan jika ada id produk yang dobel
-    const quantityById = new Map<string, number>();
+    // gabungkan jika ada produk (atau kombinasi varian) yang dobel; dikunci
+    // dengan productId+variantId supaya dua varian dari produk yang sama
+    // tidak tertukar jadi satu baris
+    const itemsByKey = new Map<
+      string,
+      { productId: string; variantId?: string; quantity: number }
+    >();
     for (const item of items) {
-      quantityById.set(item.id, (quantityById.get(item.id) ?? 0) + item.quantity);
+      const key = `${item.id}::${item.variantId ?? ""}`;
+      const existing = itemsByKey.get(key);
+      itemsByKey.set(key, {
+        productId: item.id,
+        variantId: item.variantId,
+        quantity: (existing?.quantity ?? 0) + item.quantity,
+      });
     }
+
+    const productIds = [...new Set([...itemsByKey.values()].map((v) => v.productId))];
 
     const products = await prisma.product.findMany({
       where: {
-        id: { in: [...quantityById.keys()] },
+        id: { in: productIds },
         tokoId,
         status: "Approved",
         toko: publicTokoWhere(),
@@ -2151,6 +2365,10 @@ export const createOrder = async (data: {
         price: true,
         discount: true,
         stock: true,
+        hasVariants: true,
+        variants: {
+          select: { id: true, option1: true, option2: true, price: true, stock: true },
+        },
         toko: {
           select: {
             namaToko: true,
@@ -2162,7 +2380,7 @@ export const createOrder = async (data: {
       },
     });
 
-    if (products.length !== quantityById.size) {
+    if (products.length !== productIds.length) {
       throw new ActionError(
         "Ada produk yang sudah tidak tersedia. Segarkan keranjang kamu.",
       );
@@ -2181,10 +2399,52 @@ export const createOrder = async (data: {
     const fulfillmentChoice = chooseFulfillment(toko.fulfillment, chosenFulfillment);
     if (!fulfillmentChoice.ok) throw new ActionError(fulfillmentChoice.message);
 
-    const orderItems: OrderItem[] = products.map((product) => {
-      const quantity = quantityById.get(product.id) as number;
+    const productsById = new Map(products.map((p) => [p.id, p]));
 
-      if (quantity > product.stock) {
+    const orderItems: OrderItem[] = [...itemsByKey.values()].map((entry) => {
+      const product = productsById.get(entry.productId);
+      // sudah dipastikan ada lewat pengecekan products.length di atas
+      if (!product) {
+        throw new ActionError(
+          "Ada produk yang sudah tidak tersedia. Segarkan keranjang kamu.",
+        );
+      }
+
+      if (product.hasVariants) {
+        if (!entry.variantId) {
+          throw new ActionError(
+            `Pilih dulu varian untuk ${product.name}.`,
+          );
+        }
+
+        const variant = product.variants.find((v) => v.id === entry.variantId);
+
+        if (!variant) {
+          throw new ActionError(
+            `Varian ${product.name} yang kamu pilih sudah tidak ada. Segarkan keranjang kamu.`,
+          );
+        }
+
+        if (entry.quantity > variant.stock) {
+          throw new ActionError(
+            `Stok ${product.name} tinggal ${variant.stock}, kurangi jumlahnya.`,
+          );
+        }
+
+        const variantLabel = [variant.option1, variant.option2]
+          .filter(Boolean)
+          .join(" - ");
+
+        return {
+          id: product.id,
+          name: variantLabel ? `${product.name} (${variantLabel})` : product.name,
+          quantity: entry.quantity,
+          price: hargaAkhir(variant.price, product.discount),
+          variantId: variant.id,
+        };
+      }
+
+      if (entry.quantity > product.stock) {
         throw new ActionError(
           `Stok ${product.name} tinggal ${product.stock}, kurangi jumlahnya.`,
         );
@@ -2193,7 +2453,7 @@ export const createOrder = async (data: {
       return {
         id: product.id,
         name: product.name,
-        quantity,
+        quantity: entry.quantity,
         price: hargaAkhir(product.price, product.discount),
       };
     });
@@ -2286,9 +2546,18 @@ export const getCartSnapshot = async (ids: string[]) => {
 
   if (cleanIds.length === 0) return [];
 
+  // id baris keranjang: productId polos, atau `${productId}::${variantId}`
+  // kalau baris itu punya varian (lihat komentar CartItem.id di types/cart.d.ts)
+  const parsed = cleanIds.map((raw) => {
+    const [productId, variantId] = raw.split("::");
+    return { raw, productId, variantId: variantId || undefined };
+  });
+
+  const productIds = [...new Set(parsed.map((p) => p.productId))];
+
   const products = await prisma.product.findMany({
     where: {
-      id: { in: cleanIds },
+      id: { in: productIds },
       status: "Approved",
       toko: publicTokoWhere(),
     },
@@ -2297,18 +2566,49 @@ export const getCartSnapshot = async (ids: string[]) => {
       price: true,
       discount: true,
       stock: true,
+      hasVariants: true,
+      variants: { select: { id: true, price: true, stock: true } },
       toko: { select: { id: true, fulfillment: true, deliveryNote: true } },
     },
   });
 
-  return products.map((p) => ({
-    id: p.id,
-    price: hargaAkhir(p.price, p.discount),
-    stock: p.stock,
-    tokoId: p.toko.id,
-    fulfillment: normalizeFulfillment(p.toko.fulfillment),
-    deliveryNote: p.toko.deliveryNote,
-  }));
+  const productById = new Map(products.map((p) => [p.id, p]));
+
+  const result: {
+    id: string;
+    price: number;
+    stock: number;
+    tokoId: string;
+    fulfillment: Fulfillment[];
+    deliveryNote: string | null;
+  }[] = [];
+
+  for (const { raw, productId, variantId } of parsed) {
+    const p = productById.get(productId);
+    if (!p) continue;
+
+    let price = hargaAkhir(p.price, p.discount);
+    let stock = p.stock;
+
+    if (p.hasVariants) {
+      const variant = p.variants.find((v) => v.id === variantId);
+      // varian sudah dihapus/diubah penjual -- buang baris ini dari keranjang
+      if (!variant) continue;
+      price = hargaAkhir(variant.price, p.discount);
+      stock = variant.stock;
+    }
+
+    result.push({
+      id: raw,
+      price,
+      stock,
+      tokoId: p.toko.id,
+      fulfillment: normalizeFulfillment(p.toko.fulfillment),
+      deliveryNote: p.toko.deliveryNote,
+    });
+  }
+
+  return result;
 };
 
 // fungsi konfirmasi orderan (stok dikurangi secara atomik)
@@ -2375,6 +2675,33 @@ export const confirmOrder = async (orderId: string) => {
       }
 
       for (const item of parsedItems.data) {
+        // item dengan varian: kurangi stok ProductVariant, bukan Product
+        if (item.variantId) {
+          const updated = await tx.productVariant.updateMany({
+            where: {
+              id: item.variantId,
+              stock: { gte: item.quantity },
+              product: { tokoId: toko.id },
+            },
+            data: { stock: { decrement: item.quantity } },
+          });
+
+          if (updated.count === 0) {
+            throw new ActionError(
+              `Stok ${item.name} tidak cukup untuk pesanan ini`,
+            );
+          }
+
+          // Product.stock adalah ringkasan total semua varian -- ikut
+          // dikurangi di transaksi yang sama supaya tetap sinkron dengan
+          // jumlah stok varian yang sebenarnya.
+          await tx.product.update({
+            where: { id: item.id },
+            data: { stock: { decrement: item.quantity } },
+          });
+          continue;
+        }
+
         // hanya produk milik toko ini, dan hanya jika stok cukup
         const updated = await tx.product.updateMany({
           where: {

@@ -22,24 +22,73 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
   const addItem = useCart((state) => state.addItem);
   const [activeImage, setActiveImage] = useState(0);
 
-  const isOutOfStock = product.stock <= 0;
+  const variants = product.variants ?? [];
+  const [option1, setOption1] = useState<string | undefined>(undefined);
+  const [option2, setOption2] = useState<string | undefined>(undefined);
+
+  const option1Values = [...new Set(variants.map((v) => v.option1).filter((v): v is string => !!v))];
+  const option2Values = [
+    ...new Set(
+      variants
+        .filter((v) => !option1 || v.option1 === option1)
+        .map((v) => v.option2)
+        .filter((v): v is string => !!v),
+    ),
+  ];
+
+  const selectedVariant = product.hasVariants
+    ? variants.find(
+        (v) =>
+          v.option1 === option1 &&
+          (product.variantOption2Name ? v.option2 === option2 : true),
+      )
+    : undefined;
+
+  const variantNotPicked =
+    product.hasVariants &&
+    (!option1 || (!!product.variantOption2Name && !option2));
+
+  const isOutOfStock = product.hasVariants
+    ? !!selectedVariant && selectedVariant.stock <= 0
+    : product.stock <= 0;
+
   const images = product.images.length > 0 ? product.images : [""];
 
+  const price = product?.price ?? 0;
+  const discount = product?.discount ?? 0;
+  const isDiscount = discount > 0;
+
+  const displayPrice = selectedVariant ? selectedVariant.price : price;
+  const priceWithDiscount = hargaAkhir(displayPrice, discount);
+
   const handleAddToCart = () => {
+    if (product.hasVariants && (!selectedVariant || variantNotPicked)) {
+      toast.error("Pilih varian dulu ya.");
+      return;
+    }
+
+    const variantLabel = selectedVariant
+      ? [selectedVariant.option1, selectedVariant.option2].filter(Boolean).join(" - ")
+      : "";
+
     const result = addItem({
-      id: product!.id,
-      name: product!.name,
+      id: selectedVariant ? `${product.id}::${selectedVariant.id}` : product.id,
+      productId: product.id,
+      variantId: selectedVariant?.id,
+      name: variantLabel ? `${product.name} (${variantLabel})` : product.name,
       price: priceWithDiscount,
       image: images[0],
       tokoName: product!.toko?.namaToko as string,
       tokoWa: product!.toko?.noWhatsapp || "",
       quantity: 1,
-      stock: product!.stock,
+      stock: selectedVariant ? selectedVariant.stock : product.stock,
       tokoId: product!.toko?.id as string,
     });
 
     if (result === "max") {
-      toast.error(`Stok hanya ${product.stock}, semuanya sudah ada di keranjangmu.`);
+      toast.error(
+        `Stok hanya ${selectedVariant ? selectedVariant.stock : product.stock}, semuanya sudah ada di keranjangmu.`,
+      );
       return;
     }
 
@@ -47,12 +96,6 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
       action: { label: "Lihat keranjang", onClick: () => router.push("/keranjang") },
     });
   };
-
-  const price = product?.price ?? 0;
-  const discount = product?.discount ?? 0;
-  const isDiscount = discount > 0;
-
-  const priceWithDiscount = hargaAkhir(price, discount);
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 md:py-10">
       <Link
@@ -120,6 +163,7 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
 
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <p className="font-display text-4xl font-extrabold text-brand-700">
+                {product.hasVariants && !selectedVariant && "Mulai "}
                 {formatCurrency(priceWithDiscount)}
               </p>
               {isDiscount && (
@@ -129,13 +173,68 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
               )}
             </div>
 
-            <p className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
-              <span
-                className={`size-2.5 rounded-full ${isOutOfStock ? "bg-cabai-500" : "bg-emerald-500"}`}
-              />
-              {isOutOfStock ? "Stok habis" : `Tersisa ${product.stock} unit`}
-            </p>
+            {!variantNotPicked && (
+              <p className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
+                <span
+                  className={`size-2.5 rounded-full ${isOutOfStock ? "bg-cabai-500" : "bg-emerald-500"}`}
+                />
+                {isOutOfStock
+                  ? "Stok habis"
+                  : `Tersisa ${selectedVariant ? selectedVariant.stock : product.stock} unit`}
+              </p>
+            )}
           </div>
+
+          {product.hasVariants && (
+            <div className="space-y-4">
+              {product.variantOption1Name && option1Values.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-bold">{product.variantOption1Name}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {option1Values.map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => {
+                          setOption1(value);
+                          setOption2(undefined);
+                        }}
+                        className={`rounded-full border-[1.5px] px-4 py-1.5 text-sm font-bold transition-colors ${
+                          option1 === value
+                            ? "border-ink bg-brand-500 text-ink-fixed"
+                            : "border-ink/20 hover:bg-brand-200/60"
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {product.variantOption2Name && (
+                <div className="space-y-2">
+                  <p className="text-sm font-bold">{product.variantOption2Name}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {option2Values.map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setOption2(value)}
+                        className={`rounded-full border-[1.5px] px-4 py-1.5 text-sm font-bold transition-colors ${
+                          option2 === value
+                            ? "border-ink bg-brand-500 text-ink-fixed"
+                            : "border-ink/20 hover:bg-brand-200/60"
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="rounded-3xl border-[1.5px] border-ink/15 bg-card p-6">
             <h2 className="mb-2 font-display text-base font-extrabold">
@@ -182,15 +281,17 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
           <div className="sticky bottom-4 z-10 lg:static">
             <button
               type="button"
-              disabled={isOutOfStock}
+              disabled={isOutOfStock || variantNotPicked}
               onClick={handleAddToCart}
               className={`flex w-full items-center justify-center gap-3 rounded-full py-4 text-lg font-bold ${
-                isOutOfStock
+                isOutOfStock || variantNotPicked
                   ? "cursor-not-allowed border-[1.5px] border-ink/20 bg-crust text-muted-foreground"
                   : "pop-btn bg-brand-500 text-ink-fixed"
               }`}
             >
-              {isOutOfStock ? (
+              {variantNotPicked ? (
+                "Pilih varian dulu"
+              ) : isOutOfStock ? (
                 "Maaf, stok habis"
               ) : (
                 <>

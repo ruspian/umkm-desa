@@ -155,9 +155,18 @@ model Product {
   // Urutan array menentukan urutan tampil; elemen pertama jadi foto sampul.
   images      String[] @default([])
   category    Category @default(Makanan)
-  isFeatured  Boolean  @default(false) 
+  isFeatured  Boolean  @default(false)
   status      StatusProduct @default(Pending)
-  
+
+  // Varian (warna/ukuran dsb). Kalau hasVariants true, price & stock di atas
+  // cuma ringkasan (price = harga termurah, stock = total semua varian) yang
+  // dihitung ulang server setiap kali produk disimpan -- sumber kebenarannya
+  // tetap baris-baris di ProductVariant.
+  hasVariants        Boolean          @default(false)
+  variantOption1Name String?
+  variantOption2Name String?
+  variants           ProductVariant[]
+
   // Relasi ke Toko
   tokoId      String
   toko        Toko     @relation(fields: [tokoId], references: [id], onDelete: Cascade)
@@ -170,6 +179,26 @@ model Product {
   @@index([category])
   @@index([isFeatured])
   @@index([status])
+}
+
+// Satu kombinasi varian (misal "Merah - M") milik satu produk, dengan harga
+// dan stok sendiri. option1/option2 null kalau axis itu tidak dipakai.
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  option1   String?
+  option2   String?
+  price     Int
+  stock     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Catatan: Postgres menganggap NULL tidak sama dengan NULL, jadi unique ini
+  // tidak mencegah dua baris (productId, "Merah", NULL) dobel kalau axis kedua
+  // tidak dipakai -- kombinasi dobel dicegah di validasi aplikasi (action.ts).
+  @@unique([productId, option1, option2])
+  @@index([productId])
 }
 
 model WebConfig {
