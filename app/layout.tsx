@@ -4,6 +4,7 @@ import "@/app/globals.css";
 import AuthProvider from "@/providers/authProvider";
 import { Toaster } from "sonner";
 import RevealObserver from "@/components/motion/RevealObserver";
+import MobilePullToRefresh from "@/components/MobilePullToRefresh";
 import { SiteProvider } from "@/providers/siteProvider";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getBaseUrl } from "@/lib/base-url";
@@ -63,6 +64,7 @@ export default async function RootLayout({
         <AuthProvider>
           <SiteProvider value={settings}>
             {children}
+            <MobilePullToRefresh />
             <RevealObserver />
             <Toaster position="top-center" richColors closeButton theme="light" />
           </SiteProvider>
