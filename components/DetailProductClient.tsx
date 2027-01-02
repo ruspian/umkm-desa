@@ -10,6 +10,7 @@ import { hargaAkhir } from "@/lib/discount";
 import { toast } from "sonner";
 import { useSite } from "@/providers/siteProvider";
 import { HomeProductType } from "@/types/product";
+import { useState } from "react";
 
 type DetailProductProps = {
   product: HomeProductType;
@@ -19,15 +20,17 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
   const router = useRouter();
   const { siteName } = useSite();
   const addItem = useCart((state) => state.addItem);
+  const [activeImage, setActiveImage] = useState(0);
 
   const isOutOfStock = product.stock <= 0;
+  const images = product.images.length > 0 ? product.images : [""];
 
   const handleAddToCart = () => {
     const result = addItem({
       id: product!.id,
       name: product!.name,
       price: priceWithDiscount,
-      image: product!.images,
+      image: images[0],
       tokoName: product!.toko?.namaToko as string,
       tokoWa: product!.toko?.noWhatsapp || "",
       quantity: 1,
@@ -60,13 +63,13 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
       </Link>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div className="lg:sticky lg:top-24 lg:self-start space-y-3">
           <div
             data-reveal="pop"
             className="pop-card relative aspect-square overflow-hidden rounded-3xl bg-crust"
           >
             <Image
-              src={product?.images as string}
+              src={images[activeImage]}
               alt={product?.name as string}
               width={720}
               height={720}
@@ -79,6 +82,31 @@ const DetailProductClient = ({ product }: DetailProductProps) => {
               </span>
             )}
           </div>
+
+          {images.length > 1 && (
+            <div className="flex gap-3">
+              {images.map((url, i) => (
+                <button
+                  key={url}
+                  type="button"
+                  onClick={() => setActiveImage(i)}
+                  className={`relative size-16 shrink-0 overflow-hidden rounded-2xl border-[1.5px] transition-opacity md:size-20 ${
+                    i === activeImage
+                      ? "border-ink"
+                      : "border-ink/15 opacity-60 hover:opacity-100"
+                  }`}
+                >
+                  <Image
+                    src={url}
+                    alt={`${product?.name} - foto ${i + 1}`}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">

@@ -28,7 +28,7 @@ export const ProductCard = ({ product: p, large, isNew }: ProductCardProps) => {
         }`}
       >
         <Image
-          src={p.images}
+          src={p.images[0]}
           alt={p.name as string}
           fill
           sizes={

@@ -1,27 +1,15 @@
 "use client";
 
 import { AddProduct } from "@/lib/action";
-import {
-  deleteFromCloudinary,
-  uploadToCloudinarySigned,
-} from "@/lib/cloudinary";
 import { productSchema } from "@/lib/zod";
 import { KategoriIcon, KategoriType } from "@/types/category";
 import { ProductType } from "@/types/product";
-import {
-  ImagePlus,
-  Hash,
-  Type,
-  CirclePercent,
-  CirclePile,
-  ChevronDown,
-  ListTodo,
-} from "lucide-react";
-import Image from "next/image";
+import { Hash, Type, CirclePercent, CirclePile, ChevronDown, ListTodo } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSite } from "@/providers/siteProvider";
+import ProductImagesField from "./ProductImagesField";
 
 type TambahProductClientProps = {
   isVerified: boolean | undefined;
@@ -41,7 +29,7 @@ export default function TambahPoductClient({
     description: "",
     category: "Semua" as KategoriType,
     price: 0,
-    images: "",
+    images: [],
     discount: 0,
     stock: 0,
   });
@@ -54,67 +42,6 @@ export default function TambahPoductClient({
       ...prev,
       [name]: value,
     }));
-  };
-
-  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Cek ukuran file
-    if (file.size > 1024 * 1024) {
-      // 1MB limit
-      return toast.error("File kegedean, Maksimal 1MB ya.");
-    }
-
-    const uploadProcess = async () => {
-      // Proses upload ke Cloudinary
-      const url = await uploadToCloudinarySigned({
-        file: file,
-        folder: "umkm",
-        resourceType: "image",
-      });
-
-      if (!url) throw new Error("Gagal mendapatkan URL gambar");
-
-      //  update state setelah URL benar-benar dapet
-      setFormData((prev) => ({
-        ...prev,
-        images: url,
-      }));
-
-      return url;
-    };
-
-    toast.promise(uploadProcess(), {
-      loading: "Mengunggah foto...",
-      success: "Mantap! Upload berhasil.",
-      error: (err) => err.message,
-    });
-  };
-
-  const handleDeleteImage = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-
-    toast.promise(
-      async () => {
-        await deleteFromCloudinary({
-          url: formData.images,
-          resourceType: "image",
-        });
-
-        setFormData((prev) => ({
-          ...prev,
-          images: "",
-        }));
-      },
-      {
-        loading: "Tunggu sebentar...",
-        success: "Foto berhasil dihapus.",
-        error: (err) => {
-          return err.message;
-        },
-      },
-    );
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -203,49 +130,11 @@ export default function TambahPoductClient({
               Foto Produk
             </label>
 
-            {/* Jika sudah ada gambar (baik File atau URL String) */}
-            {formData.images ? (
-              <div className="relative aspect-video md:aspect-2/1 rounded-3xl overflow-hidden group border-[1.5px] border-ink shadow-pop-sm">
-                <Image
-                  src={formData.images}
-                  alt="Preview Produk"
-                  fill
-                  sizes="(min-width:768px) 600px, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-
-                {/* Overlay untuk Hapus */}
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    onClick={handleDeleteImage}
-                    className="bg-red-500 text-white px-6 py-2 rounded-2xl font-bold text-sm hover:bg-red-600 transition-all"
-                  >
-                    Hapus
-                  </button>
-                </div>
-              </div>
-            ) : (
-              /* Tampilan Dropzone jika belum ada gambar */
-              <label className="border-4 border-dashed border-ink/15 rounded-3xl p-12 flex flex-col items-center justify-center group hover:border-brand-200 transition-colors cursor-pointer">
-                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-brand-600 group-hover:scale-110 transition-transform mb-4">
-                  <ImagePlus size={32} />
-                </div>
-                <p className="font-bold text-foreground text-center">
-                  Klik untuk upload foto utama
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Maksimal 1MB, format JPG/PNG
-                </p>
-                <input
-                  type="file"
-                  className="hidden"
-                  accept="image/*"
-                  onChange={handleUploadImage}
-                  disabled={!canSubmit}
-                />
-              </label>
-            )}
+            <ProductImagesField
+              images={formData.images}
+              onChange={(images) => handleChangeInput("images", images)}
+              disabled={!canSubmit}
+            />
           </div>
 
           {/* Input Details */}

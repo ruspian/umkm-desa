@@ -133,9 +133,9 @@ const ProductAdminClient = ({
                   >
                     <td className="px-8 py-6">
                       <div className="flex items-center gap-4">
-                        {product.images ? (
+                        {product.images[0] ? (
                           <Image
-                            src={product.images}
+                            src={product.images[0]}
                             alt={product.name as string}
                             width={48}
                             height={48}

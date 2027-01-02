@@ -5,7 +5,7 @@ const product = {
   name: "Keripik Pisang",
   slug: "keripik-pisang",
   description: "Renyah\n  dan   gurih",
-  images: "https://res.cloudinary.com/x/a.jpg",
+  images: ["https://res.cloudinary.com/x/a.jpg"],
   price: 20_000,
   discount: 10,
   stock: 5,
@@ -31,7 +31,7 @@ describe("buildProductJsonLd", () => {
 
   it("menghilangkan gambar dan deskripsi yang kosong", () => {
     const ld = buildProductJsonLd(
-      { ...product, images: null, description: "  " },
+      { ...product, images: [], description: "  " },
       "https://asli.test",
     );
     expect("image" in ld).toBe(false);

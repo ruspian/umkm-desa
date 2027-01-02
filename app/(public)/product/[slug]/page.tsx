@@ -63,13 +63,13 @@ export const generateMetadata = async ({
     openGraph: {
       title,
       description,
-      images: product.images ? [product.images] : [],
+      images: product.images,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: product.images ? [product.images] : [],
+      images: product.images,
     },
   };
 };

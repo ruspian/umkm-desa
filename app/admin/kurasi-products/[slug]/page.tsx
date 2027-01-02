@@ -44,9 +44,9 @@ export default async function DetailKurasiProdukPage({
         <div className="lg:col-span-5 space-y-4">
           <div data-reveal className="bg-white rounded-3xl p-4 overflow-hidden group pop-card">
             <div className="aspect-square rounded-3xl overflow-hidden bg-crust relative">
-              {product.images ? (
+              {product.images[0] ? (
                 <Image
-                  src={product.images}
+                  src={product.images[0]}
                   alt={product.name}
                   width={500}
                   height={500}
@@ -72,6 +72,25 @@ export default async function DetailKurasiProdukPage({
               </div>
             </div>
           </div>
+
+          {product.images.length > 1 && (
+            <div className="grid grid-cols-4 gap-2 px-1">
+              {product.images.map((url) => (
+                <div
+                  key={url}
+                  className="aspect-square overflow-hidden rounded-xl bg-crust"
+                >
+                  <Image
+                    src={url}
+                    alt={product.name}
+                    width={120}
+                    height={120}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="lg:col-span-7 space-y-6">

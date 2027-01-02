@@ -149,7 +149,7 @@ export default function ProductSayaClient({
             >
               <div className="w-full md:w-32 h-32 rounded-3xl overflow-hidden bg-gray-100 shrink-0 border-4 border-ink/10">
                 <Image
-                  src={product.images}
+                  src={product.images[0]}
                   alt={product.nama as string}
                   width={300}
                   height={300}

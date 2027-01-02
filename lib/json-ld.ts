@@ -4,7 +4,7 @@ type ProductForJsonLd = {
   name: string;
   slug: string;
   description: string | null;
-  images: string | null;
+  images: string[];
   price: number;
   discount: number | null;
   stock: number;
@@ -25,7 +25,7 @@ export const buildProductJsonLd = (
     name: product.name,
     url: `${baseUrl}/product/${product.slug}`,
     ...(description ? { description: description.slice(0, 500) } : {}),
-    ...(product.images ? { image: [product.images] } : {}),
+    ...(product.images.length > 0 ? { image: product.images } : {}),
     offers: {
       "@type": "Offer",
       url: `${baseUrl}/product/${product.slug}`,

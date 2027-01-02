@@ -148,10 +148,12 @@ model Product {
   name        String
   slug        String   @unique 
   description String   @db.Text
-  price       Int      
-  discount    Int      @default(0) 
+  price       Int
+  discount    Int      @default(0)
   stock       Int      @default(0)
-  images      String 
+  // Beberapa foto per produk (maks 4, dibatasi di validasi aplikasi).
+  // Urutan array menentukan urutan tampil; elemen pertama jadi foto sampul.
+  images      String[] @default([])
   category    Category @default(Makanan)
   isFeatured  Boolean  @default(false) 
   status      StatusProduct @default(Pending)

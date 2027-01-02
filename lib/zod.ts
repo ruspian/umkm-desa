@@ -90,7 +90,10 @@ export const productSchema = z.object({
     .min(500, "Harga minimal Rp 500")
     .max(100_000_000, "Harga terlalu besar"),
 
-  images: imageUrlField("Gambar"),
+  images: z
+    .array(imageUrlField("Gambar"))
+    .min(1, "Minimal 1 foto produk")
+    .max(4, "Maksimal 4 foto produk"),
 
   stock: z.coerce
     .number()
