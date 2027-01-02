@@ -19,6 +19,7 @@ Header `x-served-by` pada setiap jawaban menunjukkan siapa yang melayani: `proxm
 | Lambat atau rusak di tengah (503, 504, 520, 524 sampai 527), atau tidak menjawab 10 detik | pindah ke Vercel | tidak diulang, supaya pesanan tidak terproses dua kali |
 | Koneksi putus | pindah ke Vercel | tidak diulang |
 | Error aplikasi (500) | tetap, bug tidak ditutupi | tetap |
+| Keduanya mati (Proxmox dan Vercel) | halaman "Mohon maaf" dari Worker | pesan singkat, tidak diulang |
 
 ## Prasyarat
 

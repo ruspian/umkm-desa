@@ -72,6 +72,37 @@ const tagged = (response, servedBy, fix) => {
   return result;
 };
 
+// Ditampilkan kalau server sendiri DAN Vercel sama-sama tidak terjangkau.
+// Halaman statis ini dirender langsung oleh Worker (bukan oleh Next.js), jadi
+// tetap muncul walau kedua origin mati total. Ditulis ulang otomatis tiap 20
+// detik supaya pengunjung tidak perlu menekan apa-apa begitu salah satu
+// server hidup lagi.
+const apologyPage = () => `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="20">
+<title>Sedang gangguan — AsliSini</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:#fff8eb;color:#1f1d1b;font-family:system-ui,sans-serif;text-align:center;padding:24px}
+  .card{max-width:420px}
+  h1{font-size:28px;margin:0 0 12px}
+  p{margin:0 0 8px;line-height:1.6}
+  .muted{color:#6b6459;font-size:14px;margin-top:20px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Mohon maaf, situs sedang gangguan</h1>
+    <p>Server kami sedang tidak bisa diakses. Tim sudah diberi tahu dan sedang menanganinya.</p>
+    <p>Halaman ini akan memuat ulang sendiri. Silakan coba lagi beberapa menit lagi.</p>
+    <p class="muted">AsliSini</p>
+  </div>
+</body>
+</html>`;
+
 const failover = {
   async fetch(request, env) {
     const backupOrigin = (env?.BACKUP_ORIGIN || DEFAULT_BACKUP_ORIGIN).replace(/\/+$/, "");
@@ -111,9 +142,13 @@ const failover = {
         rewriteLocation(headers, backupOrigin, publicUrl.origin),
       );
     } catch {
-      return new Response("Kedua server sedang tidak terjangkau.", {
-        status: 502,
-        headers: { "x-served-by": "failover-worker" },
+      return new Response(apologyPage(), {
+        status: 503,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "x-served-by": "failover-worker",
+          "retry-after": "20",
+        },
       });
     }
   },

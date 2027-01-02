@@ -303,10 +303,10 @@ cron milik root (ganti path sesuai lokasi folder di servermu):
 sudo crontab -e
 ```
 ```
-*/5 * * * * bash /home/pian/umkm-desa/scripts/deploy.sh >> /var/log/asli-deploy.log 2>&1
+* * * * * bash /home/pian/umkm-desa/scripts/deploy.sh >> /var/log/asli-deploy.log 2>&1
 ```
 Cara kerjanya:
-- Setiap 5 menit: `git fetch`, bandingkan dengan `origin/main`, dan kalau berbeda, `git merge --ff-only`
+- Setiap menit: `git fetch`, bandingkan dengan `origin/main`, dan kalau berbeda, `git merge --ff-only`
   lalu `docker compose --profile tunnel up -d --build`.
 - Setelah build, skrip menunggu container `app` sehat (maksimal 180 detik). Kalau tidak sehat, skrip kembali ke
   commit sebelumnya dan tidak mengulang commit yang gagal itu sampai ada commit baru.
@@ -326,6 +326,14 @@ pada berkas yang ikut berubah di `main`, kalau tidak penggabungan ditolak dan lo
 - Kalau server dan Vercel sama-sama menjalankan migrasi, tidak masalah: migrasi aman diulang.
 - Tidak ada cadangan data di server ini. Aktifkan backup di Neon.
 - Cek status: `docker compose ps` dan `docker compose logs -f app`.
+- **Kenapa tiap menit, bukan tiap 5 menit:** Vercel memigrasi skema Neon (database bersama) begitu
+  build production-nya sendiri selesai, yang biasanya lebih cepat dari server ini menyelesaikan
+  build+healthcheck-nya. Selama jeda itu, server ini masih menjalankan kode lama di atas skema yang
+  sudah berubah, dan bisa sempat menampilkan error di halaman yang terkena perubahan. Polling tiap
+  menit memperpendek jeda itu jadi paling lama sekitar 1 menit (plus waktu build). Skrip ini aman
+  dijalankan sesering apa pun (lihat komentar di `scripts/deploy.sh`), jadi tidak masalah dipercepat.
+  Selama jeda itu pun, `app/error.tsx` dan `app/global-error.tsx` sudah mencoba memuat ulang
+  halaman secara otomatis beberapa kali sebelum menampilkan pesan error ke pengunjung.
 
 ## Aplikasi Android
 
