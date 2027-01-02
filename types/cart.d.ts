@@ -1,7 +1,14 @@
 import type { Fulfillment } from "@/lib/fulfillment";
 
 export interface CartItem {
+  // id baris keranjang: sama dengan productId kalau tanpa varian, atau
+  // `${productId}::${variantId}` kalau item ini punya varian -- supaya dua
+  // varian dari produk yang sama jadi dua baris berbeda di keranjang tanpa
+  // mengubah cara addItem/removeItem/updateQuantity/syncItems bekerja (semua
+  // masih cuma mencocokkan id).
   id: string;
+  productId: string;
+  variantId?: string;
   name: string;
   price: number;
   image: string;

@@ -7,6 +7,7 @@ import {
   randomWa,
   seedBuyer,
   seedProduct,
+  seedProductWithVariants,
   seedSeller,
 } from "./harness";
 
@@ -35,7 +36,7 @@ const BAD_KEY = "x".repeat(24);
 
 const order = (
   tokoId: string,
-  items: { id: string; quantity: number }[],
+  items: { id: string; quantity: number; variantId?: string }[],
   buyer = { name: "Budi", whatsapp: randomWa() },
 ) => createOrder({ tokoId, items, buyer });
 
@@ -448,6 +449,128 @@ describe("confirmOrder", () => {
   });
 });
 
+describe("varian produk", () => {
+  it("memesan varian tertentu: harga & nama ikut varian, stok varian yang dicek", async () => {
+    const seller = await seedSeller();
+    const product = await seedProductWithVariants(seller.toko.id, [
+      { option1: "Merah", option2: "M", price: 15_000, stock: 5 },
+      { option1: "Merah", option2: "L", price: 18_000, stock: 2 },
+    ]);
+    const [merahM, merahL] = product.variants;
+
+    const result = await order(seller.toko.id, [
+      { id: product.id, variantId: merahM.id, quantity: 2 },
+    ]);
+
+    expect(result.success).toBe(true);
+    expect(result.data?.totalPrice).toBe(30_000);
+
+    const saved = await prisma.order.findUniqueOrThrow({
+      where: { id: result.data!.orderId },
+    });
+    const items = saved.items as { id: string; name: string; variantId?: string }[];
+    expect(items[0].variantId).toBe(merahM.id);
+    expect(items[0].name).toContain("Merah - M");
+    expect(items[0].variantId).not.toBe(merahL.id);
+  });
+
+  it("dua varian produk yang sama jadi dua baris pesanan terpisah", async () => {
+    const seller = await seedSeller();
+    const product = await seedProductWithVariants(seller.toko.id, [
+      { option1: "Merah", option2: "M", price: 15_000, stock: 5 },
+      { option1: "Biru", option2: "L", price: 16_000, stock: 5 },
+    ]);
+    const [merah, biru] = product.variants;
+
+    const result = await order(seller.toko.id, [
+      { id: product.id, variantId: merah.id, quantity: 1 },
+      { id: product.id, variantId: biru.id, quantity: 2 },
+    ]);
+
+    expect(result.success).toBe(true);
+    expect(result.data?.totalPrice).toBe(15_000 + 2 * 16_000);
+  });
+
+  it("menolak kalau produk punya varian tapi variantId tidak dikirim", async () => {
+    const seller = await seedSeller();
+    const product = await seedProductWithVariants(seller.toko.id, [
+      { option1: "Merah", price: 15_000, stock: 5 },
+    ]);
+
+    const result = await order(seller.toko.id, [{ id: product.id, quantity: 1 }]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it("menolak kalau stok varian tidak cukup", async () => {
+    const seller = await seedSeller();
+    const product = await seedProductWithVariants(seller.toko.id, [
+      { option1: "Merah", price: 15_000, stock: 1 },
+    ]);
+    const [merah] = product.variants;
+
+    const result = await order(seller.toko.id, [
+      { id: product.id, variantId: merah.id, quantity: 2 },
+    ]);
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain("Stok");
+  });
+
+  it("confirmOrder mengurangi stok varian yang dipesan saja, dan ikut mengurangi ringkasan stok produk", async () => {
+    const seller = await seedSeller();
+    const product = await seedProductWithVariants(seller.toko.id, [
+      { option1: "Merah", price: 15_000, stock: 5 },
+      { option1: "Biru", price: 15_000, stock: 5 },
+    ]);
+    const [merah, biru] = product.variants;
+
+    const created = await order(seller.toko.id, [
+      { id: product.id, variantId: merah.id, quantity: 2 },
+    ]);
+    loginAs(seller.user);
+
+    const result = await confirmOrder(created.data!.orderId);
+    expect(result.success).toBe(true);
+
+    const merahAfter = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: merah.id },
+    });
+    const biruAfter = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: biru.id },
+    });
+    expect(merahAfter.stock).toBe(3);
+    expect(biruAfter.stock).toBe(5);
+    expect(await stockOf(product.id)).toBe(8); // total 10 - 2 terpesan
+  });
+
+  it("confirmOrder gagal kalau stok varian sudah tidak cukup, tidak mengubah apa pun", async () => {
+    const seller = await seedSeller();
+    const product = await seedProductWithVariants(seller.toko.id, [
+      { option1: "Merah", price: 15_000, stock: 5 },
+    ]);
+    const [merah] = product.variants;
+
+    const created = await order(seller.toko.id, [
+      { id: product.id, variantId: merah.id, quantity: 3 },
+    ]);
+    // stok varian terpakai penjualan lain di luar aplikasi
+    await prisma.productVariant.update({
+      where: { id: merah.id },
+      data: { stock: 1 },
+    });
+    loginAs(seller.user);
+
+    const result = await confirmOrder(created.data!.orderId);
+
+    expect(result.success).toBe(false);
+    const merahAfter = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: merah.id },
+    });
+    expect(merahAfter.stock).toBe(1);
+  });
+});
+
 describe("cancelOrder", () => {
   it("penjual membatalkan pesanannya, stok tetap, dan tidak bisa dikonfirmasi lagi", async () => {
     const seller = await seedSeller();
@@ -499,6 +622,40 @@ describe("getCartSnapshot", () => {
         id: visible.id,
         price: 8_000,
         stock: 4,
+        tokoId: toko.id,
+        fulfillment: ["PICKUP"],
+        deliveryNote: null,
+      },
+    ]);
+  });
+
+  it("baris dengan id komposit (productId::variantId) resolusi harga & stok dari varian", async () => {
+    const { toko } = await seedSeller();
+    const product = await seedProductWithVariants(toko.id, [
+      { option1: "Merah", price: 15_000, stock: 5 },
+      { option1: "Biru", price: 20_000, stock: 0 },
+    ]);
+    const [merah, biru] = product.variants;
+
+    const snapshot = await getCartSnapshot([
+      `${product.id}::${merah.id}`,
+      `${product.id}::${biru.id}`,
+      `${product.id}::tidak-ada`,
+    ]);
+
+    expect(snapshot).toEqual([
+      {
+        id: `${product.id}::${merah.id}`,
+        price: 15_000,
+        stock: 5,
+        tokoId: toko.id,
+        fulfillment: ["PICKUP"],
+        deliveryNote: null,
+      },
+      {
+        id: `${product.id}::${biru.id}`,
+        price: 20_000,
+        stock: 0,
         tokoId: toko.id,
         fulfillment: ["PICKUP"],
         deliveryNote: null,

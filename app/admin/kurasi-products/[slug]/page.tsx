@@ -14,6 +14,7 @@ export default async function DetailKurasiProdukPage({
   const product = await prisma.product.findUnique({
     where: { slug: slug },
     include: {
+      variants: { orderBy: { createdAt: "asc" } },
       toko: {
         include: { user: { select: safeUserSelect } },
       },
@@ -107,7 +108,7 @@ export default async function DetailKurasiProdukPage({
             <div className="flex items-center gap-6 py-4 border-y border-ink/10">
               <div className="space-y-1">
                 <p className="text-xs font-bold text-muted-foreground">
-                  Harga Jual
+                  {product.hasVariants ? "Harga Mulai Dari" : "Harga Jual"}
                 </p>
                 <p className="text-2xl font-bold text-green-600">
                   Rp {product.price.toLocaleString("id-ID")}
@@ -136,6 +137,49 @@ export default async function DetailKurasiProdukPage({
                 {product.description || "Tidak ada deskripsi produk."}
               </p>
             </div>
+
+            {product.hasVariants && product.variants.length > 0 && (
+              <div className="space-y-3">
+                <p className="text-sm font-bold text-foreground flex items-center gap-2">
+                  <Layers size={18} className="text-brand-600" /> Varian (
+                  {product.variantOption1Name}
+                  {product.variantOption2Name ? ` & ${product.variantOption2Name}` : ""}
+                  )
+                </p>
+                <div className="overflow-hidden rounded-2xl border border-ink/10">
+                  <table className="w-full text-sm">
+                    <thead className="bg-crust">
+                      <tr>
+                        <th className="px-4 py-2 text-left font-bold">
+                          {product.variantOption1Name}
+                        </th>
+                        {product.variantOption2Name && (
+                          <th className="px-4 py-2 text-left font-bold">
+                            {product.variantOption2Name}
+                          </th>
+                        )}
+                        <th className="px-4 py-2 text-right font-bold">Harga</th>
+                        <th className="px-4 py-2 text-right font-bold">Stok</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {product.variants.map((v) => (
+                        <tr key={v.id} className="border-t border-ink/10">
+                          <td className="px-4 py-2 font-medium">{v.option1}</td>
+                          {product.variantOption2Name && (
+                            <td className="px-4 py-2 font-medium">{v.option2}</td>
+                          )}
+                          <td className="px-4 py-2 text-right font-medium">
+                            Rp {v.price.toLocaleString("id-ID")}
+                          </td>
+                          <td className="px-4 py-2 text-right font-medium">{v.stock}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="bg-brand-50 rounded-3xl p-6 border border-brand-100 flex items-center justify-between">

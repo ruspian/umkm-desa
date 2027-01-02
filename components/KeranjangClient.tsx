@@ -174,7 +174,11 @@ export default function KeranjangClient({ account }: KeranjangClientProps) {
         const res = await createOrder({
           tokoId,
           fulfillment: method ?? undefined,
-          items: itemsToko.map((i) => ({ id: i.id, quantity: i.quantity })),
+          items: itemsToko.map((i) => ({
+            id: i.productId,
+            variantId: i.variantId,
+            quantity: i.quantity,
+          })),
           buyer: { name: buyer.name, whatsapp: buyer.whatsapp },
         });
 

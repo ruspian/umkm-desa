@@ -10,6 +10,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useSite } from "@/providers/siteProvider";
 import ProductImagesField from "./ProductImagesField";
+import ProductVariantsField from "./ProductVariantsField";
+import { variantPlaceholderPriceStock } from "@/lib/variant-helpers";
 
 type TambahProductClientProps = {
   isVerified: boolean | undefined;
@@ -32,6 +34,10 @@ export default function TambahPoductClient({
     images: [],
     discount: 0,
     stock: 0,
+    hasVariants: false,
+    variantOption1Name: "",
+    variantOption2Name: "",
+    variants: [],
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -47,7 +53,11 @@ export default function TambahPoductClient({
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const validation = productSchema.safeParse(formData);
+    const dataToValidate = formData.hasVariants
+      ? { ...formData, ...variantPlaceholderPriceStock(formData.variants ?? []) }
+      : formData;
+
+    const validation = productSchema.safeParse(dataToValidate);
 
     if (!validation.success) {
       toast.error(validation.error.issues[0].message);
@@ -137,6 +147,18 @@ export default function TambahPoductClient({
             />
           </div>
 
+          {/* Varian */}
+          <ProductVariantsField
+            hasVariants={formData.hasVariants ?? false}
+            variantOption1Name={formData.variantOption1Name ?? ""}
+            variantOption2Name={formData.variantOption2Name ?? ""}
+            variants={formData.variants ?? []}
+            onChange={(next) =>
+              setFormData((prev) => ({ ...prev, ...next }))
+            }
+            disabled={!canSubmit}
+          />
+
           {/* Input Details */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-2">
@@ -161,7 +183,7 @@ export default function TambahPoductClient({
             </div>
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground ml-2">
-                Harga (Rp)
+                Harga (Rp){formData.hasVariants && " — otomatis dari varian"}
               </label>
               <div className="relative">
                 <Hash
@@ -174,15 +196,15 @@ export default function TambahPoductClient({
                   onChange={(e) => handleChangeInput("price", e.target.value)}
                   placeholder="15000"
                   name="price"
-                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
-                  disabled={!canSubmit}
+                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 disabled:opacity-50"
+                  disabled={!canSubmit || formData.hasVariants}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground ml-2">
-                Stok
+                Stok{formData.hasVariants && " — otomatis dari varian"}
               </label>
               <div className="relative">
                 <CirclePile
@@ -195,8 +217,8 @@ export default function TambahPoductClient({
                   onChange={(e) => handleChangeInput("stock", e.target.value)}
                   placeholder="10"
                   name="stock"
-                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
-                  disabled={!canSubmit}
+                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 disabled:opacity-50"
+                  disabled={!canSubmit || formData.hasVariants}
                 />
               </div>
             </div>

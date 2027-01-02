@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import ProductImagesField from "./ProductImagesField";
+import ProductVariantsField from "./ProductVariantsField";
+import { variantPlaceholderPriceStock } from "@/lib/variant-helpers";
 
 export default function EditProductClient({
   product,
@@ -22,6 +24,10 @@ export default function EditProductClient({
     images: product.images || [],
     discount: product.discount || 0,
     stock: product.stock || 0,
+    hasVariants: product.hasVariants ?? false,
+    variantOption1Name: product.variantOption1Name ?? "",
+    variantOption2Name: product.variantOption2Name ?? "",
+    variants: product.variants ?? [],
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -40,8 +46,7 @@ export default function EditProductClient({
     if (
       formData.images.length === 0 ||
       !formData.nama ||
-      !formData.price ||
-      !formData.stock
+      (!formData.hasVariants && (!formData.price || !formData.stock))
     ) {
       toast.warning("Data belum lengkap!");
       return;
@@ -51,6 +56,9 @@ export default function EditProductClient({
         setIsSubmitting(true);
         const payload = {
           ...formData,
+          ...(formData.hasVariants
+            ? variantPlaceholderPriceStock(formData.variants ?? [])
+            : {}),
           slug: product.slug,
         };
 
@@ -101,6 +109,15 @@ export default function EditProductClient({
             />
           </div>
 
+          <ProductVariantsField
+            hasVariants={formData.hasVariants ?? false}
+            variantOption1Name={formData.variantOption1Name ?? ""}
+            variantOption2Name={formData.variantOption2Name ?? ""}
+            variants={formData.variants ?? []}
+            onChange={(next) => setFormData((prev) => ({ ...prev, ...next }))}
+            disabled={isSubmitting || !verified}
+          />
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground ml-2">
@@ -124,7 +141,7 @@ export default function EditProductClient({
             </div>
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground ml-2">
-                Harga (Rp)
+                Harga (Rp){formData.hasVariants && " — otomatis dari varian"}
               </label>
               <div className="relative">
                 <Hash
@@ -137,15 +154,15 @@ export default function EditProductClient({
                   onChange={(e) => handleChangeInput("price", e.target.value)}
                   placeholder="15000"
                   name="price"
-                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
-                  disabled={isSubmitting || !verified}
+                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 disabled:opacity-50"
+                  disabled={isSubmitting || !verified || formData.hasVariants}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground ml-2">
-                Stok
+                Stok{formData.hasVariants && " — otomatis dari varian"}
               </label>
               <div className="relative">
                 <CirclePile
@@ -158,8 +175,8 @@ export default function EditProductClient({
                   onChange={(e) => handleChangeInput("stock", e.target.value)}
                   placeholder="10"
                   name="stock"
-                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20"
-                  disabled={isSubmitting || !verified}
+                  className="w-full pl-14 pr-6 py-4 bg-crust border-none rounded-2xl font-bold outline-none focus:ring-2 ring-brand-500/20 disabled:opacity-50"
+                  disabled={isSubmitting || !verified || formData.hasVariants}
                 />
               </div>
             </div>

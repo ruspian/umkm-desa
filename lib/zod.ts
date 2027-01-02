@@ -75,6 +75,35 @@ export const registerSchema = z.object({
 });
 export type RegisterSchema = z.infer<typeof registerSchema>;
 
+// varian produk (warna/ukuran dsb), dipakai di dalam productSchema
+const variantOptionNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Nama varian wajib diisi")
+  .max(20, "Nama varian maksimal 20 karakter");
+
+const variantOptionValueSchema = z
+  .string()
+  .trim()
+  .min(1, "Nilai varian wajib diisi")
+  .max(30, "Nilai varian maksimal 30 karakter");
+
+export const productVariantItemSchema = z.object({
+  option1: variantOptionValueSchema.optional(),
+  option2: variantOptionValueSchema.optional(),
+  price: z.coerce
+    .number()
+    .int("Harga varian harus angka bulat")
+    .min(500, "Harga varian minimal Rp 500")
+    .max(100_000_000, "Harga varian terlalu besar"),
+  stock: z.coerce
+    .number()
+    .int("Stok varian harus angka bulat")
+    .min(0, "Stok varian tidak boleh negatif")
+    .max(1_000_000, "Stok varian terlalu besar"),
+});
+export type ProductVariantItem = z.infer<typeof productVariantItemSchema>;
+
 // product schema
 export const productSchema = z.object({
   nama: z
@@ -120,6 +149,18 @@ export const productSchema = z.object({
     .min(0, "Diskon tidak boleh negatif")
     .max(100, "Diskon maksimal 100%")
     .default(0),
+
+  // Varian (opsional). Kalau hasVariants true, price & stock di atas dihitung
+  // ulang di server dari isi variants (lihat action.ts) -- nilai konsistensi
+  // lain (kombinasi dobel, option2 wajib kalau labelnya diisi) juga dicek di
+  // sana supaya editProductSchema (lewat .extend) tetap bisa dipakai.
+  hasVariants: z.coerce.boolean().default(false),
+  variantOption1Name: variantOptionNameSchema.optional(),
+  variantOption2Name: variantOptionNameSchema.optional(),
+  variants: z
+    .array(productVariantItemSchema)
+    .max(40, "Maksimal 40 varian")
+    .optional(),
 });
 export type ProductSchema = z.infer<typeof productSchema>;
 
@@ -299,6 +340,8 @@ export const createOrderSchema = z.object({
     .array(
       z.object({
         id: z.string().min(1, "Produk tidak valid"),
+        // diisi kalau pembeli memilih varian (warna/ukuran dsb)
+        variantId: z.string().min(1).optional(),
         quantity: z.coerce
           .number()
           .int("Jumlah harus angka bulat")
@@ -328,5 +371,8 @@ export const storedOrderItemsSchema = z.array(
     name: z.string(),
     quantity: z.number().int().min(1),
     price: z.number().int().min(0),
+    // diisi kalau item ini memesan varian tertentu; dipakai confirmOrder buat
+    // menentukan stok mana yang dikurangi (ProductVariant, bukan Product)
+    variantId: z.string().min(1).optional(),
   }),
 );
