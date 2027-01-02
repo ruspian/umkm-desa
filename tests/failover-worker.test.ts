@@ -155,14 +155,16 @@ describe("failover worker", () => {
     expect(fetchMock.mock.calls[1][0].url).toBe("https://cadangan.example.com/faq");
   });
 
-  it("memberi jawaban jelas kalau kedua server mati", async () => {
+  it("menampilkan halaman maaf kalau kedua server mati", async () => {
     fetchMock
       .mockResolvedValueOnce(new Response("", { status: 530 }))
       .mockRejectedValueOnce(new TypeError("network"));
 
     const res = await run(new Request(`${PUBLIC}/`));
 
-    expect(res.status).toBe(502);
-    expect(await res.text()).toContain("Kedua server");
+    expect(res.status).toBe(503);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(res.headers.get("x-served-by")).toBe("failover-worker");
+    expect(await res.text()).toContain("Mohon maaf");
   });
 });
